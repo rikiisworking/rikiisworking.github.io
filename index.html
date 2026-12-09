@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changho Park — Backend Engineer</title>
-<meta name="description" content="Changho Park (パク ジャンホ) — Backend software engineer building high-throughput, low-latency data systems and real-time APIs in Go. Based in Tokyo.">
+<meta name="description" content="Changho Park (パク ジャンホ) — Backend software engineer building high-throughput, low-latency data systems and real-time APIs in Go. Claude Certified Architect – Foundations. Based in Tokyo.">
 <meta property="og:title" content="Changho Park — Backend Engineer">
 <meta property="og:description" content="Backend engineer building high-throughput, low-latency data systems and real-time APIs in Go.">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300749C'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3ECP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
   // Pick language and theme before first paint (saved choice → browser setting)
   (function () {
@@ -48,6 +48,7 @@
     --fill: #E0DDD3;
     --fill-strong: #A9CBDA;
     --accent: #00749C;
+    --accent-fill: #00749C;
     --accent-soft: #E3F0F5;
     --on-accent: #FFFFFF;
     --nav-bg: rgba(247, 246, 242, .86);
@@ -56,6 +57,7 @@
     --panel: var(--surface);
     --radius: 14px;
     --wrap: 960px;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans JP", monospace;
     color-scheme: light;
   }
 
@@ -72,6 +74,7 @@
       --fill: #29313A;
       --fill-strong: #2C5466;
       --accent: #5CC8E8;
+      --accent-fill: #3FA9CC;
       --accent-soft: rgba(92, 200, 232, .12);
       --on-accent: #0E1216;
       --nav-bg: rgba(14, 18, 22, .86);
@@ -89,6 +92,7 @@
     --fill: #29313A;
     --fill-strong: #2C5466;
     --accent: #5CC8E8;
+    --accent-fill: #3FA9CC;
     --accent-soft: rgba(92, 200, 232, .12);
     --on-accent: #0E1216;
     --nav-bg: rgba(14, 18, 22, .86);
@@ -113,9 +117,12 @@
     -webkit-font-smoothing: antialiased;
   }
   html[lang="ja"] body { font-family: "Noto Sans JP", "Noto Sans", system-ui, sans-serif; line-height: 1.85; line-break: strict; }
-  /* Break Japanese at phrase boundaries instead of mid-word (Chromium; others fall back to normal) */
-  html[lang="ja"] :is(h1, h2, h3, p, li, summary, .role, .title, .lvl) { word-break: auto-phrase; }
+  /* Phrase-boundary breaks for headings and short labels only (Chromium). Paragraphs keep normal
+     Japanese breaking, which gives even line lengths. */
+  html[lang="ja"] :is(h1, h2, h3, summary, .role, .title, .lvl, .status, .fact, .g-legend, .node p, .cert-sub, .domains li, .points b) { word-break: auto-phrase; }
   h2, .hero .role { text-wrap: balance; }
+  /* Monospace for numbers, dates and labels: the "engineer" voice. Body text stays in Noto Sans. */
+  .eyebrow, .bar-label, .node .step, .period, .g-axis span, .ops strong { font-family: var(--mono); }
 
   ::selection { background: var(--accent-soft); color: var(--ink); }
   a { color: var(--accent); text-decoration: none; }
@@ -173,19 +180,19 @@
   .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 500; }
 
   /* ---------- Sections ---------- */
-  section { padding: 112px 0 0; }
+  section { padding: 96px 0 0; }
   @media (max-width: 600px) { section { padding-top: 80px; } }
   .eyebrow {
-    font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
+    font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
     color: var(--accent); margin: 0 0 12px;
   }
-  h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 500; line-height: 1.35; margin: 0 0 48px; letter-spacing: -.005em; }
+  h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 500; line-height: 1.35; margin: 0 0 40px; letter-spacing: -.005em; }
   h3 { font-size: 17px; font-weight: 500; margin: 0; line-height: 1.5; }
   p { margin: 0; }
 
   /* ---------- Hero ---------- */
-  .hero { padding: 120px 0 24px; }
-  @media (max-width: 600px) { .hero { padding-top: 72px; } }
+  .hero { padding: 72px 0 24px; }
+  @media (max-width: 600px) { .hero { padding-top: 48px; } }
   .status {
     display: inline-flex; align-items: center; gap: 10px;
     font-size: 13px; color: var(--muted);
@@ -194,65 +201,117 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .hero h1 {
     font-size: clamp(40px, 7vw, 68px); font-weight: 700; line-height: 1.1;
-    letter-spacing: -.02em; margin: 32px 0 8px;
+    letter-spacing: -.02em; margin: 24px 0 8px;
   }
   .hero .alt { font-size: 15px; color: var(--faint); letter-spacing: .04em; }
-  .hero .role { font-size: clamp(18px, 2.4vw, 22px); color: var(--accent); font-weight: 400; margin: 28px 0 0; }
-  .hero .summary { max-width: 640px; color: var(--muted); margin-top: 20px; font-weight: 300; font-size: 17px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+  .hero .role { font-size: clamp(18px, 2.4vw, 22px); color: var(--ink); font-weight: 500; margin: 20px 0 0; }
+  .hero .summary { max-width: 640px; color: var(--muted); margin-top: 20px; font-weight: 400; font-size: 17px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
   .btn {
     display: inline-flex; align-items: center; gap: 10px;
     padding: 11px 20px; border-radius: 999px; font-size: 15px; font-weight: 500;
     border: 1px solid var(--accent); transition: background .15s, color .15s;
   }
   .btn:hover { text-decoration: none; }
-  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
   .btn.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .btn.ghost { color: var(--ink); border-color: var(--line-strong); background: transparent; }
   .btn.ghost:hover { background: var(--surface); border-color: var(--ink); }
   .btn svg.i { width: 18px; height: 18px; }
+  .btn .ic { width: 17px; height: 17px; }
 
-  .facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
   .fact { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
   .fact svg.i { color: var(--faint); width: 18px; height: 18px; }
+  a.fact { transition: color .15s; }
+  a.fact:hover { color: var(--accent); }
+  a.fact:hover svg.i { color: var(--accent); }
+  @media (max-width: 600px) {
+    .hero .cta .btn { flex: 1 1 0; justify-content: center; }
+    .hero .cta .btn.primary { flex-basis: 100%; }
+    .status { font-size: 12px; padding: 5px 12px 5px 10px; border-radius: 14px; }
+  }
+  /* Wide screens: a wider page, and the hero facts move into a column on the right */
+  @media (min-width: 1100px) {
+    :root { --wrap: 1120px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 64px; }
+    .hero .wrap > * { grid-column: 1; }
+    .hero .status { justify-self: start; }
+    .hero .facts {
+      grid-column: 2; grid-row: 4 / span 3; align-self: start;
+      flex-direction: column; flex-wrap: nowrap; gap: 16px;
+      margin: 6px 0 0; padding: 4px 0 4px 28px; border-top: 0; border-left: 1px solid var(--line);
+    }
+    .hero .fact { align-items: flex-start; line-height: 1.5; }
+  }
 
   /* ---------- Impact ---------- */
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   @media (max-width: 860px) { .metrics { grid-template-columns: 1fr; } }
   .metric { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 28px 30px; display: flex; flex-direction: column; }
-  .metric .big { font-size: 44px; font-weight: 700; line-height: 1; color: var(--ink); letter-spacing: -.02em; }
+  .metric .big { font-size: 44px; font-weight: 700; line-height: 1; color: var(--ink); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .metric .big small { font-size: 20px; font-weight: 500; margin-left: 4px; color: var(--accent); }
   .metric h3 { margin-top: 14px; }
-  .metric .desc { font-size: 14px; color: var(--muted); margin-top: 6px; font-weight: 300; }
+  .metric .desc { font-size: 14px; color: var(--muted); margin-top: 6px; font-weight: 400; }
   .bars { margin-top: auto; padding-top: 28px; display: grid; gap: 12px; }
-  .bar-row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 12px; font-size: 12px; color: var(--faint); }
-  .bar-track { position: relative; height: 22px; }
+  .bar-row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 12px; font-size: 13px; color: var(--faint); }
+  .bar-track { position: relative; height: 16px; }
   .bar {
     height: 100%; border-radius: 4px; width: 0; min-width: 6px;
     transition: width 1.1s cubic-bezier(.2, .7, .2, 1);
     display: flex; align-items: center;
   }
   .bar.before { background: var(--fill); }
-  .bar.after { background: var(--accent); }
-  .bar-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .bar.after { background: var(--accent-fill); }
+  .bar-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
   .bar-label.in { left: 10px; color: var(--muted); }
   .bar-label.out { color: var(--ink); }
   @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
 
   .tiles { margin-top: auto; padding-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-  .tile b { display: block; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.2; }
-  .tile span { font-size: 12px; color: var(--faint); line-height: 1.4; display: block; }
+  .tile { border-left: 2px solid var(--line); padding: 2px 0 2px 12px; }
+  .tile b { display: block; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 13px; color: var(--faint); line-height: 1.4; display: block; }
+
+  /* ---------- AI ---------- */
+  .ai { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; align-items: start; }
+  @media (max-width: 860px) { .ai { grid-template-columns: 1fr; gap: 32px; } }
+  .cert { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+  .cert-top { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--faint); }
+  .cert-top svg.i { color: var(--accent); }
+  .cert h3 { font-size: 19px; margin-top: 12px; line-height: 1.35; }
+  .score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 18px; font-family: var(--mono); }
+  .score b { font-family: "Noto Sans", sans-serif; font-size: 44px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .score span { font-size: 15px; color: var(--muted); }
+  .score em { font-style: normal; font-size: 12.5px; color: var(--accent); margin-left: auto; }
+  .cert-sub { font-size: 12px; color: var(--faint); margin-top: 24px; letter-spacing: .04em; }
+  .domains { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+  .domains li { font-size: 13px; color: var(--muted); }
+  .domains .d-top { display: flex; justify-content: space-between; gap: 12px; }
+  .domains .d-top > span:last-child { font-family: var(--mono); color: var(--faint); }
+  .domains i { display: block; height: 3px; border-radius: 2px; background: var(--fill-strong); margin-top: 5px; }
+  .cert-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; }
+  .cert-foot a { display: inline-flex; align-items: center; gap: 6px; }
+  .cert-foot a svg.i { width: 14px; height: 14px; }
+  .cert-foot span { color: var(--faint); }
+  .practices { display: grid; gap: 0; }
+  .practice { padding: 22px 0; border-top: 1px solid var(--line); }
+  .practice:first-child { padding-top: 0; border-top: 0; }
+  .practice p { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .practice a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 8px; font-family: var(--mono); }
+  .practice a svg.i { width: 14px; height: 14px; }
+  .practice .aside { font-size: 13px; color: var(--faint); margin-top: 8px; }
+  .ai-tools { display: grid; grid-template-columns: 200px 1fr; gap: 24px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .ai-tools h3 { font-size: 14px; color: var(--muted); font-weight: 400; padding-top: 6px; }
+  @media (max-width: 720px) { .ai-tools { grid-template-columns: 1fr; gap: 12px; } }
 
   /* ---------- Architecture ---------- */
-  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; align-items: stretch; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; align-items: stretch; }
   .node {
     position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 20px 16px; margin: 0 14px; text-align: center;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 20px 16px; text-align: left;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
   }
-  .node:first-child { margin-left: 0; }
-  .node:last-child { margin-right: 0; }
   .node:not(:last-child)::after {
     content: ""; position: absolute; right: -22px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%);
     background: var(--faint);
@@ -262,17 +321,19 @@
   .node .glyph { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
   .node .glyph .ic { width: 22px; height: 22px; }
   .node .glyph svg.i { width: 22px; height: 22px; }
-  .node .step { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .node .glyph [data-si="go"] { width: 30px; }
+  .node .glyph [data-si="natsdotio"] { width: 18px; height: 18px; }
+  .node .step { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
   .node h3 { font-size: 15px; }
-  .node p { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .node p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
   @media (max-width: 860px) {
     .flow { grid-template-columns: 1fr; gap: 28px; }
-    .node { margin: 0; flex-direction: row; text-align: left; align-items: center; gap: 16px; }
+    .node { flex-direction: row; align-items: center; gap: 16px; }
     .node > div { display: flex; flex-direction: column; gap: 2px; }
     .node:not(:last-child)::after { right: auto; left: 37px; top: auto; bottom: -24px; transform: rotate(90deg); }
   }
   .ops {
-    margin-top: 20px; border: 1px dashed var(--line-strong); border-radius: var(--radius);
+    margin-top: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
     padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-size: 13px; color: var(--muted);
   }
   .ops strong { font-weight: 500; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
@@ -301,7 +362,7 @@
   .chip.txt::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
   .chip.main { border-color: var(--accent); background: var(--accent-soft); font-weight: 500; }
   .chip.main .ic { color: var(--accent); }
-  .chip .tag { font-size: 11px; color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 1px 8px; font-weight: 500; }
+  .chip .tag { font-size: 11px; color: var(--on-accent); background: var(--accent-fill); border-radius: 999px; padding: 1px 8px; font-weight: 500; }
 
   /* ---------- Career ---------- */
   .gantt { margin-bottom: 56px; }
@@ -311,16 +372,12 @@
   .g-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line); }
   .g-bar { position: absolute; top: 9px; height: 16px; border-radius: 4px; background: var(--fill); }
   .g-bar.recent { background: var(--fill-strong); }
-  .g-bar.now { background: var(--accent); border-radius: 4px 0 0 4px; }
-  .g-bar.now::after {
-    content: ""; position: absolute; right: -14px; top: 0; bottom: 0; width: 14px;
-    background: linear-gradient(90deg, var(--accent), transparent);
-  }
-  .g-bar.lead { top: 13px; height: 8px; background: var(--accent); }
+  .g-bar.now { background: linear-gradient(90deg, var(--accent-fill) 65%, color-mix(in srgb, var(--accent-fill) 25%, transparent)); }
+  .g-bar.lead { background: var(--accent-fill); }
   .g-axis { position: relative; height: 24px; margin-left: 136px; border-top: 1px solid var(--line); margin-top: 6px; }
-  .g-axis span { position: absolute; top: 6px; transform: translateX(-50%); font-size: 11px; color: var(--faint); }
-  .g-legend { display: flex; gap: 20px; margin: 18px 0 0 136px; font-size: 12px; color: var(--faint); }
-  .g-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; background: var(--accent); margin-right: 8px; vertical-align: middle; }
+  .g-axis span { position: absolute; top: 6px; transform: translateX(-50%); font-size: 12px; color: var(--faint); }
+  .g-legend { display: flex; gap: 20px; margin: 18px 0 0 136px; font-size: 13px; color: var(--faint); }
+  .g-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; background: var(--accent-fill); margin-right: 8px; vertical-align: middle; }
   @media (max-width: 600px) {
     .g-row { grid-template-columns: 86px 1fr; gap: 10px; }
     .g-name { font-size: 12px; white-space: normal; line-height: 1.25; }
@@ -334,14 +391,14 @@
   .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; }
   .job-head h3 { font-size: 19px; }
   .period { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .job .title { color: var(--accent); font-size: 15px; margin-top: 2px; }
+  .job .title { color: var(--muted); font-weight: 500; font-size: 15px; margin-top: 2px; }
   .job .about { color: var(--faint); font-size: 13px; margin-top: 2px; }
-  .job .lede { color: var(--muted); font-weight: 300; margin-top: 14px; max-width: 680px; }
+  .job .lede { color: var(--muted); font-weight: 400; margin-top: 14px; max-width: 680px; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; list-style: none; padding: 0; }
-  .tags li { font-size: 12px; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 6px; padding: 2px 9px; display: inline-flex; align-items: center; gap: 6px; }
-  .tags .ic { width: 12px; height: 12px; }
+  .tags li { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; }
 
-  details { margin-top: 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: transparent; }
+  details { margin-top: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; transition: border-color .15s; }
+  details:hover { border-color: var(--ink); }
   details + details { margin-top: 10px; }
   summary {
     list-style: none; cursor: pointer; padding: 14px 18px;
@@ -354,37 +411,38 @@
   details[open] summary svg.i { transform: rotate(180deg); }
   details[open] summary { border-bottom: 1px solid var(--line); }
   .points { list-style: none; margin: 0; padding: 6px 18px 10px; }
-  .points li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); font-weight: 300; }
+  .points li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); font-weight: 400; }
   .points li:last-child { border-bottom: 0; }
   .points b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
   .points .num { color: var(--accent); font-weight: 500; }
-  .list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
-  .list li { position: relative; padding-left: 18px; font-size: 14px; color: var(--muted); font-weight: 300; }
+  .points li > span[lang] { display: block; max-width: 680px; }
+  .list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; max-width: 720px; }
+  .list li { position: relative; padding-left: 18px; font-size: 14px; color: var(--muted); font-weight: 400; }
   .list li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
-  .note { font-size: 13px; color: var(--faint); margin-top: 10px; }
+  .note { font-size: 13px; color: var(--faint); margin-top: 10px; max-width: 720px; }
+  .job-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 14px; }
+  .job-links a { display: inline-flex; align-items: center; gap: 6px; }
+  .job-links svg.i { width: 14px; height: 14px; }
+  .sub-label { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 56px 0 0; padding-bottom: 12px; font-family: var(--mono); }
 
   /* ---------- Strengths ---------- */
-  .strengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .strengths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 56px; }
   @media (max-width: 860px) { .strengths { grid-template-columns: 1fr; gap: 28px; } }
-  .strength { border-top: 1px solid var(--line-strong); padding-top: 20px; }
-  .strength .n { font-size: 12px; font-weight: 500; letter-spacing: .12em; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .strength h3 { margin-top: 6px; }
-  .strength p { font-size: 14px; color: var(--muted); font-weight: 300; margin-top: 6px; }
+  .strength { border-top: 1px solid var(--line); padding-top: 20px; }
+  .strength p { font-size: 14px; color: var(--muted); font-weight: 400; margin-top: 6px; }
+  .strength .num { color: var(--accent); font-weight: 500; }
 
   /* ---------- Languages + hobbies ---------- */
   .split { display: grid; grid-template-columns: 3fr 2fr; gap: 64px; }
   @media (max-width: 860px) { .split { grid-template-columns: 1fr; gap: 0; } }
-  .lang-list { display: grid; gap: 28px; }
+  .lang-list { display: grid; gap: 0; }
+  .lang-item { padding: 18px 0; border-top: 1px solid var(--line); }
+  .lang-item:last-child { border-bottom: 1px solid var(--line); }
   .lang-item .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .lang-item .lvl { font-size: 13px; color: var(--faint); }
-  .scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 10px; }
-  .scale i { height: 6px; border-radius: 3px; background: var(--fill); }
-  .scale i.on { background: var(--accent); }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .badge { font-size: 12px; border: 1px solid var(--line-strong); color: var(--ink); border-radius: 6px; padding: 2px 10px; }
-  .badge.soft { border-style: dashed; color: var(--faint); border-color: var(--line-strong); }
-  .native-note { margin-top: 28px; font-size: 13px; color: var(--faint); }
-  .scale-key { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 11px; color: var(--faint); margin-top: 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .badge { font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 2px 10px; }
+  .badge.soft { background: transparent; color: var(--faint); }
 
   .hobbies { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .hobbies li { display: flex; gap: 16px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
@@ -395,12 +453,12 @@
   @media (max-width: 860px) { .hobbies-col { margin-top: 80px; } }
 
   /* ---------- Footer ---------- */
-  footer { padding: 140px 0 48px; }
+  footer { padding: 112px 0 48px; }
   .contact { text-align: center; }
   .contact h2 { margin-bottom: 16px; }
-  .contact p { color: var(--muted); font-weight: 300; }
+  .contact > p:not(.eyebrow) { color: var(--muted); max-width: 560px; margin-inline: auto; }
   .contact .cta { justify-content: center; }
-  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 120px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); }
 
   /* ---------- Fade-in on scroll (skipped when the visitor prefers reduced motion) ---------- */
   @media (prefers-reduced-motion: no-preference) {
@@ -418,7 +476,7 @@
     :root:not([data-theme="light"]), :root[data-theme] {
       --bg: #FFFFFF; --surface: #FFFFFF; --ink: #15181D; --muted: #4A505A; --faint: #6B717A;
       --line: #E4E2DB; --line-strong: #CFCCC2; --fill: #E0DDD3; --fill-strong: #A9CBDA;
-      --accent: #00749C; --accent-soft: #E3F0F5; --on-accent: #FFFFFF;
+      --accent: #00749C; --accent-fill: #00749C; --accent-soft: #E3F0F5; --on-accent: #FFFFFF;
       color-scheme: light;
     }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -435,10 +493,9 @@
     .metrics { grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .metric { padding: 16px; }
     .metric .big { font-size: 26pt; }
-    .flow { grid-template-columns: repeat(5, 1fr); gap: 0; }
-    .node { margin: 0 8px; padding: 12px 8px; flex-direction: column; text-align: center; gap: 6px; }
-    .node:first-child { margin-left: 0; }
-    .node:last-child { margin-right: 0; }
+    .flow { grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .node { padding: 12px 8px; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .node .step { font-size: 7pt; letter-spacing: .04em; }
     .node > div { display: block; }
     .node:not(:last-child)::after { left: auto; right: -14px; top: 50%; bottom: auto; width: 12px; height: 12px; transform: translateY(-50%); }
     .node p { font-size: 8pt; }
@@ -446,13 +503,22 @@
     .chip { padding: 3px 10px; font-size: 9pt; }
     .gantt { margin-bottom: 24px; }
     .job { padding: 16px 0; }
-    .strengths { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .split { grid-template-columns: 3fr 2fr; gap: 32px; }
-    .hobbies-col { margin-top: 0; }
-    .metric, .node, .stack-row, .job, .strength, .lang-item, .hobbies li, details > ul > li, .gantt { break-inside: avoid; }
+    .strengths { grid-template-columns: repeat(2, 1fr); gap: 16px 28px; }
+    .ai { grid-template-columns: 5fr 7fr; gap: 20px; }
+    .cert { padding: 16px; }
+    .score b { font-size: 26pt; }
+    .ai-tools { grid-template-columns: 150px 1fr; margin-top: 16px; }
+    .ops, .caption, .hobbies-col { display: none; }
+    .split { grid-template-columns: 1fr; }
+    .metric, .node, .stack-row, .job, .strength, .lang-item, .hobbies li, details > ul > li, .gantt, .cert, .practice { break-inside: avoid; }
     footer { padding: 28px 0 0; }
     .contact .btn { background: none; border: 0; color: var(--ink); padding: 0; }
-    .contact .btn svg.i { display: none; }
+    .contact .btn svg.i, .contact .btn .ic { display: none; }
+    .contact .btn.ghost::after { content: " " attr(href); font-size: 8pt; font-weight: 400; color: var(--faint); }
+    .cert-foot { display: block; }
+    .cert-foot a { display: block; }
+    .cert-foot a::after { content: " " attr(href); display: block; font-size: 7pt; color: var(--faint); word-break: break-all; }
+    .cert-foot a svg.i { display: none; }
     .foot { margin-top: 20px; }
   }
 </style>
@@ -475,6 +541,8 @@
     <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/></symbol>
     <symbol id="i-run" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
     <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.48 12.89 1.51 8.53a.5.5 0 0 1-.81.47l-3.58-2.69a1 1 0 0 0-1.2 0l-3.59 2.69a.5.5 0 0 1-.81-.47l1.51-8.53"/><circle cx="12" cy="8" r="6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
   </defs>
 </svg>
@@ -484,18 +552,19 @@
     <a class="brand" href="#top">
       <span lang="en">Changho Park</span><span lang="ja">パク ジャンホ</span>
     </a>
-    <nav class="nav-links" aria-label="Sections">
+    <nav class="nav-links" aria-label="Sections" data-aria-ja="セクション">
       <a href="#impact"><span lang="en">Impact</span><span lang="ja">実績</span></a>
+      <a href="#ai"><span lang="en">AI</span><span lang="ja">AI活用</span></a>
       <a href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
       <a href="#career"><span lang="en">Career</span><span lang="ja">経歴</span></a>
       <a href="#about"><span lang="en">About</span><span lang="ja">人物</span></a>
     </nav>
     <div class="controls">
-      <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark theme" title="Light / dark">
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark theme" title="Light / dark" data-aria-ja="ライト／ダークテーマを切り替え" data-title-ja="ライト／ダーク">
         <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
         <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
       </button>
-      <div class="lang" role="group" aria-label="Language">
+      <div class="lang" role="group" aria-label="Language" data-aria-ja="言語">
         <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
         <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
       </div>
@@ -527,8 +596,8 @@
         <span lang="ja">高負荷・低レイテンシなデータ処理を得意とするバックエンドエンジニア</span>
       </p>
       <p class="summary">
-        <span lang="en">I've built backends since 2018, mostly in Go: real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from 5&nbsp;s to under 800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I work in Tokyo on PySpark ETL pipelines, using AI tools heavily in my workflow, and in December 2026 I earned <a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener">Anthropic's Claude Certified Architect – Foundations (CCAR-F) certification</a>.</span>
-        <span lang="ja">2018年から、Golangを中心にリアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発してきました。高負荷APIのレスポンスを5秒から800ms以下へ、データパイプラインの遅延を分単位から秒単位へ短縮し、Tech Leadとして小規模チームを牽引しました。現在は東京で、AIを積極的に活用しながらPySparkによるETL開発に取り組んでいます。2026年12月には、Anthropic公式資格<a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener">「Claude Certified Architect – Foundations（CCAR-F）」</a>を取得しました。</span>
+        <span lang="en">I've built backends since 2018, mostly in Go: real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and every change I ship goes through review by several AI agents and models.</span>
+        <span lang="ja">2018年から、Go言語を中心にリアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発してきました。高負荷APIのレスポンスを約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、Tech Leadとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを経てからリリースする、AIファーストな開発を実践しています。</span>
       </p>
 
       <div class="cta">
@@ -536,9 +605,11 @@
           <svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>
           <span lang="en">Get in touch</span><span lang="ja">お問い合わせ</span>
         </a>
-        <a class="btn ghost" href="https://bisonai.medium.com/meet-orakl-network-team-nick-a1eaa0b865cb" target="_blank" rel="noopener">
-          <span lang="en">Orakl Network team interview</span><span lang="ja">Orakl Network チーム紹介記事</span>
-          <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg>
+        <a class="btn ghost" href="https://github.com/rikiisworking" target="_blank" rel="noopener">
+          <i class="ic" data-si="github"></i>GitHub
+        </a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">
+          <i class="ic" data-si="linkedin"></i>LinkedIn
         </a>
       </div>
 
@@ -549,10 +620,14 @@
           <span lang="en">Engineering since 2018</span><span lang="ja">2018年からエンジニア</span></span>
         <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-brief"/></svg>
           <span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元 Tech Lead・Orakl Network</span></span>
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg>
-          <span lang="en">Claude Certified Architect – Foundations</span><span lang="ja">Claude Certified Architect – Foundations 取得</span></span>
+        <a class="fact" href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg>
+          <span lang="en">Claude Certified Architect – Foundations</span><span lang="ja">Claude Certified Architect – Foundations 取得</span></a>
         <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>
-          <span lang="en">English · Japanese</span><span lang="ja">英語・日本語</span></span>
+          <span lang="en">Japanese · English · Korean</span><span lang="ja">日本語・英語・韓国語</span></span>
+        <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><svg class="i" aria-hidden="true"><use href="#i-id"/></svg>
+          <span lang="en">Japan work visa · valid to 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
+        <a class="fact" href="mailto:riki.is.working@gmail.com"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>
+          <span lang="en">Open to new opportunities</span><span lang="ja">新しい機会のご相談歓迎</span></a>
       </div>
     </div>
   </div>
@@ -574,7 +649,7 @@
             <span lang="en">Reworked data structures, caching and logic, and moved some REST endpoints to SSE.</span>
             <span lang="ja">データ構造・キャッシュ戦略・ロジックを見直し、一部REST APIをSSEへ移行。</span>
           </p>
-          <div class="bars" role="img" aria-label="Before about 5 seconds, after 700 to 800 milliseconds">
+          <div class="bars" role="img" aria-label="Before about 5 seconds, after 700 to 800 milliseconds" data-aria-ja="改善前 約5秒、改善後 700〜800ミリ秒">
             <div class="bar-row"><span lang="en">Before</span><span lang="ja">改善前</span>
               <div class="bar-track"><div class="bar before" data-w="100"></div><span class="bar-label in">~5 s</span></div></div>
             <div class="bar-row"><span lang="en">After</span><span lang="ja">改善後</span>
@@ -589,7 +664,7 @@
             <span lang="en">Optimized the Pub/Sub layer and reworked batch processing.</span>
             <span lang="ja">Pub/Sub基盤の最適化とバッチ処理の見直しを実施。</span>
           </p>
-          <div class="bars" role="img" aria-label="Before 5 to 10 minutes, after 5 to 10 seconds">
+          <div class="bars" role="img" aria-label="Before 5 to 10 minutes, after 5 to 10 seconds" data-aria-ja="改善前 5〜10分、改善後 5〜10秒">
             <div class="bar-row"><span lang="en">Before</span><span lang="ja">改善前</span>
               <div class="bar-track"><div class="bar before" data-w="100"></div><span class="bar-label in"><span lang="en">5–10 min</span><span lang="ja">5〜10分</span></span></div></div>
             <div class="bar-row"><span lang="en">After</span><span lang="ja">改善後</span>
@@ -679,13 +754,72 @@
     </div>
   </section>
 
+  <!-- ================= AI ================= -->
+  <section id="ai">
+    <div class="wrap">
+      <p class="eyebrow"><span lang="en">AI-assisted engineering</span><span lang="ja">AI ・ 開発への活用</span></p>
+      <h2>
+        <span lang="en">Building with AI agents, and verifying what they produce</span>
+        <span lang="ja">AIエージェントで開発し、その成果を検証する</span>
+      </h2>
+
+      <div class="ai">
+        <article class="cert">
+          <div class="cert-top"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg>Anthropic · CCAR-F · <span lang="en">Dec 2026</span><span lang="ja">2026年12月</span></div>
+          <h3>Claude Certified Architect – Foundations</h3>
+          <div class="score"><b>832</b><span>/ 1000</span><em><span lang="en">pass mark 720</span><span lang="ja">合格ライン 720</span></em></div>
+          <p class="cert-sub"><span lang="en">Exam domains and their weights</span><span lang="ja">出題領域と配点比率</span></p>
+          <ul class="domains">
+            <li><div class="d-top"><span><span lang="en">Agentic architecture</span><span lang="ja">エージェント設計</span></span><span>27%</span></div><i style="width:100%"></i></li>
+            <li><div class="d-top"><span><span lang="en">Claude Code configuration</span><span lang="ja">Claude Code の設定</span></span><span>20%</span></div><i style="width:74%"></i></li>
+            <li><div class="d-top"><span><span lang="en">Prompts &amp; structured output</span><span lang="ja">プロンプト・構造化出力</span></span><span>20%</span></div><i style="width:74%"></i></li>
+            <li><div class="d-top"><span><span lang="en">Tool design &amp; MCP</span><span lang="ja">ツール設計・MCP</span></span><span>18%</span></div><i style="width:67%"></i></li>
+            <li><div class="d-top"><span><span lang="en">Context &amp; reliability</span><span lang="ja">コンテキスト管理・信頼性</span></span><span>15%</span></div><i style="width:56%"></i></li>
+          </ul>
+          <div class="cert-foot">
+            <a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+            <span><span lang="en">Next: studying for CCAR-P</span><span lang="ja">次の目標：CCAR-P</span></span>
+          </div>
+        </article>
+
+        <div class="practices">
+          <article class="practice">
+            <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の学習ハーネスでCCAR-Fに合格</span></h3>
+            <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project's rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
+          </article>
+          <article class="practice">
+            <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：AIエージェントとのスプリント開発で作ったGo製CLI</span></h3>
+            <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新のコンテキストとして保ち、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
+            <a href="https://github.com/rikiisworking/fsearch" target="_blank" rel="noopener">github.com/rikiisworking/fsearch<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+          </article>
+          <article class="practice">
+            <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に複数モデルでレビュー</span></h3>
+            <p><span lang="en">Before a change ships, I review it in separate sessions with different agents and models. I also wrote a code-review skill that turns a project's coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更はリリース前に、別セッションで異なるエージェント・モデルによるレビューを重ねます。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
+          </article>
+        </div>
+      </div>
+
+      <div class="ai-tools">
+        <h3><span lang="en">Tools I use</span><span lang="ja">使用ツール</span></h3>
+        <ul class="chips">
+          <li class="chip main"><i class="ic" data-si="claude"></i>Claude Code <span class="tag"><span lang="en">primary</span><span lang="ja">主軸</span></span></li>
+          <li class="chip"><i class="ic" data-lh="codex"></i>Codex</li>
+          <li class="chip txt">IBM Consulting Advantage</li>
+          <li class="chip txt">IBM Bob</li>
+          <li class="chip"><i class="ic" data-lh="cursor"></i>Cursor</li>
+          <li class="chip"><i class="ic" data-lh="xai"></i>Grok Build</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= STACK ================= -->
   <section id="stack">
     <div class="wrap">
       <p class="eyebrow"><span lang="en">Tech stack</span><span lang="ja">Tech stack ・ 技術</span></p>
       <h2>
         <span lang="en">Go first, with the data and infrastructure around it</span>
-        <span lang="ja">Golangを軸に、データ処理からインフラまで</span>
+        <span lang="ja">Goを軸に、データ処理からインフラまで</span>
       </h2>
 
       <div class="stack">
@@ -712,7 +846,7 @@
             <li class="chip"><i class="ic" data-si="natsdotio"></i>NATS</li>
             <li class="chip"><i class="ic" data-si="redis"></i>Redis Pub/Sub</li>
             <li class="chip"><i class="ic" data-si="apachespark"></i>PySpark</li>
-            <li class="chip"><i class="ic" data-si="amazonwebservices"></i>AWS Glue</li>
+            <li class="chip txt">AWS Glue</li>
             <li class="chip"><i class="ic" data-si="apacheairflow"></i>Airflow</li>
           </ul>
         </div>
@@ -720,7 +854,7 @@
           <h3><span lang="en">Databases</span><span lang="ja">データベース</span></h3>
           <ul class="chips">
             <li class="chip"><i class="ic" data-si="postgresql"></i>PostgreSQL</li>
-            <li class="chip"><i class="ic" data-si="mysql"></i>MySQL</li>
+            <li class="chip txt">MySQL</li>
             <li class="chip"><i class="ic" data-dv="microsoftsqlserver/microsoftsqlserver-plain"></i>MSSQL</li>
             <li class="chip"><i class="ic" data-si="clickhouse"></i>ClickHouse</li>
             <li class="chip"><i class="ic" data-si="mongodb"></i>MongoDB</li>
@@ -733,7 +867,7 @@
         <div class="stack-row">
           <h3><span lang="en">Infra &amp; DevOps</span><span lang="ja">インフラ・DevOps</span></h3>
           <ul class="chips">
-            <li class="chip"><i class="ic" data-si="amazonwebservices"></i>AWS</li>
+            <li class="chip txt">AWS</li>
             <li class="chip"><i class="ic" data-si="docker"></i>Docker</li>
             <li class="chip"><i class="ic" data-si="freebsd"></i>FreeBSD</li>
             <li class="chip"><i class="ic" data-si="linux"></i>Linux</li>
@@ -745,17 +879,6 @@
             <li class="chip"><i class="ic" data-si="githubactions"></i>GitHub Actions</li>
             <li class="chip"><i class="ic" data-si="circleci"></i>CircleCI</li>
             <li class="chip"><i class="ic" data-si="jenkins"></i>Jenkins</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">AI-assisted development</span><span lang="ja">AI活用開発</span></h3>
-          <ul class="chips">
-            <li class="chip"><i class="ic" data-si="claude"></i>Claude Code</li>
-            <li class="chip"><i class="ic" data-lh="codex"></i>Codex</li>
-            <li class="chip"><i class="ic" data-lh="ibm"></i>IBM Consulting Advantage</li>
-            <li class="chip"><i class="ic" data-lh="ibm"></i>IBM Bob</li>
-            <li class="chip"><i class="ic" data-lh="cursor"></i>Cursor</li>
-            <li class="chip"><i class="ic" data-lh="xai"></i>Grok Build</li>
           </ul>
         </div>
         <div class="stack-row">
@@ -799,16 +922,23 @@
             </div>
             <p class="title"><span lang="en">Software Engineer · Global Partners Unit</span><span lang="ja">ソフトウェアエンジニア・Global Partners Unit</span></p>
             <p class="lede">
-              <span lang="en">Building data pipelines on an ETL project with IBM: AWS Glue jobs that combine SQL with PySpark DataFrame processing. I use AI throughout the work, for coding, report writing and project analysis, mainly Claude Code running on IBM Consulting Advantage, plus IBM Bob and Codex.</span>
-              <span lang="ja">IBM案件のETLプロジェクトで、SQLとPySpark DataFrame処理を組み合わせたAWS Glueジョブを開発しています。コーディング・レポート作成・プロジェクト分析にAIを積極的に活用しており、主にIBM Consulting Advantage上のClaude Codeを使用し、IBM BobとCodexも活用しています。</span>
+              <span lang="en">On an IBM project, I build and fix AWS Glue jobs (PySpark and SQL) that load SAP data into Aurora PostgreSQL and Redshift for cost and profitability reporting. I use AI throughout, for coding, report writing and project analysis: mostly Claude Code on IBM Consulting Advantage, alongside IBM Bob and Codex.</span>
+              <span lang="ja">IBM案件のETLプロジェクトで、SAPのデータをAurora PostgreSQL・Redshiftへ取り込み、原価・収益性レポートを作るAWS Glueジョブ（PySpark・SQL）を開発・改修しています。コーディング・レポート作成・プロジェクト分析にAIを積極的に活用しており、主にIBM Consulting Advantage上のClaude Codeを使用し、IBM BobとCodexも活用しています。</span>
             </p>
             <ul class="tags">
-              <li><i class="ic" data-si="amazonwebservices"></i>AWS Glue</li>
-              <li><i class="ic" data-si="apachespark"></i>PySpark</li>
+              <li>AWS Glue</li>
+              <li>PySpark</li>
               <li>SQL</li>
-              <li><i class="ic" data-si="claude"></i>Claude Code</li>
-              <li><i class="ic" data-lh="codex"></i>Codex</li>
-              <li><i class="ic" data-lh="ibm"></i>IBM Bob</li>
+              <li>Aurora PostgreSQL</li>
+              <li>Redshift</li>
+              <li>SAP</li>
+              <li>Claude Code</li>
+            </ul>
+            <ul class="list">
+              <li><span lang="en">Built or fixed <span class="num">32+</span> AWS Glue jobs, most of them existing jobs with data defects.</span><span lang="ja"><span class="num">32本以上</span>のAWS Glueジョブを開発・修正（多くは既存ジョブのデータ不具合の修正）。</span></li>
+              <li><span lang="en">Built the SAP actual-cost pipeline: two ingestion jobs that load <span class="num">43.7M</span> source rows in total, and a job that calculates actual unit cost by cost component (<span class="num">7.45M</span> rows).</span><span lang="ja">SAP実際原価パイプラインを構築：合計<span class="num">約4,370万行</span>を取り込む2本のジョブと、原価要素別の実際単価を算出するジョブ（<span class="num">約745万行</span>）。</span></li>
+              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正。</span></li>
+              <li><span lang="en">Refresh correctness: fixed fiscal-year-rollover standard-cost reloads (<span class="num">12.3M</span> rows), month-to-month inventory carry-forward and SAP unit conversions, and added SQL regression cases and a rollout runbook.</span><span lang="ja">再計算処理の正確性：年度切替時の標準原価リロード（<span class="num">約1,230万行</span>）、月次在庫の繰越計算、SAPの数量単位換算を修正し、SQL回帰テストとリリース手順書も整備。</span></li>
             </ul>
           </div>
         </article>
@@ -824,15 +954,20 @@
             <p class="about"><span lang="en">Blockchain infrastructure &amp; data platform · Singapore HQ · ~12 people · English-speaking team</span><span lang="ja">ブロックチェーンインフラ／データ基盤・シンガポール本社・約12名・英語環境</span></p>
             <p class="lede">
               <span lang="en">Designed and optimized high-load, low-latency data systems in Go, from external data collection and Pub/Sub to real-time delivery APIs, and led the technical direction of the Orakl Network team.</span>
-              <span lang="ja">外部データ収集からPub/Sub、リアルタイム配信APIまで、Golangによる高負荷・低レイテンシなデータ処理基盤を設計・最適化。Orakl Networkチームでは技術方針を主導しました。</span>
+              <span lang="ja">外部データ収集からPub/Sub、リアルタイム配信APIまで、Goによる高負荷・低レイテンシなデータ処理基盤を設計・最適化。Orakl Networkチームでは技術方針を主導しました。</span>
             </p>
+            <div class="job-links">
+              <a href="https://github.com/Bisonai/orakl" target="_blank" rel="noopener"><span lang="en">Orakl Network on GitHub</span><span lang="ja">Orakl Network（GitHub）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+              <a href="https://datamaxiplus.com/" target="_blank" rel="noopener">Datamaxi+<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+              <a href="https://bisonai.medium.com/meet-orakl-network-team-nick-a1eaa0b865cb" target="_blank" rel="noopener"><span lang="en">Team interview</span><span lang="ja">チーム紹介記事</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+            </div>
             <ul class="tags">
-              <li><i class="ic" data-si="go"></i>Go</li>
-              <li><i class="ic" data-si="natsdotio"></i>NATS</li>
+              <li>Go</li>
+              <li>NATS</li>
               <li>Protobuf</li>
               <li>SSE / WebSocket</li>
-              <li><i class="ic" data-si="freebsd"></i>FreeBSD</li>
-              <li><i class="ic" data-si="prometheus"></i>Prometheus</li>
+              <li>FreeBSD</li>
+              <li>Prometheus</li>
             </ul>
 
             <details>
@@ -864,7 +999,7 @@
                   <span lang="ja">JSONからProtobufへ移行し、ペイロード削減とシリアライズ高速化を実現（特にオーダーブック収集で効果大）。</span></li>
                 <li><b><span lang="en">Blue-Green deployment</span><span lang="ja">Blue-Greenデプロイ環境構築</span></b>
                   <span lang="en">Set up zero-downtime deploys with nginx and Go Task.</span>
-                  <span lang="ja">nginxとGo taskによる無停止デプロイ環境を構築。</span></li>
+                  <span lang="ja">nginxとGo Taskによる無停止デプロイ環境を構築。</span></li>
                 <li><b><span lang="en">FreeBSD migration</span><span lang="ja">FreeBSD移行</span></b>
                   <span lang="en">Moved from Linux to FreeBSD, using jails for simpler operations and Prometheus with exporters for monitoring.</span>
                   <span lang="ja">LinuxからFreeBSDへ移行。jailによる運用効率化とPrometheus + exporterによる監視体制を導入。</span></li>
@@ -881,7 +1016,7 @@
               </summary>
               <ul class="points">
                 <li><b><span lang="en">Tech Lead · team of 3 · Oct 2023 – Jan 2026</span><span lang="ja">Tech Lead・3名チーム・2023.10 – 2026.01</span></b>
-                  <span lang="en">Set the team's technical direction and made design decisions, split tasks against goals and managed delivery, led bi-weekly client meetings for technical negotiation and reviews, and reported resource usage and traffic.</span>
+                  <span lang="en">Set the team's technical direction and made design decisions, broke goals into tasks and managed delivery, led bi-weekly client meetings for technical negotiation and reviews, and reported resource usage and traffic.</span>
                   <span lang="ja">技術方針と設計判断を主導。目標に合わせたタスク分担と進行管理、2週間に一度のクライアントミーティングでの技術折衝・レビュー、リソース使用量やトラフィックの報告を担当。</span></li>
                 <li><b><span lang="en">Real-time data delivery API</span><span lang="ja">リアルタイムデータ配信API開発</span></b>
                   <span lang="en">Designed a highly available pull-based API that serves data received over WebSocket and REST.</span>
@@ -895,14 +1030,15 @@
                 <li><b><span lang="en">Distributed aggregation</span><span lang="ja">分散データ集約システム開発</span></b>
                   <span lang="en">Designed a mechanism for nodes to share and aggregate data, removing the dependency on a central server and improving availability and fault tolerance.</span>
                   <span lang="ja">複数ノード間でデータを共有・集約する仕組みを設計し、中央サーバー依存を排除。高可用性と耐障害性を強化。</span></li>
-                <li><b><span lang="en">Node.js → Go migration</span><span lang="ja">コードベース移行（Node.js → Golang）</span></b>
+                <li><b><span lang="en">Node.js → Go migration</span><span lang="ja">コードベース移行（Node.js → Go）</span></b>
                   <span lang="en">Migrated the core system from Node.js to Go, which cut memory use significantly and improved stability and performance at peak.</span>
-                  <span lang="ja">主要システムをGolangへ移行し、メモリ使用量を大幅削減。ピーク時の安定性とパフォーマンスを改善。</span></li>
+                  <span lang="ja">主要システムをGoへ移行し、メモリ使用量を大幅削減。ピーク時の安定性とパフォーマンスを改善。</span></li>
                 <li><b><span lang="en">Data feed module</span><span lang="ja">データ連携モジュール開発</span></b>
                   <span lang="en">Designed a data-feed module that external systems can integrate easily.</span>
                   <span lang="ja">外部システムが容易に利用できるデータフィード配信モジュールを設計・実装。</span></li>
               </ul>
             </details>
+            <p class="note"><span lang="en">My contract ended when the company scaled back for financial reasons. I then spent a few months on my first job search in Japan.</span><span lang="ja">※ 会社の経営上の理由により契約終了。その後、初めての日本での転職活動を経て現職に入社しました。</span></p>
           </div>
         </article>
 
@@ -918,7 +1054,7 @@
               <span lang="en">Designed and developed Solidity smart contracts for DeFi products.</span>
               <span lang="ja">DeFiプロダクト向けのスマートコントラクトをSolidityで設計・開発。</span>
             </p>
-            <ul class="tags"><li><i class="ic" data-si="solidity"></i>Solidity</li><li><i class="ic" data-si="ethereum"></i>EVM</li></ul>
+            <ul class="tags"><li>Solidity</li><li>EVM</li></ul>
             <ul class="list">
                 <li><span lang="en">Smart contracts for decentralized trading and bridging.</span><span lang="ja">分散型取引・ブリッジ向けスマートコントラクト開発。</span></li>
                 <li><span lang="en">Smart contracts for a lending service.</span><span lang="ja">融資サービス向けスマートコントラクト開発。</span></li>
@@ -941,11 +1077,11 @@
               <span lang="ja">AWS上のデータ基盤・CI/CD構築と、会社合併に伴うシステム移行支援を担当。</span>
             </p>
             <ul class="tags">
-              <li><i class="ic" data-si="python"></i>Python</li>
-              <li><i class="ic" data-si="amazonwebservices"></i>AWS Lambda</li>
-              <li><i class="ic" data-si="amazondynamodb"></i>DynamoDB</li>
-              <li><i class="ic" data-si="terraform"></i>Terraform</li>
-              <li><i class="ic" data-si="circleci"></i>CircleCI</li>
+              <li>Python</li>
+              <li>AWS Lambda</li>
+              <li>DynamoDB</li>
+              <li>Terraform</li>
+              <li>CircleCI</li>
             </ul>
             <ul class="list">
                 <li><span lang="en">Supported the data infrastructure migration: introduced Redash and organized documentation.</span><span lang="ja">データインフラ移行支援（Redash導入、ドキュメント整備）。</span></li>
@@ -963,16 +1099,16 @@
               <h3><span lang="en">Tenping</span><span lang="ja">テンピング</span></h3>
               <span class="period"><span lang="en">Dec 2018 – Jun 2021</span><span lang="ja">2018.12 – 2021.06</span></span>
             </div>
-            <p class="title"><span lang="en">Development Team Engineer</span><span lang="ja">開発チームエンジニア</span></p>
+            <p class="title"><span lang="en">Software Engineer</span><span lang="ja">ソフトウェアエンジニア</span></p>
             <p class="lede">
               <span lang="en">Where I learned the fundamentals of professional development: web and internal systems, data-collection automation, and NLP.</span>
               <span lang="ja">Web・社内システム、データ収集の自動化、NLPを通じて、エンジニアとしての基礎を築きました。</span>
             </p>
             <ul class="tags">
-              <li><i class="ic" data-si="dotnet"></i>.NET Core</li>
-              <li><i class="ic" data-si="react"></i>React</li>
-              <li><i class="ic" data-si="apacheairflow"></i>Airflow</li>
-              <li><i class="ic" data-si="python"></i>Python</li>
+              <li>.NET Core</li>
+              <li>React</li>
+              <li>Airflow</li>
+              <li>Python</li>
             </ul>
             <ul class="list">
                 <li><span lang="en">Built internal marketing tools with .NET Core and React.</span><span lang="ja">社内マーケティングツール開発（.NET Core, React）。</span></li>
@@ -983,6 +1119,16 @@
         </article>
 
       </div>
+
+      <p class="sub-label"><span lang="en">Education</span><span lang="ja">学歴</span></p>
+      <article class="job">
+        <div class="job-head">
+          <h3><span lang="en">Handong Global University</span><span lang="ja">韓東大学校（Handong Global University）</span></h3>
+          <span class="period"><span lang="en">Graduated Feb 2019</span><span lang="ja">2019.02 卒業</span></span>
+        </div>
+        <p class="title"><span lang="en">Bachelor's degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン（ダブルメジャー）</span></p>
+        <p class="lede"><span lang="en">Engineering and design side by side: I care how software looks and reads, not only how it runs.</span><span lang="ja">エンジニアリングとデザインの両方を学び、動作だけでなく、見やすさ・伝わりやすさにもこだわっています。</span></p>
+      </article>
     </div>
   </section>
 
@@ -991,24 +1137,25 @@
     <div class="wrap">
       <p class="eyebrow"><span lang="en">Strengths</span><span lang="ja">Strengths ・ 強み</span></p>
       <h2>
-        <span lang="en">How I work</span>
-        <span lang="ja">仕事への向き合い方</span>
+        <span lang="en">What I bring to a team</span>
+        <span lang="ja">チームにもたらせること</span>
       </h2>
       <div class="strengths">
         <article class="strength">
-          <span class="n">01</span>
-          <h3><span lang="en">Adaptable</span><span lang="ja">変化に対応できる柔軟性</span></h3>
-          <p><span lang="en">Quick to pick up new technologies and roles in fast-moving startups, and I enjoy the learning itself.</span><span lang="ja">変化の多い環境でも、新しい技術や役割に素早く適応し、学ぶこと自体を楽しんでいます。</span></p>
+          <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅いシステムを速くし、数字で示す</span></h3>
+          <p><span lang="en">An API cut from <span class="num">~5 s</span> to <span class="num">700–800 ms</span>, a data pipeline from minutes to seconds, and a Redis → NATS migration checked with internal benchmarks.</span><span lang="ja">APIを<span class="num">約5秒</span>から<span class="num">700〜800ms</span>へ、データパイプラインを分単位から秒単位へ短縮。Redis → NATS移行の効果も内部ベンチマークで確認しました。</span></p>
         </article>
         <article class="strength">
-          <span class="n">02</span>
-          <h3><span lang="en">English &amp; Japanese</span><span lang="ja">英語・日本語でのコミュニケーション</span></h3>
-          <p><span lang="en">At home in English-first teams with international managers, and able to bridge to Japanese (JLPT N2).</span><span lang="ja">英語中心のチームでの技術議論に慣れており、日本語（N2）と合わせて円滑に連携できます。</span></p>
+          <h3><span lang="en">I make sure the data is right</span><span lang="ja">データの正しさにこだわる</span></h3>
+          <p><span lang="en">Most of my <span class="num">32+</span> Glue jobs at Ubicom were fixes to existing jobs with data defects: double-counted totals, joins to the wrong period, stale rows after refreshes. I back fixes with SQL regression cases and a rollout runbook.</span><span lang="ja">Ubicomで手がけた<span class="num">32本以上</span>のGlueジョブの多くは、既存ジョブのデータ不具合の修正です。合計の二重計上、期間のずれた結合、再計算後に残る古い行などを直し、SQL回帰テストとリリース手順書で裏付けています。</span></p>
         </article>
         <article class="strength">
-          <span class="n">03</span>
-          <h3><span lang="en">Code quality</span><span lang="ja">コード品質と学び続ける姿勢</span></h3>
-          <p><span lang="en">Readable, maintainable code, with what I learn shared back with the team.</span><span lang="ja">読みやすく保守しやすいコードを心がけ、学んだことをチームに還元しています。</span></p>
+          <h3><span lang="en">I get up to speed quickly in new areas</span><span lang="ja">新しい領域にもすぐ適応する</span></h3>
+          <p><span lang="en">Each role brought a new stack: .NET and React, AWS and Python, Solidity, Go, and now PySpark on SAP cost data. I passed CCAR-F after <span class="num">24 days</span> of part-time study, and moved my career to Japan.</span><span lang="ja">職場ごとに新しい技術を習得してきました。.NETとReact、AWSとPython、Solidity、Go、そして現在はSAPの原価データを扱うPySpark。CCAR-Fも仕事と並行した<span class="num">24日間</span>の学習で合格し、キャリアの拠点を日本へ移しました。</span></p>
+        </article>
+        <article class="strength">
+          <h3><span lang="en">I work in Japanese and English</span><span lang="ja">日本語・英語で働ける</span></h3>
+          <p><span lang="en">My day-to-day work in Tokyo is in Japanese, and at Bisonai I worked in an English-first team with a Singapore HQ.</span><span lang="ja">東京での日常業務は日本語で行っており、Bisonaiではシンガポール本社の英語環境で働いていました。</span></p>
         </article>
       </div>
     </div>
@@ -1019,26 +1166,20 @@
     <div class="wrap split">
       <div>
         <p class="eyebrow"><span lang="en">Languages</span><span lang="ja">Languages ・ 語学</span></p>
-        <h2><span lang="en">Working in English &amp; Japanese</span><span lang="ja">英語・日本語で業務対応</span></h2>
+        <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で業務対応</span></h2>
         <div class="lang-list">
           <div class="lang-item">
-            <div class="top"><h3><span lang="en">English</span><span lang="ja">英語</span></h3><span class="lvl"><span lang="en">Business</span><span lang="ja">ビジネス会話</span></span></div>
-            <div class="scale" role="img" aria-label="3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+            <div class="top"><h3><span lang="en">Japanese</span><span lang="ja">日本語</span></h3><span class="lvl"><span lang="en">Business · my daily work language</span><span lang="ja">ビジネスレベル（日常業務で使用）</span></span></div>
+            <div class="badges"><span class="badge">JLPT N2</span><span class="badge soft"><span lang="en">Studying for N1</span><span lang="ja">N1 勉強中</span></span></div>
+          </div>
+          <div class="lang-item">
+            <div class="top"><h3><span lang="en">English</span><span lang="ja">英語</span></h3><span class="lvl"><span lang="en">Business</span><span lang="ja">ビジネスレベル</span></span></div>
             <div class="badges"><span class="badge">IELTS 7.5</span><span class="badge">TOEIC 845</span></div>
           </div>
           <div class="lang-item">
-            <div class="top"><h3><span lang="en">Japanese</span><span lang="ja">日本語</span></h3><span class="lvl"><span lang="en">Business reading &amp; writing</span><span lang="ja">業務上の読み書き可能</span></span></div>
-            <div class="scale" role="img" aria-label="3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
-            <div class="badges"><span class="badge">JLPT N2</span><span class="badge soft"><span lang="en">Studying for N1</span><span lang="ja">N1 勉強中</span></span></div>
+            <div class="top"><h3><span lang="en">Korean</span><span lang="ja">韓国語</span></h3><span class="lvl"><span lang="en">Native</span><span lang="ja">ネイティブ</span></span></div>
           </div>
         </div>
-        <div class="scale-key" aria-hidden="true">
-          <span lang="en">Basic</span><span lang="ja">基礎</span>
-          <span lang="en">Conversational</span><span lang="ja">日常会話</span>
-          <span lang="en">Business</span><span lang="ja">ビジネス</span>
-          <span lang="en">Native</span><span lang="ja">ネイティブ</span>
-        </div>
-        <p class="native-note"><span lang="en">Native language: Korean</span><span lang="ja">母語：韓国語</span></p>
       </div>
 
       <div class="hobbies-col">
@@ -1063,16 +1204,18 @@
     <div class="contact">
       <p class="eyebrow"><span lang="en">Contact</span><span lang="ja">Contact ・ 連絡先</span></p>
       <h2><span lang="en">Let's talk</span><span lang="ja">お気軽にご連絡ください</span></h2>
-      <p><span lang="en">Happy to talk about backend, data platforms, or working across languages.</span><span lang="ja">バックエンド、データ基盤、多言語チームでの開発について、ぜひお話ししましょう。</span></p>
+      <p><span lang="en">I'm not actively looking, but I'm open to good opportunities. Happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span><span lang="ja">積極的な転職活動はしていませんが、良いご縁があればぜひお話しさせてください。バックエンド、データ基盤、AI活用開発、多言語チームでの開発といったテーマなら、喜んでお話しします。</span></p>
       <div class="cta">
         <a class="btn primary" href="mailto:riki.is.working@gmail.com">
           <svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>riki.is.working@gmail.com
         </a>
+        <a class="btn ghost" href="https://github.com/rikiisworking" target="_blank" rel="noopener"><i class="ic" data-si="github"></i>GitHub</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener"><i class="ic" data-si="linkedin"></i>LinkedIn</a>
       </div>
     </div>
     <div class="foot">
       <span>© <span id="year">2026</span> Changho Park · 朴 壮浩</span>
-      <span><span lang="en">Tokyo, Japan</span><span lang="ja">東京</span></span>
+      <span><span lang="en">Built with Claude Code</span><span lang="ja">Claude Codeで制作</span> · <a href="https://github.com/rikiisworking/rikiisworking.github.io" target="_blank" rel="noopener"><span lang="en">source</span><span lang="ja">ソース</span></a> · <span lang="en">Tokyo, Japan</span><span lang="ja">東京</span></span>
     </div>
   </div>
 </footer>
@@ -1092,6 +1235,13 @@
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.setLang === l));
     });
+    // Accessible names and tooltips: English is the default attribute, Japanese comes from data-*-ja
+    [['aria-label', 'ariaJa', 'ariaEn'], ['title', 'titleJa', 'titleEn']].forEach(function (a) {
+      document.querySelectorAll('[data-' + (a[0] === 'title' ? 'title' : 'aria') + '-ja]').forEach(function (el) {
+        if (el.dataset[a[2]] === undefined) el.dataset[a[2]] = el.getAttribute(a[0]) || '';
+        el.setAttribute(a[0], l === 'ja' ? el.dataset[a[1]] : el.dataset[a[2]]);
+      });
+    });
     if (save) { try { localStorage.setItem('lang', l); } catch (e) {} }
   }
   setLang(root.lang === 'ja' ? 'ja' : 'en', false);
@@ -1102,14 +1252,22 @@
   // ----- Theme toggle (overrides the OS setting once clicked) -----
   var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
   function effectiveTheme() { return root.dataset.theme || (darkMQ.matches ? 'dark' : 'light'); }
+  // Browser UI colour: once a theme is picked by hand, both theme-color tags use that theme's colour
+  function syncThemeColor() {
+    if (!root.dataset.theme) return;
+    var c = root.dataset.theme === 'dark' ? '#0E1216' : '#F7F6F2';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', c); });
+  }
+  syncThemeColor();
   document.getElementById('theme-btn').addEventListener('click', function () {
     var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
+    syncThemeColor();
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
 
   // ----- Logos (monochrome, tinted via CSS mask) -----
-  // Simple Icons for most tech; LobeHub for AI tools it lacks (Codex, IBM, Cursor, xAI);
+  // Simple Icons for most tech; LobeHub for AI tools it lacks (Codex, Cursor, xAI);
   // Devicon "plain" variants for the rest (C#, SQL Server)
   var SOURCES = {
     si: 'https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/',
@@ -1124,9 +1282,10 @@
   });
 
   // ----- Career timeline -----
-  var START = 2018.5, END = 2027;
+  var START = 2018.5;
   var d = new Date();
   var now = d.getFullYear() + d.getMonth() / 12 + d.getDate() / 365;
+  var END = Math.max(2027, Math.floor(now) + 1);   // axis always reaches past today
   function toYear(s) { var p = s.split('.'); return +p[0] + (+p[1] - 1) / 12; }
   function pct(y) { return Math.max(0, Math.min(100, (y - START) / (END - START) * 100)); }
   document.querySelectorAll('.g-bar').forEach(function (b) {
@@ -1136,7 +1295,7 @@
     b.style.width = (pct(to) - pct(from)) + '%';
   });
   var axis = document.getElementById('axis');
-  for (var y = 2019; y <= 2026; y++) {
+  for (var y = 2019; y < END; y++) {
     var s = document.createElement('span');
     s.textContent = y;
     s.style.left = pct(y) + '%';
@@ -1160,7 +1319,7 @@
 
   // ----- Fade-in on scroll -----
   var reveals = [];
-  document.querySelectorAll('.metric, .node, .ops, .stack-row, .gantt, .job, .strength, .lang-item, .hobbies li, .contact').forEach(function (el) {
+  document.querySelectorAll('.metric, .cert, .practice, .ai-tools, .node, .ops, .stack-row, .gantt, .job, .strength, .lang-item, .hobbies li, .contact').forEach(function (el) {
     var i = Array.prototype.indexOf.call(el.parentNode.children, el);
     el.classList.add('reveal');
     el.style.setProperty('--d', Math.min(i, 4) * 70 + 'ms');
@@ -1179,7 +1338,7 @@
   }
 
   // ----- Highlight the nav link for the section in view -----
-  var NAV_FOR = { impact: 'impact', architecture: 'impact', stack: 'stack', career: 'career', about: 'about', languages: 'about' };
+  var NAV_FOR = { impact: 'impact', ai: 'ai', architecture: 'impact', stack: 'stack', career: 'career', about: 'about', languages: 'about' };
   var navLinks = {};
   document.querySelectorAll('.nav-links a').forEach(function (a) { navLinks[a.getAttribute('href').slice(1)] = a; });
   function setActive(key) {
