@@ -48,7 +48,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300749C'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3ECP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
   // Pick language and theme before first paint (saved choice → browser setting)
   (function () {
@@ -80,11 +80,16 @@
     --accent-soft: #E3F0F5;
     --on-accent: #FFFFFF;
     --nav-bg: rgba(247, 246, 242, .86);
+    --ok: #2E9D5B;
+    --ok-soft: rgba(46, 157, 91, .16);
 
     --text: var(--ink);
     --panel: var(--surface);
     --radius: 14px;
     --wrap: 960px;
+    /* Label column shared by Stack, AI tools, Career timeline and job entries */
+    --rail: clamp(160px, 17vw, 200px);
+    --rail-gap: 24px;
     --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans JP", monospace;
     color-scheme: light;
   }
@@ -106,6 +111,8 @@
       --accent-soft: rgba(92, 200, 232, .12);
       --on-accent: #0E1216;
       --nav-bg: rgba(14, 18, 22, .86);
+      --ok: #4CC38A;
+      --ok-soft: rgba(76, 195, 138, .16);
       color-scheme: dark;
     }
   }
@@ -124,6 +131,8 @@
     --accent-soft: rgba(92, 200, 232, .12);
     --on-accent: #0E1216;
     --nav-bg: rgba(14, 18, 22, .86);
+    --ok: #4CC38A;
+    --ok-soft: rgba(76, 195, 138, .16);
     color-scheme: dark;
   }
 
@@ -198,7 +207,21 @@
   }
   :root[data-theme="dark"] .theme-btn .sun { display: block; }
   :root[data-theme="dark"] .theme-btn .moon { display: none; }
-  @media (max-width: 720px) { .nav-links { display: none; } }
+  @media (max-width: 720px) {
+    /* The two-row mobile header is taller than the sections' top padding */
+    html { scroll-padding-top: 36px; }
+    .nav .wrap { flex-wrap: wrap; height: auto; padding-top: 6px; row-gap: 0; }
+    .nav-links {
+      order: 3; flex: 1 0 100%; gap: 10px; font-size: 13px;
+      overflow-x: auto; scrollbar-width: none; padding: 0 6px; margin: 0 -6px;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { white-space: nowrap; padding: 10px 6px; }
+    .nav-links a::after { bottom: 4px; left: 6px; right: 6px; }
+    .nav-links a:focus-visible { outline-offset: -2px; }
+    .theme-btn { width: 40px; height: 40px; }
+    .controls .lang button { padding: 8px 12px; }
+  }
 
   .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
   .lang button {
@@ -214,8 +237,9 @@
     font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
     color: var(--accent); margin: 0 0 12px;
   }
+  .eyebrow .jp { font-style: normal; font-family: "Noto Sans JP", sans-serif; letter-spacing: .04em; }
   h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 500; line-height: 1.35; margin: 0 0 40px; letter-spacing: -.005em; }
-  h3 { font-size: 17px; font-weight: 500; margin: 0; line-height: 1.5; }
+  h3 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.5; }
   p { margin: 0; }
 
   /* ---------- Hero ---------- */
@@ -226,7 +250,9 @@
     font-size: 13px; color: var(--muted);
     border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 12px;
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); flex: none; }
+  a.status { color: var(--ink); transition: border-color .15s; }
+  a.status:hover { text-decoration: none; border-color: var(--line-strong); }
   .hero h1 {
     font-size: clamp(40px, 7vw, 68px); font-weight: 700; line-height: 1.1;
     letter-spacing: -.02em; margin: 24px 0 8px;
@@ -260,7 +286,7 @@
     .status { font-size: 12px; padding: 5px 12px 5px 10px; border-radius: 14px; }
   }
   /* Wide screens: a wider page, and the hero facts move into a column on the right */
-  @media (min-width: 1100px) {
+  @media (min-width: 1200px) {
     :root { --wrap: 1120px; }
     .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 64px; }
     .hero .wrap > * { grid-column: 1; }
@@ -278,9 +304,9 @@
   @media (max-width: 860px) { .metrics { grid-template-columns: 1fr; } }
   .metric { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 28px 30px; display: flex; flex-direction: column; }
   .metric .big { font-size: 44px; font-weight: 700; line-height: 1; color: var(--ink); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .metric .big small { font-size: 20px; font-weight: 500; margin-left: 4px; color: var(--accent); }
+  .metric .big small { font-size: 22px; font-weight: 600; margin-left: 2px; color: var(--accent); letter-spacing: 0; }
   .metric h3 { margin-top: 14px; }
-  .metric .desc { font-size: 14px; color: var(--muted); margin-top: 6px; font-weight: 400; }
+  .metric .desc { font-size: 15px; color: var(--muted); margin-top: 6px; font-weight: 400; }
   .bars { margin-top: auto; padding-top: 28px; display: grid; gap: 12px; }
   .bar-row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 12px; font-size: 13px; color: var(--faint); }
   .bar-track { position: relative; height: 16px; }
@@ -291,15 +317,21 @@
   }
   .bar.before { background: var(--fill); }
   .bar.after { background: var(--accent-fill); }
-  .bar-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .bar-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 500; white-space: nowrap; }
   .bar-label.in { left: 10px; color: var(--muted); }
   .bar-label.out { color: var(--ink); }
   @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+  /* Tablet: one card per row, so put the chart beside the text instead of under it */
+  @media screen and (min-width: 601px) and (max-width: 860px) {
+    .metric { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: center; padding: 24px 28px; }
+    .metric > * { grid-column: 1; }
+    .metric .bars, .metric .tiles { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0; }
+  }
 
   .tiles { margin-top: auto; padding-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .tile { border-left: 2px solid var(--line); padding: 2px 0 2px 12px; }
   .tile b { display: block; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .tile span { font-size: 13px; color: var(--faint); line-height: 1.4; display: block; }
+  .tile span { font-size: 13px; color: var(--muted); line-height: 1.4; display: block; }
 
   /* ---------- AI ---------- */
   .ai { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; align-items: start; }
@@ -307,11 +339,11 @@
   .cert { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
   .cert-top { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--faint); }
   .cert-top svg.i { color: var(--accent); }
-  .cert h3 { font-size: 19px; margin-top: 12px; line-height: 1.35; }
+  .cert h3 { font-size: 20px; margin-top: 12px; line-height: 1.35; }
   .score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 18px; font-family: var(--mono); }
   .score b { font-family: "Noto Sans", sans-serif; font-size: 44px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .score span { font-size: 15px; color: var(--muted); }
-  .score em { font-style: normal; font-size: 12.5px; color: var(--accent); margin-left: auto; }
+  .score em { font-style: normal; font-size: 13px; color: var(--accent); margin-left: auto; }
   .cert-sub { font-size: 12px; color: var(--faint); margin-top: 24px; letter-spacing: .04em; }
   .domains { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
   .domains li { font-size: 13px; color: var(--muted); }
@@ -325,11 +357,11 @@
   .practices { display: grid; gap: 0; }
   .practice { padding: 22px 0; border-top: 1px solid var(--line); }
   .practice:first-child { padding-top: 0; border-top: 0; }
-  .practice p { font-size: 14px; color: var(--muted); margin-top: 6px; }
-  .practice a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 8px; font-family: var(--mono); }
+  .practice p { font-size: 15px; color: var(--muted); margin-top: 6px; }
+  .practice a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 8px; font-family: var(--mono); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
   .practice a svg.i { width: 14px; height: 14px; }
-  .practice .aside { font-size: 13px; color: var(--faint); margin-top: 8px; }
-  .ai-tools { display: grid; grid-template-columns: 200px 1fr; gap: 24px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .practice .aside { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .ai-tools { display: grid; grid-template-columns: var(--rail) 1fr; gap: var(--rail-gap); margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
   .ai-tools h3 { font-size: 14px; color: var(--muted); font-weight: 400; padding-top: 6px; }
   @media (max-width: 720px) { .ai-tools { grid-template-columns: 1fr; gap: 12px; } }
 
@@ -353,20 +385,21 @@
   .node .glyph [data-si="natsdotio"] { width: 18px; height: 18px; }
   .node .step { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
   .node h3 { font-size: 15px; }
-  .node p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  .node p { font-size: 14px; color: var(--muted); line-height: 1.6; }
   @media (max-width: 860px) {
-    .flow { grid-template-columns: 1fr; gap: 28px; }
-    .node { flex-direction: row; align-items: center; gap: 16px; }
+    .flow { grid-template-columns: 1fr; gap: 24px; }
+    .node { flex-direction: row; align-items: center; gap: 16px; padding: 14px 16px; }
+    .node .glyph { width: 40px; height: 40px; }
     .node > div { display: flex; flex-direction: column; gap: 2px; }
-    .node:not(:last-child)::after { right: auto; left: 37px; top: auto; bottom: -24px; transform: rotate(90deg); }
+    .node:not(:last-child)::after { right: auto; left: 28px; top: auto; bottom: -21px; transform: rotate(90deg); }
   }
   .ops {
     margin-top: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
     padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-size: 13px; color: var(--muted);
   }
-  .ops strong { font-weight: 500; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
+  .ops strong { font-weight: 500; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
   .ops span { display: inline-flex; align-items: center; gap: 8px; }
-  .caption { margin-top: 16px; font-size: 13px; color: var(--faint); }
+  .caption { margin-top: 16px; font-size: 13px; color: var(--muted); }
 
   /* ---------- Stack ---------- */
   .ic {
@@ -376,7 +409,7 @@
             mask: var(--i) center / contain no-repeat;
   }
   .stack { display: grid; gap: 0; }
-  .stack-row { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 22px 0; border-top: 1px solid var(--line); }
+  .stack-row { display: grid; grid-template-columns: var(--rail) 1fr; gap: var(--rail-gap); padding: 22px 0; border-top: 1px solid var(--line); }
   .stack-row:last-child { border-bottom: 1px solid var(--line); }
   .stack-row h3 { font-size: 14px; color: var(--muted); font-weight: 400; padding-top: 6px; }
   @media (max-width: 720px) { .stack-row { grid-template-columns: 1fr; gap: 12px; } }
@@ -387,45 +420,65 @@
     border: 1px solid var(--line); color: var(--ink); background: var(--panel);
   }
   .chip .ic { color: var(--muted); }
-  .chip.txt::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
   .chip.main { border-color: var(--accent); background: var(--accent-soft); font-weight: 500; }
   .chip.main .ic { color: var(--accent); }
-  .chip .tag { font-size: 11px; color: var(--on-accent); background: var(--accent-fill); border-radius: 999px; padding: 1px 8px; font-weight: 500; }
+  .chip .tag { font-size: 12px; color: var(--on-accent); background: var(--accent-fill); border-radius: 999px; padding: 1px 8px; font-weight: 500; }
+
+  .also { margin: 0; padding-top: 6px; font-size: 14px; color: var(--muted); }
+  .also span + span::before { content: "·"; margin: 0 10px; color: var(--line-strong); }
 
   /* ---------- Career ---------- */
   .gantt { margin-bottom: 56px; }
-  .g-row { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; height: 34px; }
+  .g-row { display: grid; grid-template-columns: var(--rail) 1fr; gap: var(--rail-gap); align-items: center; height: 34px; }
   .g-name { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .g-track { position: relative; height: 100%; }
   .g-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line); }
   .g-bar { position: absolute; top: 9px; height: 16px; border-radius: 4px; background: var(--fill); }
-  .g-bar.recent { background: var(--fill-strong); }
-  .g-bar.now { background: linear-gradient(90deg, var(--accent-fill) 65%, color-mix(in srgb, var(--accent-fill) 25%, transparent)); }
   .g-bar.lead { background: var(--accent-fill); }
-  .g-axis { position: relative; height: 24px; margin-left: 136px; border-top: 1px solid var(--line); margin-top: 6px; }
+  .g-bar.now { min-width: 20px; background: repeating-linear-gradient(135deg, var(--accent-fill) 0 3px, color-mix(in srgb, var(--accent-fill) 35%, var(--bg)) 3px 6px); box-shadow: inset 0 0 0 1px var(--accent-fill); }
+  .g-axis { position: relative; height: 24px; margin-left: calc(var(--rail) + var(--rail-gap)); border-top: 1px solid var(--line); margin-top: 6px; }
   .g-axis span { position: absolute; top: 6px; transform: translateX(-50%); font-size: 12px; color: var(--faint); }
-  .g-legend { display: flex; gap: 20px; margin: 18px 0 0 136px; font-size: 13px; color: var(--faint); }
+  .g-legend { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 18px 0 0 calc(var(--rail) + var(--rail-gap)); font-size: 13px; color: var(--muted); }
   .g-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; background: var(--accent-fill); margin-right: 8px; vertical-align: middle; }
+  .g-legend i.now { background: repeating-linear-gradient(135deg, var(--accent-fill) 0 3px, color-mix(in srgb, var(--accent-fill) 35%, var(--bg)) 3px 6px); box-shadow: inset 0 0 0 1px var(--accent-fill); }
   @media (max-width: 600px) {
-    .g-row { grid-template-columns: 86px 1fr; gap: 10px; }
+    :root { --rail: 86px; --rail-gap: 10px; }
     .g-name { font-size: 12px; white-space: normal; line-height: 1.25; }
-    .g-axis, .g-legend { margin-left: 96px; }
+    /* Too short for stripes on a phone: a lighter solid fill with an outline instead */
+    .g-bar.now, .g-legend i.now { background: color-mix(in srgb, var(--accent-fill) 40%, var(--bg)); }
     .g-axis span:nth-child(even) { display: none; }
   }
 
   .jobs { display: grid; gap: 0; }
   .job { padding: 32px 0; border-top: 1px solid var(--line); }
   .job:last-child { border-bottom: 1px solid var(--line); }
-  .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; }
-  .job-head h3 { font-size: 19px; }
-  .period { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; max-width: 720px; }
+  .job-head h3 { font-size: 20px; }
+  .period { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dur { color: var(--faint); font-size: 12px; }
+  .dur::before { content: " · "; }
+  @media (max-width: 600px) {
+    .job-head { flex-direction: column; gap: 0; }
+    .job-head .period { margin-top: 2px; }
+  }
   .job .title { color: var(--muted); font-weight: 500; font-size: 15px; margin-top: 2px; }
-  .job .about { color: var(--faint); font-size: 13px; margin-top: 2px; }
-  .job .lede { color: var(--muted); font-weight: 400; margin-top: 14px; max-width: 680px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; list-style: none; padding: 0; }
-  .tags li { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; }
+  .job .about { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .job .lede { color: var(--muted); font-weight: 400; margin-top: 14px; max-width: 720px; }
+  /* Wide screens: the period sits in the left rail, next to the company name, like the Stack labels */
+  @media screen and (min-width: 861px) {
+    .job > div { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--rail-gap); }
+    .job > div > * { grid-column: 2; }
+    .job-head { display: contents; }
+    .job-head h3 { grid-column: 2; grid-row: 1; align-self: baseline; }
+    /* Spans several rows so the tenure line under the date never makes the heading row taller */
+    .job-head .period { grid-column: 1; grid-row: 1 / span 4; align-self: baseline; }
+    .dur { display: block; margin-top: 2px; }
+    .dur::before { content: none; }
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; list-style: none; padding: 0; }
+  .tags li { font-size: 13px; color: var(--muted); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; }
 
-  details { margin-top: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; transition: border-color .15s; }
+  details { max-width: 720px; margin-top: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; transition: border-color .15s; }
   details:hover { border-color: var(--ink); }
   details + details { margin-top: 10px; }
   summary {
@@ -439,17 +492,17 @@
   details[open] summary svg.i { transform: rotate(180deg); }
   details[open] summary { border-bottom: 1px solid var(--line); }
   .points { list-style: none; margin: 0; padding: 6px 18px 10px; }
-  .points li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); font-weight: 400; }
+  .points li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); font-weight: 400; }
   .points li:last-child { border-bottom: 0; }
-  .points b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
-  .points .num { color: var(--accent); font-weight: 500; }
+  .points b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+  .num { color: var(--ink); font-weight: 600; }
   .points li > span[lang] { display: block; max-width: 680px; }
   .list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; max-width: 720px; }
-  .list li { position: relative; padding-left: 18px; font-size: 14px; color: var(--muted); font-weight: 400; }
+  .list li { position: relative; padding-left: 18px; font-size: 15px; color: var(--muted); font-weight: 400; }
   .list li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
-  .note { font-size: 13px; color: var(--faint); margin-top: 10px; max-width: 720px; }
+  .note { font-size: 13px; color: var(--faint); margin-top: 12px; max-width: 720px; }
   .job-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 14px; }
-  .job-links a { display: inline-flex; align-items: center; gap: 6px; }
+  .job-links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
   .job-links svg.i { width: 14px; height: 14px; }
   .sub-label { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 56px 0 0; padding-bottom: 12px; font-family: var(--mono); }
 
@@ -457,8 +510,7 @@
   .strengths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 56px; }
   @media (max-width: 860px) { .strengths { grid-template-columns: 1fr; gap: 28px; } }
   .strength { border-top: 1px solid var(--line); padding-top: 20px; }
-  .strength p { font-size: 14px; color: var(--muted); font-weight: 400; margin-top: 6px; }
-  .strength .num { color: var(--accent); font-weight: 500; }
+  .strength p { font-size: 15px; color: var(--muted); font-weight: 400; margin-top: 6px; }
 
   /* ---------- Languages + hobbies ---------- */
   .split { display: grid; grid-template-columns: 3fr 2fr; gap: 64px; }
@@ -476,7 +528,7 @@
   .hobbies li { display: flex; gap: 16px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
   .hobbies li:last-child { border-bottom: 1px solid var(--line); }
   .hobbies svg.i { color: var(--accent); width: 22px; height: 22px; }
-  .hobbies p { font-size: 13px; color: var(--faint); }
+  .hobbies p { font-size: 13px; color: var(--muted); }
   .hobbies h3 { font-size: 15px; }
   @media (max-width: 860px) { .hobbies-col { margin-top: 80px; } }
 
@@ -527,15 +579,17 @@
     .node > div { display: block; }
     .node:not(:last-child)::after { left: auto; right: -14px; top: 50%; bottom: auto; width: 12px; height: 12px; transform: translateY(-50%); }
     .node p { font-size: 8pt; }
-    .stack-row { grid-template-columns: 150px 1fr; gap: 16px; padding: 10px 0; }
+    .stack-row { grid-template-columns: var(--rail) 1fr; gap: 16px; padding: 10px 0; }
     .chip { padding: 3px 10px; font-size: 9pt; }
     .gantt { margin-bottom: 24px; }
+    :root { --rail: 150px; --rail-gap: 16px; }
+    .also, .list li, .points li, .practice p, .strength p, .metric .desc { font-size: 9.5pt; }
     .job { padding: 16px 0; }
     .strengths { grid-template-columns: repeat(2, 1fr); gap: 16px 28px; }
     .ai { grid-template-columns: 5fr 7fr; gap: 20px; }
     .cert { padding: 16px; }
     .score b { font-size: 26pt; }
-    .ai-tools { grid-template-columns: 150px 1fr; margin-top: 16px; }
+    .ai-tools { grid-template-columns: var(--rail) 1fr; margin-top: 16px; }
     .ops, .caption, .hobbies-col { display: none; }
     .split { grid-template-columns: 1fr; }
     .metric, .node, .stack-row, .job, .strength, .lang-item, .hobbies li, details > ul > li, .gantt, .cert, .practice { break-inside: avoid; }
@@ -571,6 +625,7 @@
     <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.48 12.89 1.51 8.53a.5.5 0 0 1-.81.47l-3.58-2.69a1 1 0 0 0-1.2 0l-3.59 2.69a.5.5 0 0 1-.81-.47l1.51-8.53"/><circle cx="12" cy="8" r="6"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
     <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
   </defs>
 </svg>
@@ -583,8 +638,8 @@
     <nav class="nav-links" aria-label="Sections" data-aria-ja="セクション">
       <a href="#impact"><span lang="en">Impact</span><span lang="ja">実績</span></a>
       <a href="#ai"><span lang="en">AI</span><span lang="ja">AI活用</span></a>
-      <a href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
       <a href="#career"><span lang="en">Career</span><span lang="ja">経歴</span></a>
+      <a href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
       <a href="#about"><span lang="en">About</span><span lang="ja">人物</span></a>
     </nav>
     <div class="controls">
@@ -605,18 +660,18 @@
   <!-- ================= HERO ================= -->
   <div class="hero">
     <div class="wrap">
-      <span class="status"><span class="dot"></span>
-        <span lang="en">Software Engineer at Ubicom Holdings · Tokyo</span>
-        <span lang="ja">Ubicomホールディングス ソフトウェアエンジニア・東京</span>
-      </span>
+      <a class="status" href="mailto:riki.is.working@gmail.com"><span class="dot"></span>
+        <span lang="en">Open to new opportunities · Tech Lead / Backend</span>
+        <span lang="ja">新しい機会のご相談歓迎（Tech Lead／バックエンド）</span>
+      </a>
 
       <h1>
         <span lang="en">Changho Park</span>
         <span lang="ja">パク ジャンホ</span>
       </h1>
       <div class="alt">
-        <span lang="en">朴 壮浩 · パク ジャンホ</span>
-        <span lang="ja">朴 壮浩 · Changho Park</span>
+        <span lang="en">パク ジャンホ</span>
+        <span lang="ja">Changho Park</span>
       </div>
 
       <p class="role">
@@ -642,20 +697,20 @@
       </div>
 
       <div class="facts">
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
-          <span lang="en">Tokyo, Japan</span><span lang="ja">東京都</span></span>
+        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-brief"/></svg>
+          <span lang="en">Software Engineer · Ubicom Holdings</span><span lang="ja">ソフトウェアエンジニア・Ubicomホールディングス</span></span>
+        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>
+          <span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元 Tech Lead・Orakl Network</span></span>
         <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>
           <span lang="en">Engineering since 2018</span><span lang="ja">2018年からエンジニア</span></span>
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-brief"/></svg>
-          <span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元 Tech Lead・Orakl Network</span></span>
+        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
+          <span lang="en">Tokyo, Japan</span><span lang="ja">東京都</span></span>
         <a class="fact" href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg>
           <span lang="en">Claude Certified Architect – Foundations</span><span lang="ja">Claude Certified Architect – Foundations 取得</span></a>
         <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>
           <span lang="en">Japanese · English · Korean</span><span lang="ja">日本語・英語・韓国語</span></span>
         <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><svg class="i" aria-hidden="true"><use href="#i-id"/></svg>
           <span lang="en">Japan work visa · valid to 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
-        <a class="fact" href="mailto:riki.is.working@gmail.com"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>
-          <span lang="en">Open to new opportunities · Tech Lead / Backend</span><span lang="ja">新しい機会のご相談歓迎（Tech Lead／バックエンド）</span></a>
       </div>
     </div>
   </div>
@@ -663,7 +718,7 @@
   <!-- ================= IMPACT ================= -->
   <section id="impact">
     <div class="wrap">
-      <p class="eyebrow"><span lang="en">Impact</span><span lang="ja">Impact ・ 実績</span></p>
+      <p class="eyebrow"><span lang="en">Impact</span><span lang="ja">Impact<i class="jp"> ・ 実績</i></span></p>
       <h2>
         <span lang="en">Measured results in production</span>
         <span lang="ja">本番環境での定量的な成果</span>
@@ -719,7 +774,7 @@
   <!-- ================= ARCHITECTURE ================= -->
   <section id="architecture">
     <div class="wrap">
-      <p class="eyebrow"><span lang="en">Architecture</span><span lang="ja">Architecture ・ 設計</span></p>
+      <p class="eyebrow"><span lang="en">Architecture</span><span lang="ja">Architecture<i class="jp"> ・ 設計</i></span></p>
       <h2>
         <span lang="en">How a real-time data platform I built fits together</span>
         <span lang="ja">リアルタイムデータ基盤の全体像</span>
@@ -785,7 +840,7 @@
   <!-- ================= AI ================= -->
   <section id="ai">
     <div class="wrap">
-      <p class="eyebrow"><span lang="en">AI-assisted engineering</span><span lang="ja">AI ・ 開発への活用</span></p>
+      <p class="eyebrow"><span lang="en">AI-assisted engineering</span><span lang="ja">AI<i class="jp"> ・ 開発への活用</i></span></p>
       <h2>
         <span lang="en">Building with AI agents, and verifying what they produce</span>
         <span lang="ja">AIエージェントで開発し、その成果を検証する</span>
@@ -841,89 +896,10 @@
     </div>
   </section>
 
-  <!-- ================= STACK ================= -->
-  <section id="stack">
-    <div class="wrap">
-      <p class="eyebrow"><span lang="en">Tech stack</span><span lang="ja">Tech stack ・ 技術</span></p>
-      <h2>
-        <span lang="en">Go first, with the data and infrastructure around it</span>
-        <span lang="ja">Goを軸に、データ処理からインフラまで</span>
-      </h2>
-
-      <div class="stack">
-        <div class="stack-row">
-          <h3><span lang="en">Languages</span><span lang="ja">言語</span></h3>
-          <ul class="chips">
-            <li class="chip main"><i class="ic" data-si="go"></i>Go <span class="tag"><span lang="en">primary</span><span lang="ja">主軸</span></span></li>
-            <li class="chip"><i class="ic" data-si="python"></i>Python</li>
-            <li class="chip"><i class="ic" data-si="typescript"></i>TypeScript</li>
-            <li class="chip"><i class="ic" data-si="nodedotjs"></i>Node.js</li>
-            <li class="chip txt">SQL</li>
-            <li class="chip"><i class="ic" data-si="solidity"></i>Solidity</li>
-            <li class="chip"><i class="ic" data-si="c"></i>C</li>
-            <li class="chip"><i class="ic" data-dv="csharp/csharp-plain"></i>C#</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Backend &amp; data</span><span lang="ja">バックエンド・データ処理</span></h3>
-          <ul class="chips">
-            <li class="chip txt">REST</li>
-            <li class="chip txt">WebSocket</li>
-            <li class="chip txt">SSE</li>
-            <li class="chip txt">Protobuf</li>
-            <li class="chip"><i class="ic" data-si="natsdotio"></i>NATS</li>
-            <li class="chip"><i class="ic" data-si="redis"></i>Redis Pub/Sub</li>
-            <li class="chip"><i class="ic" data-si="apachespark"></i>PySpark</li>
-            <li class="chip txt">AWS Glue</li>
-            <li class="chip"><i class="ic" data-si="apacheairflow"></i>Airflow</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Databases</span><span lang="ja">データベース</span></h3>
-          <ul class="chips">
-            <li class="chip"><i class="ic" data-si="postgresql"></i>PostgreSQL</li>
-            <li class="chip txt">MySQL</li>
-            <li class="chip"><i class="ic" data-dv="microsoftsqlserver/microsoftsqlserver-plain"></i>MSSQL</li>
-            <li class="chip"><i class="ic" data-si="clickhouse"></i>ClickHouse</li>
-            <li class="chip"><i class="ic" data-si="mongodb"></i>MongoDB</li>
-            <li class="chip"><i class="ic" data-si="amazondynamodb"></i>DynamoDB</li>
-            <li class="chip"><i class="ic" data-si="amazonrds"></i>Aurora</li>
-            <li class="chip"><i class="ic" data-si="amazonredshift"></i>Redshift</li>
-            <li class="chip"><i class="ic" data-si="redis"></i>Redis</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Infra &amp; DevOps</span><span lang="ja">インフラ・DevOps</span></h3>
-          <ul class="chips">
-            <li class="chip txt">AWS</li>
-            <li class="chip"><i class="ic" data-si="docker"></i>Docker</li>
-            <li class="chip"><i class="ic" data-si="freebsd"></i>FreeBSD</li>
-            <li class="chip"><i class="ic" data-si="linux"></i>Linux</li>
-            <li class="chip"><i class="ic" data-si="prometheus"></i>Prometheus</li>
-            <li class="chip"><i class="ic" data-si="grafana"></i>Grafana</li>
-            <li class="chip"><i class="ic" data-si="terraform"></i>Terraform</li>
-            <li class="chip"><i class="ic" data-si="nginx"></i>nginx</li>
-            <li class="chip txt">Supervisord</li>
-            <li class="chip"><i class="ic" data-si="githubactions"></i>GitHub Actions</li>
-            <li class="chip"><i class="ic" data-si="circleci"></i>CircleCI</li>
-            <li class="chip"><i class="ic" data-si="jenkins"></i>Jenkins</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Blockchain</span><span lang="ja">ブロックチェーン</span></h3>
-          <ul class="chips">
-            <li class="chip"><i class="ic" data-si="ethereum"></i><span lang="en">Ethereum data integration</span><span lang="ja">Ethereum データ連携</span></li>
-            <li class="chip"><i class="ic" data-si="solana"></i><span lang="en">Solana data integration</span><span lang="ja">Solana データ連携</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= CAREER ================= -->
   <section id="career">
     <div class="wrap">
-      <p class="eyebrow"><span lang="en">Career</span><span lang="ja">Career ・ 経歴</span></p>
+      <p class="eyebrow"><span lang="en">Career</span><span lang="ja">Career<i class="jp"> ・ 経歴</i></span></p>
       <h2>
         <span lang="en">From web tools to real-time data platforms</span>
         <span lang="ja">Webツールからリアルタイムデータ基盤まで</span>
@@ -931,12 +907,12 @@
 
       <div class="gantt" aria-hidden="true">
         <div class="g-row"><span class="g-name">Ubicom</span><div class="g-track"><span class="g-bar now" data-from="2026.07"></span></div></div>
-        <div class="g-row"><span class="g-name">Bisonai</span><div class="g-track"><span class="g-bar recent" data-from="2023.10" data-to="2026.01"></span><span class="g-bar lead" data-from="2023.10" data-to="2026.01"></span></div></div>
-        <div class="g-row"><span class="g-name">Block Crafters</span><div class="g-track"><span class="g-bar" data-from="2022.03" data-to="2023.06"></span></div></div>
-        <div class="g-row"><span class="g-name">Yanolja F&amp;B</span><div class="g-track"><span class="g-bar" data-from="2021.06" data-to="2022.02"></span></div></div>
-        <div class="g-row"><span class="g-name">Tenping</span><div class="g-track"><span class="g-bar" data-from="2018.12" data-to="2021.06"></span></div></div>
+        <div class="g-row"><span class="g-name">Bisonai</span><div class="g-track"><span class="g-bar lead" data-from="2023.10" data-to="2026.01"></span></div></div>
+        <div class="g-row"><span class="g-name"><span lang="en">Block Crafters</span><span lang="ja">ブロッククラフターズ</span></span><div class="g-track"><span class="g-bar" data-from="2022.03" data-to="2023.06"></span></div></div>
+        <div class="g-row"><span class="g-name"><span lang="en">Yanolja F&amp;B</span><span lang="ja">ヤノルジャ</span></span><div class="g-track"><span class="g-bar" data-from="2021.06" data-to="2022.02"></span></div></div>
+        <div class="g-row"><span class="g-name"><span lang="en">Tenping</span><span lang="ja">テンピング</span></span><div class="g-track"><span class="g-bar" data-from="2018.12" data-to="2021.06"></span></div></div>
         <div class="g-axis" id="axis"></div>
-        <div class="g-legend"><span><i></i><span lang="en">Tech Lead period / current role</span><span lang="ja">Tech Lead期間・現職</span></span></div>
+        <div class="g-legend"><span><i></i><span lang="en">Tech Lead</span><span lang="ja">Tech Lead期間</span></span><span><i class="now"></i><span lang="en">Current role</span><span lang="ja">現職</span></span></div>
       </div>
 
       <div class="jobs">
@@ -946,7 +922,7 @@
           <div>
             <div class="job-head">
               <h3><span lang="en">Ubicom Holdings</span><span lang="ja">Ubicomホールディングス</span></h3>
-              <span class="period"><span lang="en">Jul 2026 – Present</span><span lang="ja">2026.07 – 現在</span></span>
+              <span class="period" data-from="2026.07"><span lang="en">Jul 2026 – Present</span><span lang="ja">2026.07 – 現在</span></span>
             </div>
             <p class="title"><span lang="en">Software Engineer · Global Partners Unit</span><span lang="ja">ソフトウェアエンジニア・Global Partners Unit</span></p>
             <p class="lede">
@@ -976,7 +952,7 @@
           <div>
             <div class="job-head">
               <h3>Bisonai</h3>
-              <span class="period"><span lang="en">Oct 2023 – Jan 2026</span><span lang="ja">2023.10 – 2026.01</span></span>
+              <span class="period" data-from="2023.10" data-to="2026.01"><span lang="en">Oct 2023 – Jan 2026</span><span lang="ja">2023.10 – 2026.01</span></span>
             </div>
             <p class="title"><span lang="en">Tech Lead · Orakl Network &nbsp;/&nbsp; Backend Engineer · Datamaxi+</span><span lang="ja">Tech Lead・Orakl Network ／ バックエンドエンジニア・Datamaxi+</span></p>
             <p class="about"><span lang="en">Blockchain infrastructure &amp; data platform · Singapore HQ · ~12 people · English-speaking team</span><span lang="ja">ブロックチェーンインフラ／データ基盤・シンガポール本社・約12名・英語環境</span></p>
@@ -984,11 +960,6 @@
               <span lang="en">Designed and optimized high-load, low-latency data systems in Go, from external data collection and Pub/Sub to real-time delivery APIs, and led the technical direction of the Orakl Network team.</span>
               <span lang="ja">外部データ収集からPub/Sub、リアルタイム配信APIまで、Goによる高負荷・低レイテンシなデータ処理基盤を設計・最適化。Orakl Networkチームでは技術方針を主導しました。</span>
             </p>
-            <div class="job-links">
-              <a href="https://github.com/Bisonai/orakl" target="_blank" rel="noopener"><span lang="en">Orakl Network on GitHub</span><span lang="ja">Orakl Network（GitHub）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-              <a href="https://datamaxiplus.com/" target="_blank" rel="noopener">Datamaxi+<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-              <a href="https://bisonai.medium.com/meet-orakl-network-team-nick-a1eaa0b865cb" target="_blank" rel="noopener"><span lang="en">Team interview</span><span lang="ja">チーム紹介記事</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-            </div>
             <ul class="tags">
               <li>Go</li>
               <li>NATS</li>
@@ -997,6 +968,16 @@
               <li>FreeBSD</li>
               <li>Prometheus</li>
             </ul>
+            <ul class="list">
+              <li><span lang="en">Tech Lead of the Orakl Network team (<span class="num">3</span> engineers): set the technical direction and made the design decisions.</span><span lang="ja">Orakl Networkチーム（<span class="num">3名</span>）のTech Leadとして、技術方針と設計判断を主導。</span></li>
+              <li><span lang="en">Broke goals into tasks, managed delivery, and reported resource usage and traffic.</span><span lang="ja">目標に合わせたタスク分担と進行管理、リソース使用量・トラフィックの報告を担当。</span></li>
+              <li><span lang="en">Led bi-weekly client meetings for technical negotiation and reviews.</span><span lang="ja">2週間に一度のクライアントミーティングで、技術折衝とレビューを主導。</span></li>
+            </ul>
+            <div class="job-links">
+              <a href="https://github.com/Bisonai/orakl" target="_blank" rel="noopener"><span lang="en">Orakl Network on GitHub</span><span lang="ja">Orakl Network（GitHub）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+              <a href="https://datamaxiplus.com/" target="_blank" rel="noopener">Datamaxi+<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+              <a href="https://bisonai.medium.com/meet-orakl-network-team-nick-a1eaa0b865cb" target="_blank" rel="noopener"><span lang="en">Team interview</span><span lang="ja">チーム紹介記事</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+            </div>
 
             <details>
               <summary>
@@ -1039,13 +1020,10 @@
 
             <details>
               <summary>
-                <span>Orakl Network <span class="meta"><span lang="en">Tech Lead · leadership + 6 highlights</span><span lang="ja">Tech Lead・リーダーシップ + 6件</span></span></span>
+                <span>Orakl Network <span class="meta"><span lang="en">Tech Lead · 6 highlights</span><span lang="ja">Tech Lead・6件</span></span></span>
                 <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
               </summary>
               <ul class="points">
-                <li><b><span lang="en">Tech Lead · team of 3 · Oct 2023 – Jan 2026</span><span lang="ja">Tech Lead・3名チーム・2023.10 – 2026.01</span></b>
-                  <span lang="en">Set the team's technical direction and made design decisions, broke goals into tasks and managed delivery, led bi-weekly client meetings for technical negotiation and reviews, and reported resource usage and traffic.</span>
-                  <span lang="ja">技術方針と設計判断を主導。目標に合わせたタスク分担と進行管理、2週間に一度のクライアントミーティングでの技術折衝・レビュー、リソース使用量やトラフィックの報告を担当。</span></li>
                 <li><b><span lang="en">Real-time data delivery API</span><span lang="ja">リアルタイムデータ配信API開発</span></b>
                   <span lang="en">Designed a highly available pull-based API that serves data received over WebSocket and REST.</span>
                   <span lang="ja">WebSocket・REST経由で受信したデータを高可用に配信するプル型APIを設計・実装。</span></li>
@@ -1075,7 +1053,7 @@
           <div>
             <div class="job-head">
               <h3><span lang="en">Block Crafters</span><span lang="ja">ブロッククラフターズ</span></h3>
-              <span class="period"><span lang="en">Mar 2022 – Jun 2023</span><span lang="ja">2022.03 – 2023.06</span></span>
+              <span class="period" data-from="2022.03" data-to="2023.06"><span lang="en">Mar 2022 – Jun 2023</span><span lang="ja">2022.03 – 2023.06</span></span>
             </div>
             <p class="title"><span lang="en">Software Engineer · NAMU</span><span lang="ja">ソフトウェアエンジニア・NAMU</span></p>
             <p class="lede">
@@ -1096,7 +1074,7 @@
           <div>
             <div class="job-head">
               <h3><span lang="en">Yanolja F&amp;B Solutions</span><span lang="ja">ヤノルジャ F&amp;Bソリューション</span></h3>
-              <span class="period"><span lang="en">Jun 2021 – Feb 2022</span><span lang="ja">2021.06 – 2022.02</span></span>
+              <span class="period" data-from="2021.06" data-to="2022.02"><span lang="en">Jun 2021 – Feb 2022</span><span lang="ja">2021.06 – 2022.02</span></span>
             </div>
             <p class="title"><span lang="en">Data Engineer / Software Engineer</span><span lang="ja">データエンジニア／ソフトウェアエンジニア</span></p>
             <p class="about"><span lang="en">Formerly Nowbusking</span><span lang="ja">旧 Nowbusking</span></p>
@@ -1125,7 +1103,7 @@
           <div>
             <div class="job-head">
               <h3><span lang="en">Tenping</span><span lang="ja">テンピング</span></h3>
-              <span class="period"><span lang="en">Dec 2018 – Jun 2021</span><span lang="ja">2018.12 – 2021.06</span></span>
+              <span class="period" data-from="2018.12" data-to="2021.06"><span lang="en">Dec 2018 – Jun 2021</span><span lang="ja">2018.12 – 2021.06</span></span>
             </div>
             <p class="title"><span lang="en">Software Engineer</span><span lang="ja">ソフトウェアエンジニア</span></p>
             <p class="lede">
@@ -1150,20 +1128,100 @@
 
       <p class="sub-label"><span lang="en">Education</span><span lang="ja">学歴</span></p>
       <article class="job">
+        <div>
         <div class="job-head">
           <h3><span lang="en">Handong Global University</span><span lang="ja">韓東大学校（Handong Global University）</span></h3>
           <span class="period"><span lang="en">Graduated Feb 2019</span><span lang="ja">2019.02 卒業</span></span>
         </div>
         <p class="title"><span lang="en">Bachelor's degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン（ダブルメジャー）</span></p>
         <p class="lede"><span lang="en">Engineering and design side by side: I care how software looks and reads, not only how it runs.</span><span lang="ja">エンジニアリングとデザインの両方を学び、動作だけでなく、見やすさ・伝わりやすさにもこだわっています。</span></p>
+        </div>
       </article>
+    </div>
+  </section>
+
+  <!-- ================= STACK ================= -->
+  <section id="stack">
+    <div class="wrap">
+      <p class="eyebrow"><span lang="en">Tech stack</span><span lang="ja">Tech stack<i class="jp"> ・ 技術</i></span></p>
+      <h2>
+        <span lang="en">Go first, with the data and infrastructure around it</span>
+        <span lang="ja">Goを軸に、データ処理からインフラまで</span>
+      </h2>
+
+      <div class="stack">
+        <div class="stack-row">
+          <h3><span lang="en">Languages</span><span lang="ja">言語</span></h3>
+          <ul class="chips">
+            <li class="chip main"><i class="ic" data-si="go"></i>Go <span class="tag"><span lang="en">primary</span><span lang="ja">主軸</span></span></li>
+            <li class="chip"><i class="ic" data-si="python"></i>Python</li>
+            <li class="chip"><i class="ic" data-si="typescript"></i>TypeScript</li>
+            <li class="chip"><i class="ic" data-si="nodedotjs"></i>Node.js</li>
+            <li class="chip txt">SQL</li>
+            <li class="chip"><i class="ic" data-si="solidity"></i>Solidity</li>
+          </ul>
+        </div>
+        <div class="stack-row">
+          <h3><span lang="en">Backend &amp; data</span><span lang="ja">バックエンド・データ処理</span></h3>
+          <ul class="chips">
+            <li class="chip txt">REST</li>
+            <li class="chip txt">WebSocket</li>
+            <li class="chip txt">SSE</li>
+            <li class="chip txt">Protobuf</li>
+            <li class="chip"><i class="ic" data-si="natsdotio"></i>NATS</li>
+            <li class="chip"><i class="ic" data-si="redis"></i>Redis Pub/Sub</li>
+            <li class="chip"><i class="ic" data-si="apachespark"></i>PySpark</li>
+            <li class="chip txt">AWS Glue</li>
+            <li class="chip"><i class="ic" data-si="apacheairflow"></i>Airflow</li>
+          </ul>
+        </div>
+        <div class="stack-row">
+          <h3><span lang="en">Databases</span><span lang="ja">データベース</span></h3>
+          <ul class="chips">
+            <li class="chip"><i class="ic" data-si="postgresql"></i>PostgreSQL</li>
+            <li class="chip txt">MySQL</li>
+            <li class="chip"><i class="ic" data-si="clickhouse"></i>ClickHouse</li>
+            <li class="chip"><i class="ic" data-si="mongodb"></i>MongoDB</li>
+            <li class="chip"><i class="ic" data-si="amazondynamodb"></i>DynamoDB</li>
+            <li class="chip"><i class="ic" data-si="amazonrds"></i>Aurora</li>
+            <li class="chip"><i class="ic" data-si="amazonredshift"></i>Redshift</li>
+            <li class="chip"><i class="ic" data-si="redis"></i>Redis</li>
+          </ul>
+        </div>
+        <div class="stack-row">
+          <h3><span lang="en">Infra &amp; DevOps</span><span lang="ja">インフラ・DevOps</span></h3>
+          <ul class="chips">
+            <li class="chip txt">AWS</li>
+            <li class="chip"><i class="ic" data-si="docker"></i>Docker</li>
+            <li class="chip"><i class="ic" data-si="freebsd"></i>FreeBSD</li>
+            <li class="chip"><i class="ic" data-si="linux"></i>Linux</li>
+            <li class="chip"><i class="ic" data-si="prometheus"></i>Prometheus</li>
+            <li class="chip"><i class="ic" data-si="grafana"></i>Grafana</li>
+            <li class="chip"><i class="ic" data-si="terraform"></i>Terraform</li>
+            <li class="chip"><i class="ic" data-si="nginx"></i>nginx</li>
+            <li class="chip"><i class="ic" data-si="githubactions"></i>GitHub Actions</li>
+            <li class="chip"><i class="ic" data-si="circleci"></i>CircleCI</li>
+          </ul>
+        </div>
+        <div class="stack-row">
+          <h3><span lang="en">Blockchain</span><span lang="ja">ブロックチェーン</span></h3>
+          <ul class="chips">
+            <li class="chip"><i class="ic" data-si="ethereum"></i><span lang="en">Ethereum data integration</span><span lang="ja">Ethereum データ連携</span></li>
+            <li class="chip"><i class="ic" data-si="solana"></i><span lang="en">Solana data integration</span><span lang="ja">Solana データ連携</span></li>
+          </ul>
+        </div>
+        <div class="stack-row">
+          <h3><span lang="en">Also used</span><span lang="ja">その他の経験</span></h3>
+          <p class="also"><span>C</span><span>C#</span><span>MSSQL</span><span>Jenkins</span><span>Supervisord</span></p>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ================= STRENGTHS ================= -->
   <section id="about">
     <div class="wrap">
-      <p class="eyebrow"><span lang="en">Strengths</span><span lang="ja">Strengths ・ 強み</span></p>
+      <p class="eyebrow"><span lang="en">Strengths</span><span lang="ja">Strengths<i class="jp"> ・ 強み</i></span></p>
       <h2>
         <span lang="en">What I bring to a team</span>
         <span lang="ja">チームにもたらせること</span>
@@ -1193,7 +1251,7 @@
   <section id="languages">
     <div class="wrap split">
       <div>
-        <p class="eyebrow"><span lang="en">Languages</span><span lang="ja">Languages ・ 語学</span></p>
+        <p class="eyebrow"><span lang="en">Languages</span><span lang="ja">Languages<i class="jp"> ・ 語学</i></span></p>
         <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で業務対応</span></h2>
         <div class="lang-list">
           <div class="lang-item">
@@ -1211,7 +1269,7 @@
       </div>
 
       <div class="hobbies-col">
-        <p class="eyebrow"><span lang="en">Off the clock</span><span lang="ja">Private ・ プライベート</span></p>
+        <p class="eyebrow"><span lang="en">Off the clock</span><span lang="ja">Private<i class="jp"> ・ プライベート</i></span></p>
         <h2><span lang="en">Outside work</span><span lang="ja">仕事以外では</span></h2>
         <ul class="hobbies">
           <li><svg class="i" aria-hidden="true"><use href="#i-game"/></svg>
@@ -1230,7 +1288,7 @@
 <footer>
   <div class="wrap">
     <div class="contact">
-      <p class="eyebrow"><span lang="en">Contact</span><span lang="ja">Contact ・ 連絡先</span></p>
+      <p class="eyebrow"><span lang="en">Contact</span><span lang="ja">Contact<i class="jp"> ・ 連絡先</i></span></p>
       <h2><span lang="en">Let's talk</span><span lang="ja">お気軽にご連絡ください</span></h2>
       <p><span lang="en">I'm open to new opportunities as a Tech Lead or backend engineer, hybrid or remote. Happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span><span lang="ja">Tech Leadまたはバックエンドエンジニアとしての新しい機会を歓迎しています（ハイブリッド・リモートどちらも可）。バックエンド、データ基盤、AI活用開発、多言語チームでの開発といったテーマなら、喜んでお話しします。</span></p>
       <div class="cta">
@@ -1242,7 +1300,7 @@
       </div>
     </div>
     <div class="foot">
-      <span>© <span id="year">2026</span> Changho Park · 朴 壮浩</span>
+      <span>© <span id="year">2026</span> Changho Park</span>
       <span><span lang="en">Built with Claude Code</span><span lang="ja">Claude Codeで制作</span> · <a href="https://github.com/rikiisworking/rikiisworking.github.io" target="_blank" rel="noopener"><span lang="en">source</span><span lang="ja">ソース</span></a> · <span lang="en">Tokyo, Japan</span><span lang="ja">東京</span></span>
     </div>
   </div>
@@ -1319,7 +1377,8 @@
   document.querySelectorAll('.g-bar').forEach(function (b) {
     var from = toYear(b.dataset.from);
     var to = b.dataset.to ? toYear(b.dataset.to) : Math.min(now, END);
-    b.style.left = pct(from) + '%';
+    if (b.dataset.to) b.style.left = pct(from) + '%';
+    else b.style.right = (100 - pct(to)) + '%';   // ends at today; min-width grows to the left
     b.style.width = (pct(to) - pct(from)) + '%';
   });
   var axis = document.getElementById('axis');
@@ -1330,6 +1389,19 @@
     axis.appendChild(s);
   }
   document.getElementById('year').textContent = d.getFullYear();
+
+  // ----- Tenure under each job period (counted inclusively, like LinkedIn) -----
+  function monthIndex(s) { var p = s.split('.'); return +p[0] * 12 + (+p[1] - 1); }
+  document.querySelectorAll('.period[data-from]').forEach(function (el) {
+    var to = el.dataset.to ? monthIndex(el.dataset.to) : d.getFullYear() * 12 + d.getMonth();
+    var n = to - monthIndex(el.dataset.from) + 1, y = Math.floor(n / 12), m = n % 12;
+    var en = [y ? y + (y > 1 ? ' yrs' : ' yr') : '', m ? m + (m > 1 ? ' mos' : ' mo') : ''].filter(Boolean).join(' ');
+    var ja = (y ? y + '年' : '') + (m ? m + 'ヶ月' : '');
+    var dur = document.createElement('span');
+    dur.className = 'dur';
+    dur.innerHTML = '<span lang="en">' + en + '</span><span lang="ja">' + ja + '</span>';
+    el.appendChild(dur);
+  });
 
   // ----- Animate metric bars when visible -----
   var bars = document.querySelectorAll('.bar[data-w]');
