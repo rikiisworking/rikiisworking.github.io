@@ -13,7 +13,35 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, 30–120× faster data pipeline, ~10 MB/s peak ingestion.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Changho Park",
+  "alternateName": ["Park Changho", "パク ジャンホ"],
+  "jobTitle": "Backend Engineer",
+  "description": "Backend engineer building high-throughput, low-latency data systems and real-time APIs in Go. Former Tech Lead. Open to Tech Lead and backend roles, hybrid or remote.",
+  "url": "https://rikiisworking.github.io/",
+  "worksFor": { "@type": "Organization", "name": "Ubicom Holdings" },
+  "address": { "@type": "PostalAddress", "addressLocality": "Tokyo", "addressCountry": "JP" },
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Handong Global University" },
+  "knowsLanguage": ["ja", "en", "ko"],
+  "knowsAbout": ["Go", "Backend engineering", "Data pipelines", "NATS", "Protobuf", "AWS Glue", "PySpark", "PostgreSQL", "AI-assisted development", "Claude Code"],
+  "hasCredential": {
+    "@type": "EducationalOccupationalCredential",
+    "name": "Claude Certified Architect – Foundations",
+    "url": "https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url"
+  },
+  "sameAs": [
+    "https://github.com/rikiisworking",
+    "https://www.linkedin.com/in/changho-park-25b0b8225/",
+    "https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url"
+  ]
+}
+</script>
 <link rel="canonical" href="https://rikiisworking.github.io/">
 <meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1216" media="(prefers-color-scheme: dark)">
@@ -627,7 +655,7 @@
         <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><svg class="i" aria-hidden="true"><use href="#i-id"/></svg>
           <span lang="en">Japan work visa · valid to 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
         <a class="fact" href="mailto:riki.is.working@gmail.com"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>
-          <span lang="en">Open to new opportunities</span><span lang="ja">新しい機会のご相談歓迎</span></a>
+          <span lang="en">Open to new opportunities · Tech Lead / Backend</span><span lang="ja">新しい機会のご相談歓迎（Tech Lead／バックエンド）</span></a>
       </div>
     </div>
   </div>
@@ -937,7 +965,7 @@
             <ul class="list">
               <li><span lang="en">Built or fixed <span class="num">32+</span> AWS Glue jobs, most of them existing jobs with data defects.</span><span lang="ja"><span class="num">32本以上</span>のAWS Glueジョブを開発・修正（多くは既存ジョブのデータ不具合の修正）。</span></li>
               <li><span lang="en">Built the SAP actual-cost pipeline: two ingestion jobs that load <span class="num">43.7M</span> source rows in total, and a job that calculates actual unit cost by cost component (<span class="num">7.45M</span> rows).</span><span lang="ja">SAP実際原価パイプラインを構築：合計<span class="num">約4,370万行</span>を取り込む2本のジョブと、原価要素別の実際単価を算出するジョブ（<span class="num">約745万行</span>）。</span></li>
-              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正。</span></li>
+              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views, so the pipeline's final output, the data the reports are built on, comes out correct.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正し、パイプラインの最終出力（レポートの元データ）を正しい値にしました。</span></li>
               <li><span lang="en">Refresh correctness: fixed fiscal-year-rollover standard-cost reloads (<span class="num">12.3M</span> rows), month-to-month inventory carry-forward and SAP unit conversions, and added SQL regression cases and a rollout runbook.</span><span lang="ja">再計算処理の正確性：年度切替時の標準原価リロード（<span class="num">約1,230万行</span>）、月次在庫の繰越計算、SAPの数量単位換算を修正し、SQL回帰テストとリリース手順書も整備。</span></li>
             </ul>
           </div>
@@ -1204,7 +1232,7 @@
     <div class="contact">
       <p class="eyebrow"><span lang="en">Contact</span><span lang="ja">Contact ・ 連絡先</span></p>
       <h2><span lang="en">Let's talk</span><span lang="ja">お気軽にご連絡ください</span></h2>
-      <p><span lang="en">I'm not actively looking, but I'm open to good opportunities. Happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span><span lang="ja">積極的な転職活動はしていませんが、良いご縁があればぜひお話しさせてください。バックエンド、データ基盤、AI活用開発、多言語チームでの開発といったテーマなら、喜んでお話しします。</span></p>
+      <p><span lang="en">I'm open to new opportunities as a Tech Lead or backend engineer, hybrid or remote. Happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span><span lang="ja">Tech Leadまたはバックエンドエンジニアとしての新しい機会を歓迎しています（ハイブリッド・リモートどちらも可）。バックエンド、データ基盤、AI活用開発、多言語チームでの開発といったテーマなら、喜んでお話しします。</span></p>
       <div class="cta">
         <a class="btn primary" href="mailto:riki.is.working@gmail.com">
           <svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>riki.is.working@gmail.com
