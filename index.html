@@ -760,8 +760,8 @@
           <div class="big">30–120<small>×</small></div>
           <h3><span lang="en">Faster data pipeline</span><span lang="ja">データパイプラインの高速化</span></h3>
           <p class="desc">
-            <span lang="en">Optimized the Pub/Sub layer and reworked batch processing.</span>
-            <span lang="ja">Pub/Sub基盤の最適化とバッチ処理の見直しを実施。</span>
+            <span lang="en">Batched and compressed messages, then worked with the infra engineer to fix a transfer-limit setting.</span>
+            <span lang="ja">データの一括送信・圧縮に加え、インフラエンジニアと連携して転送量の上限設定を見直し。</span>
           </p>
           <div class="bars" role="img" aria-label="Before 5 to 10 minutes, after 5 to 10 seconds" data-aria-ja="改善前 5〜10分、改善後 5〜10秒">
             <div class="bar-row"><span lang="en">Before</span><span lang="ja">改善前</span>
@@ -1005,8 +1005,8 @@
                   <span lang="en">Cut a high-load endpoint from ~5 s to 700–800 ms (<span class="num">≈85%</span>) by reworking data structures, caching and logic. Moved some REST APIs to Server-Sent Events, which reduced API calls and server load.</span>
                   <span lang="ja">高負荷エンドポイントのレスポンスタイムを約5秒から700〜800msへ短縮（<span class="num">約85%改善</span>）。データ構造・キャッシュ戦略・ロジックを見直し、一部REST APIをSSEへ移行することでAPIコール数とサーバー負荷を削減。</span></li>
                 <li><b><span lang="en">Pipeline latency</span><span lang="ja">データパイプライン遅延改善</span></b>
-                  <span lang="en">Cut processing latency from 5–10 minutes to 5–10 seconds (<span class="num">30–120×</span>) by optimizing the Pub/Sub layer and reworking batch processing.</span>
-                  <span lang="ja">Pub/Sub基盤の最適化とバッチ処理の見直しにより、遅延を5〜10分から5〜10秒程度へ短縮（<span class="num">約30〜120倍</span>）。</span></li>
+                  <span lang="en">Cut processing latency from 5–10 minutes to 5–10 seconds (<span class="num">30–120×</span>): isolated the delay to server-to-server transfer, batched and compressed messages and parallelized NATS consumers, then spotted a throughput plateau on monitoring graphs and worked with the infra engineer to fix a transfer-limit setting.</span>
+                  <span lang="ja">各段階の計測で遅延をサーバー間の転送に切り分け、データの一括送信・圧縮とNATS受信処理の並行化で改善。さらに監視グラフで転送量の頭打ちを発見し、インフラエンジニアと連携して上限設定を見直し、遅延を5〜10分から5〜10秒程度へ短縮（<span class="num">約30〜120倍</span>）。</span></li>
                 <li><b><span lang="en">Real-time data tracker</span><span lang="ja">リアルタイムデータトラッカー開発</span></b>
                   <span lang="en">Designed a high-throughput system that tracks live and historical price and trade data from multiple external sources.</span>
                   <span lang="ja">複数外部ソースの価格・取引データをリアルタイムおよび履歴で追跡する高スループット基盤を設計・実装。</span></li>
