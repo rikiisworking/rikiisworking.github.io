@@ -1050,11 +1050,11 @@
                   <span lang="en">Worked around REST rate limits to collect data in real time with low latency.</span>
                   <span lang="ja">REST APIの制限を回避し、低レイテンシなリアルタイム収集を実現。</span></li>
                 <li><b><span lang="en">Distributed aggregation</span><span lang="ja">分散データ集約システム開発</span></b>
-                  <span lang="en">Designed a mechanism for nodes to share and aggregate data, removing the dependency on a central server and improving availability and fault tolerance.</span>
-                  <span lang="ja">複数ノード間でデータを共有・集約する仕組みを設計し、中央サーバー依存を排除。高可用性と耐障害性を強化。</span></li>
+                  <span lang="en">Designed a mechanism for nodes to share and aggregate data, removing the dependency on a central server and improving availability and fault tolerance. Moving aggregation off-chain cut the data update interval from <span class="num">15 s to 300 ms</span>.</span>
+                  <span lang="ja">複数ノード間でデータを共有・集約する仕組みを設計し、中央サーバー依存を排除。高可用性と耐障害性を強化。集約処理のオフチェーン化により、データの更新間隔を<span class="num">15秒から300ms</span>へ短縮。</span></li>
                 <li><b><span lang="en">Node.js → Go migration</span><span lang="ja">コードベース移行（Node.js → Go）</span></b>
-                  <span lang="en">Migrated the core system from Node.js to Go, which cut memory use significantly and improved stability and performance at peak.</span>
-                  <span lang="ja">主要システムをGoへ移行し、メモリ使用量を大幅削減。ピーク時の安定性とパフォーマンスを改善。</span></li>
+                  <span lang="en">Migrated the core system from Node.js to Go, which cut memory use to <span class="num">~30%</span> of the previous level and improved stability and performance at peak.</span>
+                  <span lang="ja">主要システムをGoへ移行し、メモリ使用量を移行前の<span class="num">約30%</span>に削減。ピーク時の安定性とパフォーマンスを改善。</span></li>
                 <li><b><span lang="en">Data feed module</span><span lang="ja">データ連携モジュール開発</span></b>
                   <span lang="en">Designed a data-feed module that external systems can integrate easily.</span>
                   <span lang="ja">外部システムが容易に利用できるデータフィード配信モジュールを設計・実装。</span></li>
