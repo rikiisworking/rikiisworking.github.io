@@ -2,7 +2,7 @@
 
 **Live site: [rikiisworking.github.io](https://rikiisworking.github.io/)**
 
-A static one-page profile (EN / 日本語). No build step is needed: `index.html` is the whole site.
+A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells three engineering stories in more detail. The shared styles are copied into both files, so change them together.
 
 ## Publish on GitHub Pages
 

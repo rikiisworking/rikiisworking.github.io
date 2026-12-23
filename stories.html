@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering stories — Changho Park</title>
+<meta name="description" content="Three engineering stories by Changho Park: a Node.js to Go migration, off-chain price aggregation, and a pipeline delay that was not in the code.">
+<meta property="og:title" content="Engineering stories — Changho Park">
+<meta property="og:description" content="Three engineering stories by Changho Park: a Node.js to Go migration, off-chain price aggregation, and a pipeline delay that was not in the code.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rikiisworking.github.io/stories.html">
+<meta property="og:image" content="https://rikiisworking.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://rikiisworking.github.io/stories.html">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1216" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300749C'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3ECP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+  // Pick language and theme before first paint (saved choice → browser setting)
+  (function () {
+    var l = null;
+    try { l = localStorage.getItem('lang'); } catch (e) {}
+    if (l !== 'en' && l !== 'ja') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
+    document.documentElement.lang = l;
+    // Theme: saved manual choice, otherwise follow the OS setting
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<style>
+  /* Tokens, nav and section styles are copied from index.html: change both together */
+  :root {
+    /* Neutrals: warm paper + near-black ink. One accent: Go's cyan, deepened for contrast. */
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --ink: #15181D;
+    --muted: #4A505A;
+    --faint: #6B717A;
+    --line: #E4E2DB;
+    --line-strong: #CFCCC2;
+    --fill: #E0DDD3;
+    --fill-strong: #A9CBDA;
+    --accent: #00749C;
+    --accent-fill: #00749C;
+    --accent-soft: #E3F0F5;
+    --on-accent: #FFFFFF;
+    --nav-bg: rgba(247, 246, 242, .86);
+    --ok: #2E9D5B;
+    --ok-soft: rgba(46, 157, 91, .16);
+
+    --text: var(--ink);
+    --panel: var(--surface);
+    --radius: 14px;
+    --wrap: 960px;
+    /* Label column shared by Stack, AI tools, Career timeline and job entries */
+    --rail: clamp(160px, 17vw, 200px);
+    --rail-gap: 24px;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans JP", monospace;
+    color-scheme: light;
+  }
+
+  /* Dark theme: follows the OS unless the visitor picked a theme with the toggle */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1216;
+      --surface: #151A20;
+      --ink: #E9ECEF;
+      --muted: #AAB1BA;
+      --faint: #868E98;
+      --line: #232A32;
+      --line-strong: #34404B;
+      --fill: #29313A;
+      --fill-strong: #2C5466;
+      --accent: #5CC8E8;
+      --accent-fill: #3FA9CC;
+      --accent-soft: rgba(92, 200, 232, .12);
+      --on-accent: #0E1216;
+      --nav-bg: rgba(14, 18, 22, .86);
+      --ok: #4CC38A;
+      --ok-soft: rgba(76, 195, 138, .16);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1216;
+    --surface: #151A20;
+    --ink: #E9ECEF;
+    --muted: #AAB1BA;
+    --faint: #868E98;
+    --line: #232A32;
+    --line-strong: #34404B;
+    --fill: #29313A;
+    --fill-strong: #2C5466;
+    --accent: #5CC8E8;
+    --accent-fill: #3FA9CC;
+    --accent-soft: rgba(92, 200, 232, .12);
+    --on-accent: #0E1216;
+    --nav-bg: rgba(14, 18, 22, .86);
+    --ok: #4CC38A;
+    --ok-soft: rgba(76, 195, 138, .16);
+    color-scheme: dark;
+  }
+
+  html[lang="en"] [lang="ja"],
+  html[lang="ja"] [lang="en"] { display: none !important; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans", "Noto Sans JP", system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang="ja"] body { font-family: "Noto Sans JP", "Noto Sans", system-ui, sans-serif; line-height: 1.85; line-break: strict; }
+  /* Phrase-boundary breaks for headings and short labels only (Chromium). Paragraphs keep normal
+     Japanese breaking, which gives even line lengths. */
+  html[lang="ja"] :is(h1, h2, h3, .result dt, .result dd) { word-break: auto-phrase; }
+  h1, h2 { text-wrap: balance; }
+  /* Monospace for numbers, dates and labels: the "engineer" voice. Body text stays in Noto Sans. */
+  .eyebrow, .result b { font-family: var(--mono); }
+
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s;
+  }
+  .nav.scrolled { border-bottom-color: var(--line); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .brand { font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+  .brand:hover { text-decoration: none; }
+  .nav-links { display: flex; gap: 28px; font-size: 14px; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--ink); text-decoration: none; }
+  .nav-links a { position: relative; transition: color .2s; }
+  .nav-links a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 1px;
+    background: var(--accent); transform: scaleX(0); transition: transform .25s ease;
+  }
+  .nav-links a.active { color: var(--ink); }
+  .nav-links a.active::after { transform: scaleX(1); }
+  .controls { display: flex; align-items: center; gap: 10px; }
+  .theme-btn {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer; padding: 0;
+  }
+  .theme-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .theme-btn svg.i { width: 16px; height: 16px; }
+  .theme-btn .sun { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-btn .sun { display: block; }
+    :root:not([data-theme="light"]) .theme-btn .moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-btn .sun { display: block; }
+  :root[data-theme="dark"] .theme-btn .moon { display: none; }
+  @media (max-width: 720px) {
+    /* The two-row mobile header is taller than the sections' top padding */
+    html { scroll-padding-top: 36px; }
+    .nav .wrap { flex-wrap: wrap; height: auto; padding-top: 6px; row-gap: 0; }
+    .nav-links {
+      order: 3; flex: 1 0 100%; gap: 10px; font-size: 13px;
+      overflow-x: auto; scrollbar-width: none; padding: 0 6px; margin: 0 -6px;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { white-space: nowrap; padding: 10px 6px; }
+    .nav-links a::after { bottom: 4px; left: 6px; right: 6px; }
+    .nav-links a:focus-visible { outline-offset: -2px; }
+    .theme-btn { width: 40px; height: 40px; }
+    .controls .lang button { padding: 8px 12px; }
+  }
+
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .lang button {
+    font: inherit; font-size: 13px; color: var(--muted);
+    background: none; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 500; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 96px 0 0; }
+  @media (max-width: 600px) { section { padding-top: 80px; } }
+  .eyebrow {
+    font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 12px;
+  }
+  .eyebrow .jp { font-style: normal; font-family: "Noto Sans JP", sans-serif; letter-spacing: .04em; }
+  h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 500; line-height: 1.35; margin: 0 0 40px; letter-spacing: -.005em; }
+  h3 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.5; }
+  p { margin: 0; }
+
+
+  /* ---------- Stories ---------- */
+  .intro { padding: 72px 0 0; }
+  h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 16px; }
+  .intro p:not(.eyebrow), article { max-width: 720px; }
+  .intro p:not(.eyebrow) { color: var(--muted); }
+  article h2 { margin-bottom: 24px; }
+  article h3 { margin: 32px 0 8px; }
+  article p:not(.eyebrow) + p { margin-top: 12px; }
+  article ul { margin: 12px 0 0; padding-left: 20px; }
+  article li { margin-top: 8px; }
+  article li::marker { color: var(--faint); }
+  .result { margin: 0; padding: 16px 0; border: solid var(--line-strong); border-width: 1px 0; display: grid; gap: 10px; }
+  .result div { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: baseline; }
+  .result dt { font-size: 13px; color: var(--faint); }
+  .result dd { margin: 0; font-size: 15px; }
+  .result b { font-weight: 700; color: var(--accent); }
+  article p.aside { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  article p.links { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; }
+  .links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px; }
+  .links svg.i { width: 14px; height: 14px; }
+  /* Figures: one accent for the thing to notice, neutrals for the rest */
+  figure { margin: 24px 0 0; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); break-inside: avoid; }
+  figcaption { font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+  figure .d { display: block; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  figure strong { font-size: 14px; font-weight: 600; }
+  .hbars { display: grid; gap: 10px; }
+  .hrow { display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; font-size: 13px; color: var(--muted); }
+  .htrack { display: flex; align-items: center; gap: 10px; padding-right: 64px; }
+  .htrack i { height: 16px; flex: none; border-radius: 0 4px 4px 0; background: var(--line-strong); }
+  .htrack i.on { background: var(--accent-fill); }
+  .htrack b { font: 500 13px var(--mono); color: var(--ink); white-space: nowrap; margin-right: -64px; }
+  article ol.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  article ol.flow.f3 { grid-template-columns: repeat(3, 1fr); }
+  article .flow li { position: relative; margin: 0; padding: 12px; border: 1px solid var(--line-strong); border-radius: 8px; line-height: 1.5; }
+  article .flow li.on { border-color: var(--accent); background: var(--accent-soft); }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; right: -16px; top: 50%; width: 7px; height: 7px; border: solid var(--faint); border-width: 1.5px 1.5px 0 0; transform: translateY(-50%) rotate(45deg); }
+  .panels { display: grid; gap: 24px; }
+  .panels.two { grid-template-columns: 1fr 1fr; }
+  .panels.three { grid-template-columns: repeat(3, 1fr); }
+  .panel { display: flex; flex-direction: column; gap: 8px; }
+  .dg { display: block; width: 100%; max-width: 340px; height: auto; }
+  .three .dg { max-width: 220px; }
+  .dg.narrow { max-width: 440px; margin: 0 auto; }
+  .dg text { fill: var(--ink); font-size: 14px; text-anchor: middle; }
+  .dg text.s { fill: var(--muted); font-size: 12px; }
+  .dg text.l { text-anchor: start; }
+  .dg text.r { text-anchor: end; }
+  .dg .box { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1.5; }
+  .dg .box.on { fill: var(--accent-soft); stroke: var(--accent); }
+  .dg .box.dash { stroke-dasharray: 4 4; }
+  .dg .arr { fill: none; stroke: var(--faint); stroke-width: 1.5; }
+  .dg .arr.on { stroke: var(--accent); }
+  .dg .arr.x { stroke: var(--ink); stroke-width: 2; }
+  .dg .axis { fill: none; stroke: var(--line-strong); }
+  .dg .want { fill: none; stroke: var(--faint); stroke-width: 2; stroke-dasharray: 5 5; }
+  .dg .got { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .weeks { display: grid; gap: 8px; font-size: 13px; }
+  .wk { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--faint); }
+  .wk > span { border-left: 1px solid var(--line-strong); padding-left: 8px; }
+  .wb { padding: 6px 10px; border-radius: 4px; background: var(--fill); line-height: 1.5; }
+  .wb.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  @media (max-width: 600px) {
+    figure { padding: 16px; }
+    .hrow { grid-template-columns: 92px 1fr; }
+    article ol.flow, article ol.flow.f3, .panels.two, .panels.three { grid-template-columns: 1fr; }
+    .flow li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -15px; transform: translateX(-50%) rotate(135deg); }
+  }
+  footer { margin-top: 96px; padding: 24px 0 48px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  @media (max-width: 600px) { .intro { padding-top: 48px; } .result div { grid-template-columns: 92px 1fr; } }
+  @media print { .nav { display: none; } section { padding-top: 32px; } h2, h3 { break-after: avoid; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" style="fill:var(--faint)"/></marker>
+    <marker id="ah-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" style="fill:var(--accent)"/></marker>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><span lang="en">Changho Park</span><span lang="ja">パク ジャンホ</span></a>
+    <nav class="nav-links" aria-label="Stories" data-aria-ja="ストーリー">
+      <a href="#go-migration"><span lang="en">Go migration</span><span lang="ja">Go移行</span></a>
+      <a href="#off-chain"><span lang="en">300 ms</span><span lang="ja">300ms</span></a>
+      <a href="#pipeline-latency"><span lang="en">Latency</span><span lang="ja">遅延改善</span></a>
+    </nav>
+    <div class="controls">
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark theme" title="Light / dark" data-aria-ja="ライト／ダークテーマを切り替え" data-title-ja="ライト／ダーク">
+        <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <div class="lang" role="group" aria-label="Language" data-aria-ja="言語">
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="wrap">
+      <h1><span lang="en">Three stories behind the numbers</span><span lang="ja">数字の裏側にある3つの話</span></h1>
+      <p lang="en">What the problem was, why I chose the approach I did, and what I would change. All three are from my time at Bisonai (Oct 2023 – Jan 2026).</p>
+      <p lang="ja">何が課題で、なぜその方法を選び、何を学んだのか。いずれもBisonai在籍時（2023年10月〜2026年1月）の仕事です。</p>
+    </div>
+  </div>
+
+  <section id="go-migration">
+    <div class="wrap">
+      <article>
+        <p class="eyebrow">Orakl Network · Node.js → Go</p>
+        <h2><span lang="en">Replacing scheduled restarts with a real fix: moving a leaking system to Go</span><span lang="ja">再起動でしのいでいたメモリリークを、Goへの移行で根本から解消</span></h2>
+        <dl class="result">
+          <div><dt><span lang="en">Memory use</span><span lang="ja">メモリ使用量</span></dt><dd><span lang="en"><b>~30%</b> of the previous level</span><span lang="ja">移行前の<b>約30%</b></span></dd></div>
+          <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 1.5 months</span><span lang="ja">約1か月半</span></dd></div>
+          <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Self-started, migrated alone</span><span lang="ja">自主的に開始し、一人で移行</span></dd></div>
+        </dl>
+        <h3><span lang="en">The problem</span><span lang="ja">課題</span></h3>
+        <p lang="en">Orakl Network is an oracle: it collects prices from many exchanges and delivers them to services on a blockchain. Its Node.js system had a memory leak that came from a database library. The leak predated me, and the system was kept running with scheduled restarts.</p>
+        <p lang="ja">Orakl Networkは、複数の取引所から価格データを集め、ブロックチェーン上のサービスへ届けるオラクルです。当時のNode.jsのシステムには、データベースのライブラリに起因するメモリリークがありました。私の入社前から解決できておらず、定期的な再起動で運用していました。</p>
+        <h3><span lang="en">The decision</span><span lang="ja">判断</span></h3>
+        <p lang="en">I first upgraded Node.js and the library, then went through the GitHub issues. Many other users were restarting their way around the same problem, so I concluded that the real fix was to change the language and the underlying libraries together.</p>
+        <p lang="ja">まずNode.jsとライブラリのバージョンを上げ、GitHubのIssueも調べました。同じ問題を再起動でしのいでいる利用者が多く、言語と基盤ライブラリごと移行するのが根本的な解決策だと考えました。</p>
+        <p lang="en">I chose Go because its static typing felt close to TypeScript, it handles concurrency well, and I judged that the move could be done quickly. I had no professional Go experience, so I learned from the official docs and from Go code in another project at the company. Nobody had assigned me this work, so I showed the CTO a working branch and got approval.</p>
+        <p lang="ja">Goを選んだのは、TypeScriptに近い静的型付けで、並行処理に強く、短期間で移行できると判断したからです。Goの実務経験はなかったため、公式ドキュメントと社内の別プロジェクトのコードを参考にしました。指示を受けた仕事ではなかったので、実際に動くブランチをCTOに見せて承認を得ました。</p>
+        <h3><span lang="en">How I did it</span><span lang="ja">進め方</span></h3>
+        <ul>
+          <li><span lang="en">Moved 6–7 microservices one at a time, so any problem stayed inside one service and was easy to undo.</span><span lang="ja">6〜7個のマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。</span></li>
+          <li><span lang="en">Wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
+          <li><span lang="en">Switched the test environment first, then production. I kept the old builds ready for a rollback, which was never needed.</span><span lang="ja">検証環境から本番環境の順に切り替え。移行前のビルドを残し、いつでも戻せる状態にしましたが、戻すことはありませんでした。</span></li>
+        </ul>
+        <figure>
+          <figcaption><span lang="en">The cycle I repeated for each of the 6–7 services</span><span lang="ja">サービスごとに繰り返した手順（6〜7個）</span></figcaption>
+          <ol class="flow ">
+            <li class=""><strong><span lang="en">1. Port</span><span lang="ja">1. 移行</span></strong><span class="d"><span lang="en">Rewrite one service in Go</span><span lang="ja">一つのサービスをGoで書き直す</span></span></li>
+            <li class=""><strong><span lang="en">2. Compare</span><span lang="ja">2. 比較</span></strong><span class="d"><span lang="en">Test: same input, same output</span><span lang="ja">同じ入力に同じ出力かをテスト</span></span></li>
+            <li class=""><strong><span lang="en">3. Test environment</span><span lang="ja">3. 検証環境</span></strong><span class="d"><span lang="en">Switch here first and check</span><span lang="ja">先に切り替えて確認</span></span></li>
+            <li class=""><strong><span lang="en">4. Production</span><span lang="ja">4. 本番環境</span></strong><span class="d"><span lang="en">Switch, keeping the old build</span><span lang="ja">旧ビルドを残して切り替え</span></span></li>
+          </ol>
+        </figure>
+        <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
+        <p lang="en">The leak was gone, memory use fell to about 30% of the previous level, and the system was more stable at peak. I then rewrote the README and ran short knowledge-sharing sessions, and the team moved to Go as well. This work led to my becoming Tech Lead 3–4 months after joining.</p>
+        <p lang="ja">メモリリークは解消し、メモリ使用量は移行前の約30%になり、ピーク時の安定性も改善しました。その後、READMEを全面的に書き直し、短い勉強会も開いて、チームもGoで開発するようになりました。この成果をきっかけに、入社3〜4か月でテックリードを任されました。</p>
+        <figure>
+          <figcaption><span lang="en">Memory use, with the Node.js version as 100%</span><span lang="ja">メモリ使用量（移行前を100%とした比較）</span></figcaption>
+          <div class="hbars">
+            <div class="hrow"><span><span lang="en">Before (Node.js)</span><span lang="ja">移行前（Node.js）</span></span><div class="htrack"><i class="" style="width:100%"></i><b><span lang="en">100%</span><span lang="ja">100%</span></b></div></div>
+            <div class="hrow"><span><span lang="en">After (Go)</span><span lang="ja">移行後（Go）</span></span><div class="htrack"><i class="on" style="width:30%"></i><b><span lang="en">~30%</span><span lang="ja">約30%</span></b></div></div>
+          </div>
+        </figure>
+        <h3><span lang="en">What I would do differently</span><span lang="ja">今ならこうする</span></h3>
+        <p lang="en">I did not compare Go with other languages at the time. Today I would weigh the alternatives and record the reasoning in an architecture decision record (ADR).</p>
+        <p lang="ja">当時は、Go以外の言語を比較していませんでした。今なら、他の候補とも比べたうえで、選んだ理由を設計の記録（ADR）として残します。</p>
+        <p class="links"><a href="https://github.com/Bisonai/orakl" target="_blank" rel="noopener"><span lang="en">Orakl Network source code</span><span lang="ja">Orakl Networkのコード</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="off-chain">
+    <div class="wrap">
+      <article>
+        <p class="eyebrow">Orakl Network · Off-chain aggregation</p>
+        <h2><span lang="en">From 15 s to 300 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から300msへ：集計をブロックチェーンの外に移す</span></h2>
+        <dl class="result">
+          <div><dt><span lang="en">Update interval</span><span lang="ja">更新間隔</span></dt><dd><span lang="en"><b>15 s → 300 ms</b></span><span lang="ja"><b>15秒 → 300ms</b></span></dd></div>
+          <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 3 months</span><span lang="ja">約3か月</span></dd></div>
+          <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Tech Lead, from technical approach to operations</span><span lang="ja">テックリード（方式の決定から運用まで）</span></dd></div>
+        </dl>
+        <h3><span lang="en">The problem</span><span lang="ja">課題</span></h3>
+        <p lang="en">Each node used to write its prices to the blockchain, where they were aggregated. Every write cost a fee, so faster updates meant higher running costs, and 15 seconds was the interval agreed with the client. Even ignoring cost, block creation and propagation set a floor of about 3 seconds.</p>
+        <p lang="ja">以前は、各ノードが集めた価格をブロックチェーンに書き込み、その上で集計していました。書き込みのたびに手数料がかかるため、更新を速くするほど運用費が増えます。15秒は、クライアントと合意した間隔でした。費用を別にしても、ブロックの生成と伝播の遅延があり、約3秒が限界でした。</p>
+        <h3><span lang="en">The design</span><span lang="ja">設計</span></h3>
+        <p lang="en">The CTO set the direction of going off-chain. I decided the libraries, the aggregation logic and how the nodes would work together. I tried several options as proofs of concept, discussed them with the CTO, and chose a simple design we could build quickly.</p>
+        <p lang="ja">オフチェーンへ移す方向性はCTOが決め、ライブラリ、集約ロジック、分散方式は私が決めました。複数の案をPoCで試し、CTOにも相談して、早く実装できる単純な構成を選びました。</p>
+        <ul>
+          <li><span lang="en">Nodes talk to each other directly over libp2p and elect a leader using Raft.</span><span lang="ja">ノード同士がlibp2pで直接通信し、Raftの仕組みでリーダーを選ぶ。</span></li>
+          <li><span lang="en">The leader collects each node's price and takes the median as the final value.</span><span lang="ja">リーダーが各ノードの価格を受け取り、中央値を最終的な価格とする。</span></li>
+          <li><span lang="en">Each node signs the result with its own key, and the contract verifies the signatures. This makes up for the security lost by leaving the chain.</span><span lang="ja">各ノードが自分の鍵で結果に署名し、コントラクトがその署名を検証する。チェーンの外に出すことで増える安全面の負担を、ここで補う。</span></li>
+        </ul>
+        <figure>
+          <figcaption><span lang="en">Where the aggregation happens</span><span lang="ja">集計する場所の変化</span></figcaption>
+          <div class="panels two">
+            <div class="panel"><strong><span lang="en">Before: on-chain</span><span lang="ja">移行前：チェーンの上</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="Before: each node writes its price to the blockchain, where prices are aggregated every 15 seconds" data-aria-ja="移行前：各ノードが価格をブロックチェーンに書き込み、その上で15秒ごとに集計"><rect x="10" y="16" width="120" height="48" rx="8" class="box "/><text x="70" y="45" class="" lang="en">Node A</text><text x="70" y="45" class="" lang="ja">ノードA</text><rect x="190" y="16" width="120" height="48" rx="8" class="box "/><text x="250" y="45" class="" lang="en">Node B</text><text x="250" y="45" class="" lang="ja">ノードB</text><path d="M70 66V146" class="arr " marker-end="url(#ah)"/><path d="M250 66V146" class="arr " marker-end="url(#ah)"/><text x="160" y="100" class="s" lang="en">A fee for</text><text x="160" y="100" class="s" lang="ja">書き込みごとに</text><text x="160" y="117" class="s" lang="en">every write</text><text x="160" y="117" class="s" lang="ja">手数料</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" class="" lang="en">Blockchain</text><text x="160" y="178" class="" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Aggregates here, every 15 s</text><text x="160" y="199" class="s" lang="ja">ここで集計・15秒間隔</text></svg><span class="d"><span lang="en">Faster updates mean more fees</span><span lang="ja">更新を速くするほど手数料が増える</span></span></div>
+            <div class="panel"><strong><span lang="en">After: between the nodes</span><span lang="ja">移行後：ノードの間</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="After: nodes exchange prices directly, the leader takes the median, prices refresh off-chain every 300 milliseconds, and the contract verifies the signatures" data-aria-ja="移行後：ノード同士が価格を直接交換し、リーダーが中央値を決め、価格はチェーンの外で300msごとに更新され、コントラクトが署名を検証"><rect x="10" y="16" width="120" height="58" rx="8" class="box on"/><text x="70" y="40" class="" lang="en">Node A</text><text x="70" y="40" class="" lang="ja">ノードA</text><text x="70" y="60" class="s" lang="en">Leader, median</text><text x="70" y="60" class="s" lang="ja">リーダー・中央値</text><rect x="190" y="16" width="120" height="58" rx="8" class="box "/><text x="250" y="50" class="" lang="en">Node B</text><text x="250" y="50" class="" lang="ja">ノードB</text><path d="M136 45H184" class="arr " marker-start="url(#ah)" marker-end="url(#ah)"/><text x="160" y="34" class="s" lang="en">prices</text><text x="160" y="34" class="s" lang="ja">価格</text><path d="M70 76V146" class="arr on" marker-end="url(#ah-on)"/><text x="82" y="108" class="s l" lang="en">Signed price,</text><text x="82" y="108" class="s l" lang="ja">署名付きの価格</text><text x="82" y="125" class="s l" lang="en">submitted when needed</text><text x="82" y="125" class="s l" lang="ja">必要なときに提出</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" class="" lang="en">Blockchain</text><text x="160" y="178" class="" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Contract verifies signatures</text><text x="160" y="199" class="s" lang="ja">コントラクトが署名を検証</text></svg><span class="d"><span lang="en">Prices refresh off-chain every 300 ms</span><span lang="ja">価格はチェーンの外で300msごとに更新</span></span></div>
+          </div>
+        </figure>
+        <h3><span lang="en">The trade-offs</span><span lang="ja">トレードオフ</span></h3>
+        <p lang="en">We ran two nodes. At that size, strict majority consensus and a median both have limited value, and I accepted that in exchange for simplicity. The votes needed are also counted from the nodes currently connected, not from a fixed cluster size. If one node stops, the other keeps serving prices. The cost is that a network split could leave both nodes acting as leader. I chose to keep prices flowing.</p>
+        <p lang="ja">運用していたノードは2つでした。この規模では多数決による厳密な合意も中央値の効果も限られますが、単純さを優先しました。また、必要な票数を、固定の全ノード数ではなく、その時点で接続しているノード数から計算しています。片方が止まっても残りのノードで配信を続けられる一方、ネットワークが分断されると、両方がリーダーになる可能性があります。価格の配信を止めないことを優先した選択です。</p>
+        <figure>
+          <figcaption><span lang="en">What can happen with two nodes (the leader is highlighted)</span><span lang="ja">2つのノードで起こりうる状態（色付きがリーダー）</span></figcaption>
+          <div class="panels three">
+            <div class="panel"><strong><span lang="en">Normal</span><span lang="ja">通常</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="Two connected nodes, A is leader" data-aria-ja="接続された2ノード、Aがリーダー"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48" class="">A</text><circle cx="170" cy="42" r="26" class="box "/><text x="170" y="48" class="">B</text><path d="M82 42H138" class="arr " marker-start="url(#ah)" marker-end="url(#ah)"/></svg><span class="d"><span lang="en">The leader sets the median</span><span lang="ja">リーダーが中央値を決める</span></span></div>
+            <div class="panel"><strong><span lang="en">One node stops</span><span lang="ja">片方が停止</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="A has stopped, B becomes leader" data-aria-ja="Aが停止し、Bがリーダーになる"><circle cx="50" cy="42" r="26" class="box dash"/><text x="50" y="48" class="s">A</text><circle cx="170" cy="42" r="26" class="box on"/><text x="170" y="48" class="">B</text></svg><span class="d"><span lang="en">The other keeps serving prices</span><span lang="ja">残りのノードが配信を続ける</span></span></div>
+            <div class="panel"><strong><span lang="en">Network split</span><span lang="ja">ネットワークが分断</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="The link is cut and both nodes may act as leader" data-aria-ja="接続が切れ、両方がリーダーになりうる"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48" class="">A</text><circle cx="170" cy="42" r="26" class="box on"/><text x="170" y="48" class="">B</text><path d="M82 42H102M118 42H138" class="arr"/><path d="M104 34l12 16M116 34l-12 16" class="arr x"/></svg><span class="d"><span lang="en">Both may lead (the risk I accepted)</span><span lang="ja">両方がリーダーになりうる（受け入れたリスク）</span></span></div>
+          </div>
+        </figure>
+        <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
+        <p lang="en">We ran the new contracts alongside the old version, then retired the old one. The update interval came down to 300 ms, and three new trading projects that needed sub-second updates adopted the oracle.</p>
+        <p lang="ja">新しいコントラクトを旧版と並行して動かし、その後、旧版を終了しました。更新間隔は300msになり、1秒未満の更新を必要とする取引系のプロジェクトが、新たに3件導入しました。</p>
+        <figure>
+          <figcaption><span lang="en">Price update interval (shorter is faster)</span><span lang="ja">価格の更新間隔（短いほど速い）</span></figcaption>
+          <div class="hbars">
+            <div class="hrow"><span><span lang="en">Before</span><span lang="ja">移行前</span></span><div class="htrack"><i class="" style="width:100%"></i><b><span lang="en">15 s</span><span lang="ja">15秒</span></b></div></div>
+            <div class="hrow"><span><span lang="en">On-chain limit</span><span lang="ja">オンチェーンの限界</span></span><div class="htrack"><i class="" style="width:20%"></i><b><span lang="en">~3 s</span><span lang="ja">約3秒</span></b></div></div>
+            <div class="hrow"><span><span lang="en">After</span><span lang="ja">移行後</span></span><div class="htrack"><i class="on" style="width:2%"></i><b><span lang="en">300 ms</span><span lang="ja">300ms</span></b></div></div>
+          </div>
+        </figure>
+        <p class="aside" lang="en">300 ms is how often the price is refreshed off-chain, not how often it is written to the blockchain. Users can fetch the latest value off-chain and submit it themselves when they need it.</p>
+        <p class="aside" lang="ja">300msは、オフチェーンで価格を更新する間隔で、ブロックチェーンに書き込む間隔ではありません。利用者は最新の値をオフチェーンで取得し、必要なときに自分で提出できます。</p>
+        <p class="links"><a href="https://github.com/Bisonai/orakl/blob/master/node/pkg/raft/raft.go" target="_blank" rel="noopener"><span lang="en">Leader election code (raft.go)</span><span lang="ja">リーダー選出のコード（raft.go）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/Bisonai/orakl/tree/master/node/pkg/libp2p" target="_blank" rel="noopener"><span lang="en">Node communication code (libp2p)</span><span lang="ja">ノード間通信のコード（libp2p）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="pipeline-latency">
+    <div class="wrap">
+      <article>
+        <p class="eyebrow">Datamaxi+ · Pipeline latency</p>
+        <h2><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">コードに誤りが見つからない遅延：5〜10分を5〜10秒にするまで</span></h2>
+        <dl class="result">
+          <div><dt><span lang="en">Latency</span><span lang="ja">遅延</span></dt><dd><span lang="en"><b>5–10 min → 5–10 s</b></span><span lang="ja"><b>5〜10分 → 5〜10秒</b></span></dd></div>
+          <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">Solved in the third week</span><span lang="ja">3週目に解決</span></dd></div>
+          <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Backend engineer, with the infra engineer</span><span lang="ja">バックエンドエンジニア（インフラエンジニアと連携）</span></dd></div>
+        </dl>
+        <h3><span lang="en">The problem</span><span lang="ja">課題</span></h3>
+        <p lang="en">Datamaxi+ is a crypto market data service. Its pipeline collects prices and volumes from exchanges, processes them, and sends them to the servers that use them. The data was arriving 5–10 minutes late.</p>
+        <p lang="ja">Datamaxi+は、暗号資産の市場データを提供するサービスです。取引所から価格と取引量を集め、加工して、利用側のサーバーへ送るパイプラインに、5〜10分の遅延がありました。</p>
+        <h3><span lang="en">Narrowing it down</span><span lang="ja">切り分け</span></h3>
+        <p lang="en">I added timing logs at each stage. Neither the sending server nor the receiving server was slow inside. The time was being lost in the transfer between them.</p>
+        <p lang="ja">各段階にログを入れて時間を測りました。送る側と受ける側のサーバー内では遅れておらず、サーバー間の転送で時間がかかっていました。</p>
+        <figure>
+          <figcaption><span lang="en">Where the delay was</span><span lang="ja">遅延が起きていた場所</span></figcaption>
+          <ol class="flow f3">
+            <li class=""><strong><span lang="en">Sending server</span><span lang="ja">送る側のサーバー</span></strong><span class="d"><span lang="en">Collect, process: no delay</span><span lang="ja">収集・加工：遅れなし</span></span></li>
+            <li class="on"><strong><span lang="en">Transfer between servers</span><span lang="ja">サーバー間の転送</span></strong><span class="d"><span lang="en">The time was lost here</span><span lang="ja">ここで時間がかかっていた</span></span></li>
+            <li class=""><strong><span lang="en">Receiving server</span><span lang="ja">受ける側のサーバー</span></strong><span class="d"><span lang="en">Processing: no delay</span><span lang="ja">処理：遅れなし</span></span></li>
+          </ol>
+        </figure>
+        <h3><span lang="en">The detour</span><span lang="ja">遠回り</span></h3>
+        <p lang="en">I assumed the problem was in how our application sent the data. For about two weeks I kept improving that side: batching and compressing messages, and spreading the receiving side over several NATS connections. The delay got shorter, but it did not go away. The hardest part was that I could find nothing wrong in the code.</p>
+        <p lang="ja">私は、アプリケーション側の送り方に問題があると考えました。約2週間、データをまとめて圧縮して送る、受信側のNATS接続を分散する、といった改善を続けました。ある程度は短くなりましたが、解決には至りませんでした。コードに誤りが見つからないのに問題が続くのが、一番苦しいところでした。</p>
+        <h3><span lang="en">The turning point</span><span lang="ja">転機</span></h3>
+        <p lang="en">When I widened the search and looked at the infrastructure graphs, throughput was flat at a fixed level. I took this to our infrastructure engineer, who found and fixed the cause a few days later: a setting that limited transfer between the servers.</p>
+        <p lang="ja">視野を広げてインフラの監視グラフを見ると、転送量が一定の値で頭打ちになっていました。インフラエンジニアに相談したところ、数日後に、サーバー間の転送量の上限に関する設定の問題を見つけて、直してくれました。</p>
+        <figure>
+          <figcaption><span lang="en">The throughput plateau (illustration, not measured data)</span><span lang="ja">転送量の頭打ち（イメージ図。実測値ではありません）</span></figcaption>
+          <svg class="dg narrow" viewBox="0 0 340 190" role="img" aria-label="Illustration: the data to send keeps rising while the actual throughput stays flat at a limit" data-aria-ja="イメージ図：送りたい量は増え続けるが、実際の転送量は上限で横ばいになる"><path d="M30 14V160H326" class="axis"/><path d="M30 138C80 128 110 100 140 84C190 58 240 38 290 24" class="want"/><path d="M30 138C80 128 110 100 132 88C140 84 150 84 160 84H290" class="got"/><text x="176" y="34" class="s r" lang="en">Data to send</text><text x="176" y="34" class="s r" lang="ja">送りたい量</text><text x="290" y="106" class="s r" lang="en">Actual throughput</text><text x="290" y="106" class="s r" lang="ja">実際の転送量</text><text x="326" y="180" class="s r" lang="en">Time</text><text x="326" y="180" class="s r" lang="ja">時間</text></svg>
+        </figure>
+        <figure>
+          <figcaption><span lang="en">About three weeks to the fix (approximate)</span><span lang="ja">解決までの約3週間（おおよその流れ）</span></figcaption>
+          <div class="weeks">
+            <div class="wk"><span><span lang="en">Week 1</span><span lang="ja">1週目</span></span><span><span lang="en">Week 2</span><span lang="ja">2週目</span></span><span><span lang="en">Week 3</span><span lang="ja">3週目</span></span></div>
+            <div class="wb" style="margin-right:33.33%"><span lang="en">Improving the application side</span><span lang="ja">アプリケーション側の改善</span></div>
+            <div class="wb on" style="margin-left:62%"><span lang="en">Infra: find and fix</span><span lang="ja">インフラの調査と修正</span></div>
+          </div>
+        </figure>
+        <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
+        <p lang="en">With the application changes and the corrected setting together, the delay came down to 5–10 seconds. I don't have separate figures for each part. The infrastructure engineer wrote up the case and the setting and shared them with the team.</p>
+        <p lang="ja">アプリケーション側の改善と設定の修正を合わせて、遅延は5〜10秒になりました。それぞれの効果を分けた数値は残っていません。インフラエンジニアが調査の内容と設定を文書にまとめ、チームに共有しました。</p>
+        <h3><span lang="en">What I learned</span><span lang="ja">学んだこと</span></h3>
+        <p lang="en">I held on to my own theory for too long. Since then, when I investigate a delay, I check the infrastructure graphs early and include everything outside the application in the search.</p>
+        <p lang="ja">自分の仮説にこだわりすぎていました。それ以来、遅延を調べるときは、早い段階でインフラのグラフも確認し、アプリケーションの外も含めて切り分けています。</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="./"><span lang="en">Back to profile</span><span lang="ja">プロフィールに戻る</span></a>
+    <a href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var TITLES = { en: 'Engineering stories — Changho Park', ja: '開発ストーリー — パク ジャンホ' };
+
+  // English aria-label / title live in the HTML; data-aria-ja / data-title-ja hold the Japanese
+  var labelled = [];
+  document.querySelectorAll('[data-aria-ja], [data-title-ja]').forEach(function (el) {
+    labelled.push([el, el.getAttribute('aria-label'), el.getAttribute('title')]);
+  });
+  function setLang(l, save) {
+    root.lang = l;
+    document.title = TITLES[l];
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
+    labelled.forEach(function (x) {
+      if (x[0].dataset.ariaJa) x[0].setAttribute('aria-label', l === 'ja' ? x[0].dataset.ariaJa : x[1]);
+      if (x[0].dataset.titleJa) x[0].setAttribute('title', l === 'ja' ? x[0].dataset.titleJa : x[2]);
+    });
+    if (save) try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  setLang(root.lang === 'ja' ? 'ja' : 'en', false);
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.setLang, true); });
+  });
+
+  var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+  function syncThemeColor() {
+    if (!root.dataset.theme) return;
+    var c = root.dataset.theme === 'dark' ? '#0E1216' : '#F7F6F2';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', c); });
+  }
+  syncThemeColor();
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    var next = (root.dataset.theme || (darkMQ.matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    syncThemeColor();
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+
+  var nav = document.getElementById('nav');
+  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>
