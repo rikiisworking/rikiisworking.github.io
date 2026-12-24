@@ -1051,8 +1051,8 @@
                   <span lang="en">Worked around REST rate limits to collect data in real time with low latency.</span>
                   <span lang="ja">REST APIの制限を回避し、低レイテンシなリアルタイム収集を実現。</span></li>
                 <li><b><span lang="en">Distributed aggregation</span><span lang="ja">分散データ集約システム開発</span></b>
-                  <span lang="en">Designed a mechanism for nodes to share and aggregate data, removing the dependency on a central server and improving availability and fault tolerance. Moving aggregation off-chain cut the data update interval from <span class="num">15 s to 400 ms</span>.</span>
-                  <span lang="ja">複数ノード間でデータを共有・集約する仕組みを設計し、中央サーバー依存を排除。高可用性と耐障害性を強化。集約処理のオフチェーン化により、データの更新間隔を<span class="num">15秒から400ms</span>へ短縮。</span>
+                  <span lang="en">Designed and built a distributed mechanism for nodes to share and aggregate data, so the remaining node keeps serving if one stops. Moving aggregation off-chain cut the data update interval from <span class="num">15 s to 400 ms</span>.</span>
+                  <span lang="ja">ノード間でデータを共有・集約する分散型の仕組みを設計・実装。片方のノードが停止しても、残りのノードで配信を継続。集約処理のオフチェーン化により、データの更新間隔を<span class="num">15秒から400ms</span>へ短縮。</span>
                   <a class="more" href="stories.html#off-chain"><span lang="en">Read the off-chain story →</span><span lang="ja">オフチェーン化の話を読む →</span></a></li>
                 <li><b><span lang="en">Node.js → Go migration</span><span lang="ja">コードベース移行（Node.js → Go）</span></b>
                   <span lang="en">Migrated the core system from Node.js to Go, which cut memory use to <span class="num">~30%</span> of the previous level and improved stability at peak.</span>
@@ -1060,7 +1060,7 @@
                   <a class="more" href="stories.html#go-migration"><span lang="en">Read the migration story →</span><span lang="ja">Goへの移行の話を読む →</span></a></li>
               </ul>
             </details>
-            <p class="note"><span lang="en">My contract ended when the company scaled back for financial reasons. I then spent a few months on my first job search in Japan.</span><span lang="ja">※ 会社の経営上の理由により契約終了。その後、初めての日本での転職活動を経て現職に入社しました。</span></p>
+            <p class="note"><span lang="en">My contract ended when the company scaled back for financial reasons. I then applied to companies in Japan and moved to Tokyo to join my current one.</span><span lang="ja">※ 会社の経営上の理由により契約終了。その後、日本企業への転職活動を経て来日し、現職に入社しました。</span></p>
           </div>
         </article>
 
