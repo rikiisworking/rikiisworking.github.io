@@ -335,7 +335,7 @@
         <h2><span lang="en">Replacing scheduled restarts with a real fix: moving a leaking system to Go</span><span lang="ja">再起動でしのいでいたメモリリークを、Goへの移行で根本から解消</span></h2>
         <dl class="result">
           <div><dt><span lang="en">Memory use</span><span lang="ja">メモリ使用量</span></dt><dd><span lang="en"><b>~30%</b> of the previous level</span><span lang="ja">移行前の<b>約30%</b></span></dd></div>
-          <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 1.5 months</span><span lang="ja">約1か月半</span></dd></div>
+          <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 1.5 months for the API, 2.5 for all five services</span><span lang="ja">APIは約1か月半、5つ全体で約2か月半</span></dd></div>
           <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Self-started, migrated alone</span><span lang="ja">自主的に開始し、一人で移行</span></dd></div>
         </dl>
         <h3><span lang="en">The problem</span><span lang="ja">課題</span></h3>
@@ -348,12 +348,12 @@
         <p lang="ja">Goを選んだのは、TypeScriptに近い静的型付けで、並行処理に強く、短期間で移行できると判断したからです。Goの実務経験はなかったため、公式ドキュメントと社内の別プロジェクトのコードを参考にしました。指示を受けた仕事ではなかったので、実際に動くブランチをCTOに見せて承認を得ました。</p>
         <h3><span lang="en">How I did it</span><span lang="ja">進め方</span></h3>
         <ul>
-          <li><span lang="en">Moved five microservices one at a time, so any problem stayed inside one service and was easy to undo.</span><span lang="ja">5つのマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。</span></li>
-          <li><span lang="en">Wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
+          <li><span lang="en">Moved five microservices one at a time, so any problem stayed inside one service and was easy to undo. I ported the API and the fee delegator as they were, and rebuilt fetching, aggregation and reporting as a new Go node.</span><span lang="ja">5つのマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。APIと手数料代行はそのまま移行し、データの収集・集計・送信は新しいGoのノードとして作り直しました。</span></li>
+          <li><span lang="en">For the API, wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">APIは、同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
           <li><span lang="en">Switched the test environment first, then production. I kept the old builds ready for a rollback, which was never needed.</span><span lang="ja">検証環境から本番環境の順に切り替え。移行前のビルドを残し、いつでも戻せる状態にしましたが、戻すことはありませんでした。</span></li>
         </ul>
         <figure>
-          <figcaption><span lang="en">The cycle I repeated for each of the five services</span><span lang="ja">サービスごとに繰り返した手順（5つ）</span></figcaption>
+          <figcaption><span lang="en">The cycle for porting a service</span><span lang="ja">サービスを移行する手順</span></figcaption>
           <ol class="flow ">
             <li class=""><strong><span lang="en">1. Port</span><span lang="ja">1. 移行</span></strong><span class="d"><span lang="en">Rewrite one service in Go</span><span lang="ja">一つのサービスをGoで書き直す</span></span></li>
             <li class=""><strong><span lang="en">2. Compare</span><span lang="ja">2. 比較</span></strong><span class="d"><span lang="en">Test: same input, same output</span><span lang="ja">同じ入力に同じ出力かをテスト</span></span></li>
@@ -386,7 +386,7 @@
         <h2><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から400msへ：集計をブロックチェーンの外に移す</span></h2>
         <dl class="result">
           <div><dt><span lang="en">Update interval</span><span lang="ja">更新間隔</span></dt><dd><span lang="en"><b>15 s → 400 ms</b></span><span lang="ja"><b>15秒 → 400ms</b></span></dd></div>
-          <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 3 months</span><span lang="ja">約3か月</span></dd></div>
+          <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 5 months (core implementation in about 3)</span><span lang="ja">約5か月（主要な実装は約3か月）</span></dd></div>
           <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Tech Lead, from technical approach to operations</span><span lang="ja">テックリード（方式の決定から運用まで）</span></dd></div>
         </dl>
         <h3><span lang="en">The problem</span><span lang="ja">課題</span></h3>
