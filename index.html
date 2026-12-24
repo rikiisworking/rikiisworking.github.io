@@ -1008,9 +1008,9 @@
                   <span lang="en">Cut processing latency from 5–10 minutes to 5–10 seconds (<span class="num">30–120×</span>): isolated the delay to server-to-server transfer, batched and compressed messages and parallelized NATS consumers, then spotted a throughput plateau on monitoring graphs and worked with the infra engineer to fix a transfer-limit setting.</span>
                   <span lang="ja">各段階の計測で遅延をサーバー間の転送に切り分け、データの一括送信・圧縮とNATS受信処理の並行化で改善。さらに監視グラフで転送量の頭打ちを発見し、インフラエンジニアと連携して上限設定を見直し、遅延を5〜10分から5〜10秒程度へ短縮（<span class="num">約30〜120倍</span>）。</span>
                   <a class="more" href="stories.html#pipeline-latency"><span lang="en">Read how we found the delay →</span><span lang="ja">遅延改善の話を読む →</span></a></li>
-                <li><b><span lang="en">Real-time data tracker</span><span lang="ja">リアルタイムデータトラッカー開発</span></b>
-                  <span lang="en">Designed a high-throughput system that tracks live and historical price and trade data from multiple external sources.</span>
-                  <span lang="ja">複数外部ソースの価格・取引データをリアルタイムおよび履歴で追跡する高スループット基盤を設計・実装。</span></li>
+                <li><b><span lang="en">Token transfer tracker</span><span lang="ja">トークン移動トラッカー開発</span></b>
+                  <span lang="en">Designed and built trackers for live and historical token deposits and transfers.</span>
+                  <span lang="ja">トークンの入出金・移動データを、リアルタイムおよび履歴で追跡する仕組みを設計・実装。</span></li>
                 <li><b><span lang="en">Asset balance monitoring</span><span lang="ja">資産残高監視システム開発</span></b>
                   <span lang="en">Built a multi-platform balance monitor. Batching RPC requests lowered cost and latency, enabling real-time monitoring of <span class="num">hundreds to thousands</span> of accounts.</span>
                   <span lang="ja">複数プラットフォーム対応。RPCリクエストのバッチ化でコストとレイテンシを最適化し、<span class="num">数百〜数千アカウント</span>のリアルタイム監視を低コストで実現。</span></li>
@@ -1037,7 +1037,7 @@
 
             <details>
               <summary>
-                <span>Orakl Network <span class="meta"><span lang="en">Tech Lead · 6 highlights</span><span lang="ja">Tech Lead・6件</span></span></span>
+                <span>Orakl Network <span class="meta"><span lang="en">Tech Lead · 5 highlights</span><span lang="ja">Tech Lead・5件</span></span></span>
                 <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
               </summary>
               <ul class="points">
@@ -1051,16 +1051,13 @@
                   <span lang="en">Worked around REST rate limits to collect data in real time with low latency.</span>
                   <span lang="ja">REST APIの制限を回避し、低レイテンシなリアルタイム収集を実現。</span></li>
                 <li><b><span lang="en">Distributed aggregation</span><span lang="ja">分散データ集約システム開発</span></b>
-                  <span lang="en">Designed a mechanism for nodes to share and aggregate data, removing the dependency on a central server and improving availability and fault tolerance. Moving aggregation off-chain cut the data update interval from <span class="num">15 s to 300 ms</span>.</span>
-                  <span lang="ja">複数ノード間でデータを共有・集約する仕組みを設計し、中央サーバー依存を排除。高可用性と耐障害性を強化。集約処理のオフチェーン化により、データの更新間隔を<span class="num">15秒から300ms</span>へ短縮。</span>
+                  <span lang="en">Designed a mechanism for nodes to share and aggregate data, removing the dependency on a central server and improving availability and fault tolerance. Moving aggregation off-chain cut the data update interval from <span class="num">15 s to 400 ms</span>.</span>
+                  <span lang="ja">複数ノード間でデータを共有・集約する仕組みを設計し、中央サーバー依存を排除。高可用性と耐障害性を強化。集約処理のオフチェーン化により、データの更新間隔を<span class="num">15秒から400ms</span>へ短縮。</span>
                   <a class="more" href="stories.html#off-chain"><span lang="en">Read the off-chain story →</span><span lang="ja">オフチェーン化の話を読む →</span></a></li>
                 <li><b><span lang="en">Node.js → Go migration</span><span lang="ja">コードベース移行（Node.js → Go）</span></b>
-                  <span lang="en">Migrated the core system from Node.js to Go, which cut memory use to <span class="num">~30%</span> of the previous level and improved stability and performance at peak.</span>
-                  <span lang="ja">主要システムをGoへ移行し、メモリ使用量を移行前の<span class="num">約30%</span>に削減。ピーク時の安定性とパフォーマンスを改善。</span>
+                  <span lang="en">Migrated the core system from Node.js to Go, which cut memory use to <span class="num">~30%</span> of the previous level and improved stability at peak.</span>
+                  <span lang="ja">主要システムをGoへ移行し、メモリ使用量を移行前の<span class="num">約30%</span>に削減。ピーク時の安定性も改善。</span>
                   <a class="more" href="stories.html#go-migration"><span lang="en">Read the migration story →</span><span lang="ja">Goへの移行の話を読む →</span></a></li>
-                <li><b><span lang="en">Data feed module</span><span lang="ja">データ連携モジュール開発</span></b>
-                  <span lang="en">Designed a data-feed module that external systems can integrate easily.</span>
-                  <span lang="ja">外部システムが容易に利用できるデータフィード配信モジュールを設計・実装。</span></li>
               </ul>
             </details>
             <p class="note"><span lang="en">My contract ended when the company scaled back for financial reasons. I then spent a few months on my first job search in Japan.</span><span lang="ja">※ 会社の経営上の理由により契約終了。その後、初めての日本での転職活動を経て現職に入社しました。</span></p>

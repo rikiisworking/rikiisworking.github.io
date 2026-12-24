@@ -303,7 +303,7 @@
     <a class="brand" href="./"><span lang="en">Changho Park</span><span lang="ja">パク ジャンホ</span></a>
     <nav class="nav-links" aria-label="Stories" data-aria-ja="ストーリー">
       <a href="#go-migration"><span lang="en">Go migration</span><span lang="ja">Go移行</span></a>
-      <a href="#off-chain"><span lang="en">300 ms</span><span lang="ja">300ms</span></a>
+      <a href="#off-chain"><span lang="en">400 ms</span><span lang="ja">400ms</span></a>
       <a href="#pipeline-latency"><span lang="en">Latency</span><span lang="ja">遅延改善</span></a>
     </nav>
     <div class="controls">
@@ -348,12 +348,12 @@
         <p lang="ja">Goを選んだのは、TypeScriptに近い静的型付けで、並行処理に強く、短期間で移行できると判断したからです。Goの実務経験はなかったため、公式ドキュメントと社内の別プロジェクトのコードを参考にしました。指示を受けた仕事ではなかったので、実際に動くブランチをCTOに見せて承認を得ました。</p>
         <h3><span lang="en">How I did it</span><span lang="ja">進め方</span></h3>
         <ul>
-          <li><span lang="en">Moved 6–7 microservices one at a time, so any problem stayed inside one service and was easy to undo.</span><span lang="ja">6〜7個のマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。</span></li>
+          <li><span lang="en">Moved five microservices one at a time, so any problem stayed inside one service and was easy to undo.</span><span lang="ja">5つのマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。</span></li>
           <li><span lang="en">Wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
           <li><span lang="en">Switched the test environment first, then production. I kept the old builds ready for a rollback, which was never needed.</span><span lang="ja">検証環境から本番環境の順に切り替え。移行前のビルドを残し、いつでも戻せる状態にしましたが、戻すことはありませんでした。</span></li>
         </ul>
         <figure>
-          <figcaption><span lang="en">The cycle I repeated for each of the 6–7 services</span><span lang="ja">サービスごとに繰り返した手順（6〜7個）</span></figcaption>
+          <figcaption><span lang="en">The cycle I repeated for each of the five services</span><span lang="ja">サービスごとに繰り返した手順（5つ）</span></figcaption>
           <ol class="flow ">
             <li class=""><strong><span lang="en">1. Port</span><span lang="ja">1. 移行</span></strong><span class="d"><span lang="en">Rewrite one service in Go</span><span lang="ja">一つのサービスをGoで書き直す</span></span></li>
             <li class=""><strong><span lang="en">2. Compare</span><span lang="ja">2. 比較</span></strong><span class="d"><span lang="en">Test: same input, same output</span><span lang="ja">同じ入力に同じ出力かをテスト</span></span></li>
@@ -383,9 +383,9 @@
     <div class="wrap">
       <article>
         <p class="eyebrow">Orakl Network · Off-chain aggregation</p>
-        <h2><span lang="en">From 15 s to 300 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から300msへ：集計をブロックチェーンの外に移す</span></h2>
+        <h2><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から400msへ：集計をブロックチェーンの外に移す</span></h2>
         <dl class="result">
-          <div><dt><span lang="en">Update interval</span><span lang="ja">更新間隔</span></dt><dd><span lang="en"><b>15 s → 300 ms</b></span><span lang="ja"><b>15秒 → 300ms</b></span></dd></div>
+          <div><dt><span lang="en">Update interval</span><span lang="ja">更新間隔</span></dt><dd><span lang="en"><b>15 s → 400 ms</b></span><span lang="ja"><b>15秒 → 400ms</b></span></dd></div>
           <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 3 months</span><span lang="ja">約3か月</span></dd></div>
           <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Tech Lead, from technical approach to operations</span><span lang="ja">テックリード（方式の決定から運用まで）</span></dd></div>
         </dl>
@@ -404,7 +404,7 @@
           <figcaption><span lang="en">Where the aggregation happens</span><span lang="ja">集計する場所の変化</span></figcaption>
           <div class="panels two">
             <div class="panel"><strong><span lang="en">Before: on-chain</span><span lang="ja">移行前：チェーンの上</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="Before: each node writes its price to the blockchain, where prices are aggregated every 15 seconds" data-aria-ja="移行前：各ノードが価格をブロックチェーンに書き込み、その上で15秒ごとに集計"><rect x="10" y="16" width="120" height="48" rx="8" class="box "/><text x="70" y="45" class="" lang="en">Node A</text><text x="70" y="45" class="" lang="ja">ノードA</text><rect x="190" y="16" width="120" height="48" rx="8" class="box "/><text x="250" y="45" class="" lang="en">Node B</text><text x="250" y="45" class="" lang="ja">ノードB</text><path d="M70 66V146" class="arr " marker-end="url(#ah)"/><path d="M250 66V146" class="arr " marker-end="url(#ah)"/><text x="160" y="100" class="s" lang="en">A fee for</text><text x="160" y="100" class="s" lang="ja">書き込みごとに</text><text x="160" y="117" class="s" lang="en">every write</text><text x="160" y="117" class="s" lang="ja">手数料</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" class="" lang="en">Blockchain</text><text x="160" y="178" class="" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Aggregates here, every 15 s</text><text x="160" y="199" class="s" lang="ja">ここで集計・15秒間隔</text></svg><span class="d"><span lang="en">Faster updates mean more fees</span><span lang="ja">更新を速くするほど手数料が増える</span></span></div>
-            <div class="panel"><strong><span lang="en">After: between the nodes</span><span lang="ja">移行後：ノードの間</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="After: nodes exchange prices directly, the leader takes the median, prices refresh off-chain every 300 milliseconds, and the contract verifies the signatures" data-aria-ja="移行後：ノード同士が価格を直接交換し、リーダーが中央値を決め、価格はチェーンの外で300msごとに更新され、コントラクトが署名を検証"><rect x="10" y="16" width="120" height="58" rx="8" class="box on"/><text x="70" y="40" class="" lang="en">Node A</text><text x="70" y="40" class="" lang="ja">ノードA</text><text x="70" y="60" class="s" lang="en">Leader, median</text><text x="70" y="60" class="s" lang="ja">リーダー・中央値</text><rect x="190" y="16" width="120" height="58" rx="8" class="box "/><text x="250" y="50" class="" lang="en">Node B</text><text x="250" y="50" class="" lang="ja">ノードB</text><path d="M136 45H184" class="arr " marker-start="url(#ah)" marker-end="url(#ah)"/><text x="160" y="34" class="s" lang="en">prices</text><text x="160" y="34" class="s" lang="ja">価格</text><path d="M70 76V146" class="arr on" marker-end="url(#ah-on)"/><text x="82" y="108" class="s l" lang="en">Signed price,</text><text x="82" y="108" class="s l" lang="ja">署名付きの価格</text><text x="82" y="125" class="s l" lang="en">submitted when needed</text><text x="82" y="125" class="s l" lang="ja">必要なときに提出</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" class="" lang="en">Blockchain</text><text x="160" y="178" class="" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Contract verifies signatures</text><text x="160" y="199" class="s" lang="ja">コントラクトが署名を検証</text></svg><span class="d"><span lang="en">Prices refresh off-chain every 300 ms</span><span lang="ja">価格はチェーンの外で300msごとに更新</span></span></div>
+            <div class="panel"><strong><span lang="en">After: between the nodes</span><span lang="ja">移行後：ノードの間</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="After: nodes exchange prices directly, the leader takes the median, prices refresh off-chain every 400 milliseconds, and the contract verifies the signatures" data-aria-ja="移行後：ノード同士が価格を直接交換し、リーダーが中央値を決め、価格はチェーンの外で400msごとに更新され、コントラクトが署名を検証"><rect x="10" y="16" width="120" height="58" rx="8" class="box on"/><text x="70" y="40" class="" lang="en">Node A</text><text x="70" y="40" class="" lang="ja">ノードA</text><text x="70" y="60" class="s" lang="en">Leader, median</text><text x="70" y="60" class="s" lang="ja">リーダー・中央値</text><rect x="190" y="16" width="120" height="58" rx="8" class="box "/><text x="250" y="50" class="" lang="en">Node B</text><text x="250" y="50" class="" lang="ja">ノードB</text><path d="M136 45H184" class="arr " marker-start="url(#ah)" marker-end="url(#ah)"/><text x="160" y="34" class="s" lang="en">prices</text><text x="160" y="34" class="s" lang="ja">価格</text><path d="M70 76V146" class="arr on" marker-end="url(#ah-on)"/><text x="82" y="108" class="s l" lang="en">Signed price,</text><text x="82" y="108" class="s l" lang="ja">署名付きの価格</text><text x="82" y="125" class="s l" lang="en">submitted when needed</text><text x="82" y="125" class="s l" lang="ja">必要なときに提出</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" class="" lang="en">Blockchain</text><text x="160" y="178" class="" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Contract verifies signatures</text><text x="160" y="199" class="s" lang="ja">コントラクトが署名を検証</text></svg><span class="d"><span lang="en">Prices refresh off-chain every 400 ms</span><span lang="ja">価格はチェーンの外で400msごとに更新</span></span></div>
           </div>
         </figure>
         <h3><span lang="en">The trade-offs</span><span lang="ja">トレードオフ</span></h3>
@@ -419,18 +419,18 @@
           </div>
         </figure>
         <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
-        <p lang="en">We ran the new contracts alongside the old version, then retired the old one. The update interval came down to 300 ms, and three new trading projects that needed sub-second updates adopted the oracle.</p>
-        <p lang="ja">新しいコントラクトを旧版と並行して動かし、その後、旧版を終了しました。更新間隔は300msになり、1秒未満の更新を必要とする取引系のプロジェクトが、新たに3件導入しました。</p>
+        <p lang="en">We ran the new contracts alongside the old version, then retired the old one. The update interval came down to 400 ms, and three new trading projects that needed sub-second updates adopted the oracle.</p>
+        <p lang="ja">新しいコントラクトを旧版と並行して動かし、その後、旧版を終了しました。更新間隔は400msになり、1秒未満の更新を必要とする取引系のプロジェクトが、新たに3件導入しました。</p>
         <figure>
           <figcaption><span lang="en">Price update interval (shorter is faster)</span><span lang="ja">価格の更新間隔（短いほど速い）</span></figcaption>
           <div class="hbars">
             <div class="hrow"><span><span lang="en">Before</span><span lang="ja">移行前</span></span><div class="htrack"><i class="" style="width:100%"></i><b><span lang="en">15 s</span><span lang="ja">15秒</span></b></div></div>
             <div class="hrow"><span><span lang="en">On-chain limit</span><span lang="ja">オンチェーンの限界</span></span><div class="htrack"><i class="" style="width:20%"></i><b><span lang="en">~3 s</span><span lang="ja">約3秒</span></b></div></div>
-            <div class="hrow"><span><span lang="en">After</span><span lang="ja">移行後</span></span><div class="htrack"><i class="on" style="width:2%"></i><b><span lang="en">300 ms</span><span lang="ja">300ms</span></b></div></div>
+            <div class="hrow"><span><span lang="en">After</span><span lang="ja">移行後</span></span><div class="htrack"><i class="on" style="width:2.7%"></i><b><span lang="en">400 ms</span><span lang="ja">400ms</span></b></div></div>
           </div>
         </figure>
-        <p class="aside" lang="en">300 ms is how often the price is refreshed off-chain, not how often it is written to the blockchain. Users can fetch the latest value off-chain and submit it themselves when they need it.</p>
-        <p class="aside" lang="ja">300msは、オフチェーンで価格を更新する間隔で、ブロックチェーンに書き込む間隔ではありません。利用者は最新の値をオフチェーンで取得し、必要なときに自分で提出できます。</p>
+        <p class="aside" lang="en">400 ms is how often the price is refreshed off-chain, not how often it is written to the blockchain. Users can fetch the latest value off-chain and submit it themselves when they need it.</p>
+        <p class="aside" lang="ja">400msは、オフチェーンで価格を更新する間隔で、ブロックチェーンに書き込む間隔ではありません。利用者は最新の値をオフチェーンで取得し、必要なときに自分で提出できます。</p>
         <p class="links"><a href="https://github.com/Bisonai/orakl/blob/master/node/pkg/raft/raft.go" target="_blank" rel="noopener"><span lang="en">Leader election code (raft.go)</span><span lang="ja">リーダー選出のコード（raft.go）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/Bisonai/orakl/tree/master/node/pkg/libp2p" target="_blank" rel="noopener"><span lang="en">Node communication code (libp2p)</span><span lang="ja">ノード間通信のコード（libp2p）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
       </article>
     </div>
