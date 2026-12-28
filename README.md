@@ -20,7 +20,8 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 - Sentences that only make sense next to the dots use the class `screen`; their print wording uses `paper`.
 - Accessible names: `aria-label` / `title` hold the English text; add `data-aria-ja` / `data-title-ja` for Japanese and the language toggle swaps them.
 - The career dots follow the `data-from="YYYY.MM"` / `data-to="YYYY.MM"` on each job's `.period`. A job with no `data-to` runs to today.
-- `index.html` has one fixed look (each scene has its own colours). `stories.html` follows the visitor's light/dark setting until they click its theme button; the choice is remembered in their browser.
+- `index.html` has one fixed look (each scene has its own colours). In `stories.html` the hero and the three covers are fixed too; only the reading parts follow the visitor's light/dark setting, until they click the theme button (the choice is remembered in their browser).
+- **Story covers.** Each story in `stories.html` opens with a cover that shows how the problem worked. Scrolling through the first and third moves them from before to after (`DRAW.leak` and `DRAW.limit` in the script; both are illustrations, not measured data). The second is a real clock: `data-every="15"` and `data-every="0.4"` are the seconds between price updates, counted over one minute. If a number changes, update the cover, the coloured band in the hero, and the text.
 - Fonts: Latin text is [Onest](https://github.com/googlefonts/onest), served from `fonts/` (SIL Open Font License, `fonts/OFL.txt`); Japanese is IBM Plex Sans JP from Google Fonts.
 - Printing or "Save as PDF" uses a dedicated A4 layout (always light, Bisonai details expanded).
 - `og.png` (1200×630) is the link-preview image for LinkedIn, Slack, etc. If the domain changes, update the `og:url`, `og:image` and `canonical` tags in `<head>`.
