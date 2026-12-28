@@ -2,7 +2,7 @@
 
 **Live site: [rikiisworking.github.io](https://rikiisworking.github.io/)**
 
-A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells three engineering stories in more detail. The two pages have their own styles but share the font and colours, so change those together.
+A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells four engineering stories in more detail. The two pages have their own styles but share the font and colours, so change those together.
 
 ## Publish on GitHub Pages
 
@@ -21,8 +21,9 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 - Sentences that only make sense next to the dots use the class `screen`; their print wording uses `paper`.
 - Accessible names: `aria-label` / `title` hold the English text; add `data-aria-ja` / `data-title-ja` for Japanese and the language toggle swaps them.
 - The career dots follow the `data-from="YYYY.MM"` / `data-to="YYYY.MM"` on each job's `.period`. A job with no `data-to` runs to today.
-- `index.html` has one fixed look (each scene has its own colours). In `stories.html` the hero and the three covers are fixed too; only the reading parts follow the visitor's light/dark setting, until they click the theme button (the choice is remembered in their browser).
-- **Story covers.** Each story in `stories.html` opens with a cover that shows how the problem worked. Scrolling through the first and third moves them from before to after (`DRAW.leak` and `DRAW.limit` in the script; both are illustrations, not measured data; in the first, the lowest Node.js column stands for the 100% that "~30%" is compared with). The second is a real clock: `data-every="15"` and `data-every="0.4"` are the seconds between price updates, counted over one minute. If a number changes, update the cover, the coloured band in the hero, and the text.
+- `index.html` has one fixed look (each scene has its own colours). In `stories.html` the hero and the four covers are fixed too; only the reading parts follow the visitor's light/dark setting, until they click the theme button (the choice is remembered in their browser).
+- **Story covers.** Each story in `stories.html` opens with a cover that shows how the problem worked. Scrolling through the first, third and fourth moves them from before to after (`DRAW.leak`, `DRAW.limit` and `DRAW.locks` in the script; all are illustrations, not measured data; in the first, the lowest Node.js column stands for the 100% that "~30%" is compared with). The second is a real clock: `data-every="15"` and `data-every="0.4"` are the seconds between price updates, counted over one minute. If a number changes, update the cover, the coloured band in the hero, and the text.
+- **The sharded map is playable.** In the fourth story, `shards` in the script drops reads (small dots) into eight parts. The buttons, or a click on a part, send an update that locks one part or everything. With "reduce motion" or the pause button it shows one still moment. Without JavaScript and in print, the two `.still` panels take its place, so change both together.
 - Fonts: Latin text is [Onest](https://github.com/googlefonts/onest), served from `fonts/` (SIL Open Font License, `fonts/OFL.txt`); Japanese is IBM Plex Sans JP (`fonts/OFL-IBMPlexSansJP.txt`), cut down to the characters the two pages use and named "Site Sans JP". After adding Japanese text, run `uv run --no-project --with fonttools --with brotli tools/make-fonts.py`; until then a new kanji shows in the visitor's system font.
 - **Japanese links.** Share `https://rikiisworking.github.io/ja/` (or `/ja/stories.html`) with Japanese readers: the link preview is in Japanese and the page opens in Japanese. Both files only hold the preview text and forward to `?lang=ja`, which works on either page.
 - Printing or "Save as PDF" uses a dedicated A4 layout (always light, Bisonai details expanded).

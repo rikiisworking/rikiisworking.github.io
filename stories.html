@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering stories — Changho Park</title>
-<meta name="description" content="Three engineering stories by Changho Park: a Node.js to Go migration, off-chain price aggregation, and a pipeline delay that was not in the code.">
+<meta name="description" content="Four engineering stories by Changho Park: a Node.js to Go migration, off-chain price aggregation, a pipeline delay that was not in the code, and an API slowed by lock contention.">
 <meta property="og:title" content="Engineering stories — Changho Park">
-<meta property="og:description" content="Three engineering stories by Changho Park: a Node.js to Go migration, off-chain price aggregation, and a pipeline delay that was not in the code.">
+<meta property="og:description" content="Four engineering stories by Changho Park: a Node.js to Go migration, off-chain price aggregation, a pipeline delay that was not in the code, and an API slowed by lock contention.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rikiisworking.github.io/stories.html">
 <meta property="og:image" content="https://rikiisworking.github.io/og.png">
@@ -44,7 +44,7 @@
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-  /* Reading parts follow the light/dark theme. The hero and the three covers have one fixed look, in the colours of index.html */
+  /* Reading parts follow the light/dark theme. The hero and the four covers have one fixed look, in the colours of index.html */
   :root {
     --bg: #FFFFFF; --surface: #EDF7FA; --ink: #03212B; --muted: #2F4B55; --faint: #55707A;
     --line-strong: #9CCBD8; --accent: #00718E; --accent-soft: #CDECF5; --on-accent: #FFFFFF;
@@ -67,7 +67,8 @@
 
   html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html.ready { scroll-behavior: smooth; } }   /* set once the fonts are in: before that, a link to a story would stop short of it */
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.7 Onest, "Site Sans JP", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
   html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English visitors the Japanese font files */
   html[lang="ja"] body { line-height: 1.9; line-break: strict; }
@@ -122,18 +123,19 @@
   .lang button { font: inherit; font-size: 14px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
   .lang button[aria-pressed="true"] { background: var(--nav-ink, #03212B); color: var(--nav-bg, var(--cyan)); }
 
-  /* ---------- Hero: the title, then the three numbers as the table of contents ---------- */
+  /* ---------- Hero: the title, then the four numbers as the table of contents ---------- */
   .hero { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: var(--cyan); color: #03212B; }
   .hero-text { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 104px var(--g) 44px; }
   .hero-text p { max-width: 40em; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.6; font-weight: 500; }
-  .toc a { display: grid; grid-template-columns: var(--cols); gap: 4px var(--gap); align-items: center; min-height: clamp(96px, 15.5vh, 160px); padding: 14px var(--g); text-decoration: none; transition: padding .35s cubic-bezier(.2, .8, .2, 1); }
-  .toc .n { font-weight: 800; font-size: clamp(46px, min(6.6vw, 12vh), 116px); line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
+  .toc a { display: grid; grid-template-columns: var(--cols); gap: 4px var(--gap); align-items: center; min-height: clamp(80px, 11.6vh, 130px); padding: 14px var(--g); text-decoration: none; transition: padding .35s cubic-bezier(.2, .8, .2, 1); }
+  .toc .n { font-weight: 800; font-size: clamp(42px, min(5.4vw, 8.5vh), 96px); line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
   .toc .title { font-weight: 500; font-size: clamp(17px, 1.7vw, 27px); line-height: 1.35; letter-spacing: -.015em; text-wrap: balance; }
   @media (hover: hover) { .toc a:hover { padding-left: calc(var(--g) + 2.5vw); } .toc a:hover .title { text-decoration: underline; text-decoration-thickness: 2px; } }
   .toc a:focus-visible { outline-offset: -6px; }
   .coral { background: var(--coral); color: #2A0903; }
   .deep { background: var(--deep); color: #EAFAFF; }
   .yellow { background: var(--sun); color: #03212B; }
+  .mint { background: #4FD8A8; color: #03212B; }
 
   /* ---------- Covers: before and after, with a picture of how the problem worked ---------- */
   .pin { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px var(--gap); align-items: center; padding: 88px var(--g) 40px; }
@@ -147,6 +149,7 @@
   .js .scrub .pin { position: sticky; top: min(0px, calc(100vh - var(--pin-h, 100vh))); top: min(0px, calc(100svh - var(--pin-h, 100vh))); }
   .what { font-weight: 500; }
   .nums { margin: 18px 0 0 -.04em; font-weight: 800; font-size: clamp(60px, min(9vw, 16.5vh), 168px); line-height: .94; letter-spacing: -.065em; white-space: nowrap; }
+  .nums:where(.long) { font-size: clamp(50px, min(7.6vw, 14vh), 142px); }   /* "700–800 ms" is wider than the other numbers */
   .nums > span { display: block; }
   .unit { margin-top: 14px; font-weight: 500; }
   .pin h2 { margin-top: clamp(20px, 4vh, 40px); max-width: 21em; }
@@ -233,12 +236,26 @@
   .dg .box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
   .dg .box.on { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
   .dg .box.dash { fill: none; stroke-dasharray: 4 4; }
+  .dg .lk { color: var(--faint); }
+  .dg .lk.on { color: var(--accent); }
   .dg .arr { fill: none; stroke: var(--faint); stroke-width: 1.5; }
   .dg .arr.on { stroke: var(--accent); }
   .dg .arr.x { stroke: var(--ink); stroke-width: 2.5; }
   .dg .axis { fill: none; stroke: var(--line-strong); }
   .dg .want { fill: none; stroke: var(--faint); stroke-width: 2; stroke-dasharray: 5 5; }
   .dg .got { fill: none; stroke: var(--accent); stroke-width: 3; }
+  /* Playable sharded map. Without JavaScript and on paper, the still panels take its place */
+  .demo, .js .still { display: none; }
+  .js .demo { display: block; }
+  .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+  .demo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .demo button { font: inherit; font-size: 15px; font-weight: 500; line-height: 1.2; min-height: 44px; padding: 0 16px; border: 1.5px solid; border-radius: 99px; background: none; color: inherit; cursor: pointer; }
+  .demo button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .demo button { transition: transform .15s; } .demo button:active { transform: scale(.95); }
+  .queue { margin-left: auto; font-size: 15px; font-weight: 500; }
+  .queue b { display: inline-block; min-width: 1.7em; font-size: 26px; line-height: 1; letter-spacing: -.03em; text-align: right; font-variant-numeric: tabular-nums; }
+  .most { margin-left: 14px; }
+  .demo canvas { display: block; width: 100%; height: 340px; margin: 18px 0 14px; cursor: pointer; touch-action: manipulation; }
   .weeks { display: grid; gap: 10px; font-size: 16px; }
   .wk { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--muted); }
   .wk > span { border-left: 2px solid var(--line-strong); padding-left: 10px; }
@@ -269,6 +286,7 @@
     .play figcaption { margin-top: 12px; font-size: 15px; line-height: 1.45; }
     .ends { font-size: 14px; margin-top: 8px; }
     .nums { font-size: clamp(50px, min(17vw, 9vh), 110px); margin-top: 8px; }
+    .nums:where(.long) { font-size: clamp(44px, min(14.6vw, 9vh), 96px); }
     .unit { margin-top: 8px; }
     .pin h2 { margin-top: 0; font-size: clamp(22px, 6.1vw, 38px); }
     .facts { margin-top: 12px; font-size: 15px; } .facts div { grid-template-columns: 4em minmax(0, 1fr); padding: 3px 0; }
@@ -277,6 +295,7 @@
     .part { grid-template-columns: minmax(0, 1fr); }
     .part h3 { position: static; }
     .part-body figure { margin-top: 36px; }
+    .demo canvas { height: 300px; } .demo button { font-size: 14px; padding: 0 13px; } .queue { margin-left: 0; }
   }
   @media screen and (max-width: 389px) { .controls { gap: 6px; } .lang button { padding: 0 8px; } }
   @media screen and (max-width: 600px) {
@@ -286,7 +305,7 @@
     .panels.three .dg { max-width: 260px; }
     .flow li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -16px; transform: translateX(-50%) rotate(135deg); }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
   /* ---------- Print: a plain A4 document, always light ---------- */
   @media print {
@@ -294,7 +313,7 @@
     :root { --bg: #FFF !important; --surface: #EDF7FA !important; --ink: #03212B !important; --muted: #2F4B55 !important; --faint: #55707A !important; --line-strong: #9CCBD8 !important; --accent: #00718E !important; --accent-soft: #CDECF5 !important; --on-accent: #FFF !important; --g: 0px; color-scheme: light !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { font-size: 10pt; line-height: 1.55 !important; }
-    .nav, .play, .toc { display: none !important; }
+    .nav, .play, .toc, .demo { display: none !important; } .js .still { display: grid; }
     .hero, .cover, .pin, footer { display: block; min-height: 0 !important; position: static !important; padding: 0; background: none; color: var(--ink); }
     .hero-text { display: block; padding: 0; } .hero-text p { font-size: 10pt; margin-top: 8px; }
     h1, html[lang="ja"] h1 { font-size: 26pt; } h2 { font-size: 17pt; } h3 { font-size: 12pt; }
@@ -320,6 +339,7 @@
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 20"><path d="M4 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="9" width="14" height="10" rx="2" fill="currentColor"/></symbol>
     <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" style="fill:var(--faint)"/></marker>
     <marker id="ah-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" style="fill:var(--accent)"/></marker>
   </defs>
@@ -331,6 +351,7 @@
     <a href="#go-migration"><span lang="en">Go migration</span><span lang="ja">Go移行</span></a>
     <a href="#off-chain"><span lang="en">400 ms</span><span lang="ja">400ms</span></a>
     <a href="#pipeline-latency"><span lang="en">Latency</span><span lang="ja">遅延改善</span></a>
+    <a href="#api-response"><span lang="en">API</span><span lang="ja">API改善</span></a>
   </nav>
   <div class="controls">
     <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark theme" title="Light / dark" data-aria-ja="ライト／ダークテーマを切り替え" data-title-ja="ライト／ダーク">
@@ -350,14 +371,15 @@
 <main>
   <div class="hero" data-ground>
     <div class="hero-text">
-      <h1><span lang="en">Three stories<br> behind the numbers</span><span lang="ja">数字の<wbr>裏側にある<br>3つの話</span></h1>
-      <p lang="en">What the problem was, why I chose the approach I did, and what I would change. All three are from my time at Bisonai (Oct 2023 – Jan 2026).</p>
+      <h1><span lang="en">Four stories<br> behind the numbers</span><span lang="ja">数字の<wbr>裏側にある<br>4つの話</span></h1>
+      <p lang="en">What the problem was, why I chose the approach I did, and what I would change. All four are from my time at Bisonai (Oct 2023 – Jan 2026).</p>
       <p lang="ja">何が課題で、なぜその方法を選び、何を学んだのか。いずれもBisonai在籍時（<span class="nb">2023年10月</span>〜<span class="nb">2026年1月</span>）の仕事です。</p>
     </div>
     <nav class="toc" aria-label="Contents" data-aria-ja="目次">
       <a class="coral" href="#go-migration"><span class="n"><span lang="en">~30%</span><span lang="ja">約30%</span></span><span class="title"><span lang="en">Replacing scheduled restarts with a real fix: moving a leaking system to Go</span><span lang="ja">再起動で<wbr>しのいでいた<wbr>メモリリークを、<wbr>Goへの<wbr>移行で<wbr>根本から<wbr>解消</span></span></a>
       <a class="deep" href="#off-chain"><span class="n"><span lang="en">400 ms</span><span lang="ja">400ms</span></span><span class="title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の<wbr>更新間隔を<wbr>15秒から<wbr>400msへ：<wbr>集約を<wbr>ブロックチェーンの<wbr>外に移す</span></span></a>
       <a class="yellow" href="#pipeline-latency"><span class="n"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span><span class="title"><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延：<wbr><span class="nb">5〜10分</span>を<wbr><span class="nb">5〜10秒</span>に<wbr>するまで</span></span></a>
+      <a class="mint" href="#api-response"><span class="n">−85%</span><span class="title"><span lang="en">Waiting for a lock: from ~5 s to 700–800 ms on a high-load API</span><span lang="ja">ロック待ちを<wbr>減らす：<wbr>高負荷APIを<wbr><span class="nb">約5秒から</span><wbr><span class="nb">700〜800msへ</span></span></span></a>
     </nav>
   </div>
 
@@ -632,6 +654,122 @@
     </div>
   </article>
 
+  <!-- ================= api-response ================= -->
+  <article id="api-response" aria-labelledby="api-response-title">
+    <div class="cover mint scrub" data-ground>
+      <div class="pin">
+        <div class="about">
+          <h2 id="api-response-title"><span lang="en">Waiting for a lock: from ~5 s to 700–800 ms on a high-load API</span><span lang="ja">ロック待ちを<wbr>減らす：<wbr>高負荷APIを<wbr><span class="nb">約5秒から</span><wbr><span class="nb">700〜800msへ</span></span></h2>
+          <dl class="facts">
+              <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">May to August 2025, in several steps</span><span lang="ja">2025年5月〜8月<wbr>（段階的に<wbr>改善）</span></dd></div>
+              <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Backend engineer</span><span lang="ja">バックエンドエンジニア</span></dd></div>
+          </dl>
+        </div>
+        <div class="lead">
+          <p class="what">Datamaxi+ · <span lang="en">API response time</span><span lang="ja">API応答時間の改善</span></p>
+          <p class="nums long"><span class="was"><span lang="en">~5 s</span><span lang="ja">約5秒</span></span> <span class="now"><span lang="en">700–800 ms</span><span lang="ja">700〜800ms</span></span></p>
+          <p class="unit"><span lang="en">Response time of a high-load API</span><span lang="ja">高負荷APIの応答時間</span></p>
+        </div>
+        <figure class="play">
+            <div class="stage"><canvas data-draw="locks" aria-hidden="true"></canvas></div>
+            <div class="ends" aria-hidden="true">
+              <span><span lang="en">0 s</span><span lang="ja">0秒</span></span>
+              <span><span lang="en">Time</span><span lang="ja">時間</span></span>
+              <span><span lang="en">~5 s</span><span lang="ja">約5秒</span></span>
+            </div>
+            <figcaption>
+              <span class="was"><span lang="en">Before: requests and price updates wait for each other's locks.</span><span lang="ja">改善前：<wbr>リクエストと<wbr>価格の<wbr>更新が、<wbr>互いの<wbr>ロックを<wbr>待つ。</span></span>
+              <span class="now"><span lang="en">After: the locks are small and held briefly, so most work runs side by side.</span><span lang="ja">改善後：<wbr>ロックを<wbr>細かく分け、<wbr>保持する<wbr>時間も<wbr>短くして、<wbr>並行して<wbr>進める。</span></span>
+              <span class="note" lang="en">Thin line: waiting. Block: working. Illustration, not measured data.</span><span class="note" lang="ja">細い線は待ち時間、太い帯は処理時間。イメージ図で、実測値ではありません。</span>
+            </figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="read" data-ground>
+      <div class="part">
+        <h3><span lang="en">The problem</span><span lang="ja">課題</span></h3>
+        <div class="part-body">
+          <p lang="en">Datamaxi+ compares the price of the same asset across exchanges. One API returns that comparison as a list: for each request it filters the pairs, converts currencies and sorts the result, while new prices keep arriving. Under heavy load it took about 5 seconds to respond. The data was already in memory, so there was no slow database query to blame.</p>
+          <p lang="ja">Datamaxi+には、同じ資産の価格を取引所間で比較する機能があります。その一覧を返すAPIは、新しい価格が届き続けるなかで、リクエストのたびに絞り込み、通貨換算、並べ替えを行います。負荷が高いときは、応答に約5秒かかっていました。データはすでにメモリ上にあり、データベースの遅いクエリが原因ではありませんでした。</p>
+        </div>
+      </div>
+      <div class="part">
+        <h3><span lang="en">Splitting the lock</span><span lang="ja">ロックの分割</span></h3>
+        <div class="part-body">
+          <p lang="en">Every read went through one lock that covered the whole dataset. Reads could share it, but new prices were merged in once a second, and during each merge all reads had to wait, even for pairs that were not changing.</p>
+          <p lang="ja">もともとは、すべての読み取りが、データ全体を守る一つのロックを通っていました。読み取り同士は同時に進められますが、新しい価格を1秒ごとにまとめて反映する間は、変更のないペアの読み取りまで、すべて待たされていました。</p>
+          <p lang="en">In May I replaced that structure with a sharded map. A hash of the key decides which of many parts an entry belongs to, and each part has its own lock. The indexes used to look up pairs by exchange, currency or asset work the same way. I wrote tests and benchmarks along with it.</p>
+          <p lang="ja">5月に、この構造をシャード化したマップ（sharded map）に置き換えました。キーのハッシュ値で、データを多数の区画のどれに入れるかを決め、区画ごとに専用のロックを持たせます。取引所・通貨・資産からペアを探すためのインデックスも、同じ構造にしました。あわせて、テストとベンチマークも書きました。</p>
+          <figure>
+            <figcaption><span lang="en">Reads against one update, with one lock and with many</span><span lang="ja">更新中の<wbr>読み取り：<wbr>一つの<wbr>ロックと、<wbr>区画ごとの<wbr>ロック</span></figcaption>
+            <div class="demo">
+              <div class="demo-bar">
+                <div class="demo-btns" role="group" aria-label="Locks" data-aria-ja="ロックの分け方">
+                  <button type="button" data-locks="one" aria-pressed="false"><span lang="en">One lock</span><span lang="ja">一つのロック</span></button>
+                  <button type="button" data-locks="many" aria-pressed="true"><span lang="en">One lock per part</span><span lang="ja">区画ごとのロック</span></button>
+                </div>
+                <div class="demo-btns"><button type="button" id="send"><span lang="en">Send an update</span><span lang="ja">更新を送る</span></button></div>
+                <p class="queue"><span lang="en">Reads waiting</span><span lang="ja">待機中の読み取り</span> <b>0</b> <span class="most"><span lang="en">Most</span><span lang="ja">最大</span> <b>0</b></span></p>
+              </div>
+              <canvas id="shards" role="img" aria-label="Reads fall into eight parts chosen by the hash of a key. With one lock, an update makes every read wait. With one lock per part, only reads of the updated part wait" data-aria-ja="読み取りは、キーのハッシュ値で選ばれた区画に入る。一つのロックでは、更新中はすべての読み取りが待つ。区画ごとのロックでは、更新中の区画の読み取りだけが待つ"></canvas>
+              <p class="d"><span lang="en">Each small dot is a read; the hash of its key picks the part. The large dot is an update, which locks what it touches. Orange dots are waiting. You can also click a part to update it. Illustration, not measured data.</span><span lang="ja">小さい点が読み取りで、キーのハッシュ値で行き先の区画が決まります。大きい点は更新で、触れた範囲をロックします。オレンジの点は待機中です。区画をクリックして更新することもできます。イメージ図で、実測値ではありません。</span></p>
+            </div>
+            <div class="panels two still">
+              <div class="panel"><strong><span lang="en">Before: one lock</span><span lang="ja">改善前：一つのロック</span></strong><svg class="dg" viewBox="0 0 320 180" role="img" aria-label="One lock for all data: while an update holds it, both reads wait" data-aria-ja="全データに一つのロック：更新がロックを保持している間、2つの読み取りは待つ"><rect x="6" y="8" width="92" height="44" rx="8" class="box on"/><text x="52" y="35" class="s" lang="en">Update</text><text x="52" y="35" class="s" lang="ja">更新</text><path d="M102 30H192" class="arr on" marker-end="url(#ah-on)"/><rect x="6" y="68" width="92" height="44" rx="8" class="box dash"/><text x="52" y="95" class="s" lang="en">Read</text><text x="52" y="95" class="s" lang="ja">読み取り</text><path d="M102 90H192" class="arr" stroke-dasharray="4 4" marker-end="url(#ah)"/><text x="146" y="82" class="s" lang="en">waits</text><text x="146" y="82" class="s" lang="ja">待機</text><rect x="6" y="128" width="92" height="44" rx="8" class="box dash"/><text x="52" y="155" class="s" lang="en">Read</text><text x="52" y="155" class="s" lang="ja">読み取り</text><path d="M102 150H192" class="arr" stroke-dasharray="4 4" marker-end="url(#ah)"/><text x="146" y="142" class="s" lang="en">waits</text><text x="146" y="142" class="s" lang="ja">待機</text><rect x="200" y="8" width="114" height="164" rx="8" class="box on"/><use href="#i-lock" x="249" y="66" width="16" height="20" class="lk on"/><text x="257" y="108" class="s" lang="en">All data</text><text x="257" y="108" class="s" lang="ja">全データ</text></svg><span class="d"><span lang="en">Every read waits for the update</span><span lang="ja">すべての読み取りが、更新が終わるのを待つ</span></span></div>
+              <div class="panel"><strong><span lang="en">After: one lock per part</span><span lang="ja">改善後：区画ごとのロック</span></strong><svg class="dg" viewBox="0 0 320 180" role="img" aria-label="One lock per part: the update locks part 1 while reads of parts 2 and 3 go ahead" data-aria-ja="区画ごとのロック：更新は区画1だけをロックし、区画2と3の読み取りはそのまま進む"><rect x="6" y="8" width="92" height="44" rx="8" class="box on"/><text x="52" y="35" class="s" lang="en">Update</text><text x="52" y="35" class="s" lang="ja">更新</text><path d="M102 30H192" class="arr on" marker-end="url(#ah-on)"/><rect x="200" y="8" width="114" height="44" rx="8" class="box on"/><use href="#i-lock" x="214" y="19" width="16" height="20" class="lk on"/><text x="270" y="35" class="s" lang="en">Part 1</text><text x="270" y="35" class="s" lang="ja">区画1</text><rect x="6" y="68" width="92" height="44" rx="8" class="box"/><text x="52" y="95" class="s" lang="en">Read</text><text x="52" y="95" class="s" lang="ja">読み取り</text><path d="M102 90H192" class="arr" marker-end="url(#ah)"/><rect x="200" y="68" width="114" height="44" rx="8" class="box"/><use href="#i-lock" x="214" y="79" width="16" height="20" class="lk"/><text x="270" y="95" class="s" lang="en">Part 2</text><text x="270" y="95" class="s" lang="ja">区画2</text><rect x="6" y="128" width="92" height="44" rx="8" class="box"/><text x="52" y="155" class="s" lang="en">Read</text><text x="52" y="155" class="s" lang="ja">読み取り</text><path d="M102 150H192" class="arr" marker-end="url(#ah)"/><rect x="200" y="128" width="114" height="44" rx="8" class="box"/><use href="#i-lock" x="214" y="139" width="16" height="20" class="lk"/><text x="270" y="155" class="s" lang="en">Part 3</text><text x="270" y="155" class="s" lang="ja">区画3</text></svg><span class="d"><span lang="en">Reads of the other parts go ahead</span><span lang="ja">ほかの区画の読み取りは、そのまま進む</span></span></div>
+            </div>
+          </figure>
+          <p class="aside" lang="en">A request for the whole list still reads every part. If one of them is being updated, the request waits only for that one write, not for a merge of the whole dataset.</p>
+          <p class="aside" lang="ja">一覧全体を返すリクエストは、今もすべての区画を読みます。更新中の区画があっても、待つのはその1件の書き込みの間だけで、データ全体への反映を待つ必要はなくなりました。</p>
+        </div>
+      </div>
+      <div class="part">
+        <h3><span lang="en">Measuring each stage</span><span lang="ja">段階ごとの計測</span></h3>
+        <div class="part-body">
+          <p lang="en">In August I added timing logs to each stage of the request, then moved them deeper, into the lookup itself. I found lock contention in two places:</p>
+          <p lang="ja">8月に、リクエストの各段階に時間を測るログを入れ、さらにデータの検索処理の内側まで計測しました。そこから、2か所でロック競合が見つかりました。</p>
+          <ul>
+            <li><span lang="en">Filtering and currency conversion ran while the lock was held. Updates had to wait for them, and in Go a waiting update also holds back new reads.</span><span lang="ja">絞り込みと通貨換算を、ロックを保持したまま行っていた。その間は更新が待たされ、Goでは更新が待っていると、新しい読み取りも待たされる。</span></li>
+            <li><span lang="en">That same week I rewrote the lookup to run in parallel, but the step that grouped keys by part shared a single lock, so the workers queued up again.</span><span lang="ja">同じ週に検索処理を並列化したが、キーを区画ごとに振り分ける処理が一つのロックを共有しており、そこで順番待ちになっていた。</span></li>
+          </ul>
+          <p style="margin-top:18px" lang="en">I changed the read to copy what it needs, release the lock, and only then filter and convert. I also removed the shared lock and capped how many workers each lookup runs at once.</p>
+          <p style="margin-top:18px" lang="ja">そこで、必要なデータをコピーしたらすぐにロックを解放し、絞り込みと換算はその後で行うようにしました。共有していたロックもなくし、1回の検索で同時に動く処理の数に上限を設けました。</p>
+          <figure>
+            <figcaption><span lang="en">How long the lock is held (highlighted; not to scale)</span><span lang="ja">ロックを<wbr>保持する<wbr>時間<wbr>（色付きの<wbr>部分。<wbr>長さは<wbr>イメージ）</span></figcaption>
+            <div class="panels two">
+              <div class="panel"><strong><span lang="en">Before</span><span lang="ja">改善前</span></strong><svg class="dg" viewBox="0 0 320 120" role="img" aria-label="Before: a read holds the lock while it filters and converts, and an update waits until it ends" data-aria-ja="改善前：読み取りが絞り込みと通貨換算の間もロックを保持し、更新は終わるまで待つ"><rect x="6" y="8" width="222" height="46" rx="8" class="box on"/><text x="117" y="36" class="s" lang="en">Read, filter, convert</text><text x="117" y="36" class="s" lang="ja">読み取り・絞り込み・換算</text><rect x="6" y="66" width="222" height="46" rx="8" class="box dash"/><text x="117" y="94" class="s" lang="en">Update waits</text><text x="117" y="94" class="s" lang="ja">更新は待機</text><rect x="234" y="66" width="80" height="46" rx="8" class="box"/><text x="274" y="94" class="s" lang="en">Update</text><text x="274" y="94" class="s" lang="ja">更新</text></svg><span class="d"><span lang="en">The update waits for all of the work</span><span lang="ja">更新は、すべての処理が終わるまで待つ</span></span></div>
+              <div class="panel"><strong><span lang="en">After</span><span lang="ja">改善後</span></strong><svg class="dg" viewBox="0 0 320 120" role="img" aria-label="After: a read holds the lock only while it copies, so an update waits briefly and filtering runs without the lock" data-aria-ja="改善後：読み取りはコピーの間だけロックを保持し、更新の待ち時間は短く、絞り込みと換算はロックの外で行う"><rect x="6" y="8" width="62" height="46" rx="8" class="box on"/><text x="37" y="36" class="s" lang="en">Copy</text><text x="37" y="36" class="s" lang="ja">コピー</text><rect x="74" y="8" width="154" height="46" rx="8" class="box"/><text x="151" y="36" class="s" lang="en">Filter, convert</text><text x="151" y="36" class="s" lang="ja">絞り込み・換算</text><rect x="6" y="66" width="62" height="46" rx="8" class="box dash"/><text x="37" y="94" class="s" lang="en">Waits</text><text x="37" y="94" class="s" lang="ja">待機</text><rect x="74" y="66" width="80" height="46" rx="8" class="box"/><text x="114" y="94" class="s" lang="en">Update</text><text x="114" y="94" class="s" lang="ja">更新</text></svg><span class="d"><span lang="en">The update waits only for the copy</span><span lang="ja">更新が待つのは、コピーの間だけ</span></span></div>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <div class="part">
+        <h3><span lang="en">The cache and its trade-off</span><span lang="ja">キャッシュとトレードオフ</span></h3>
+        <div class="part-body">
+          <p lang="en">Identical requests were still computed again each time, so I added a short cache. A few days later I refined it, so that fewer requests wait for a refresh, and identical requests that arrive together share one computation.</p>
+          <p lang="ja">同じ内容のリクエストでも毎回計算していたため、短時間のキャッシュを追加しました。その数日後には、更新を待つリクエストが少なくなるように改良し、同時に届いた同じ内容のリクエストは、1回の計算を共有するようにしました。</p>
+          <figure>
+            <figcaption><span lang="en">What a request gets, by the age of the cached result</span><span lang="ja">キャッシュの<wbr>経過時間と<wbr>応答の<wbr>しかた</span></figcaption>
+            <ol class="flow f3">
+              <li><strong><span lang="en">Up to 1 s</span><span lang="ja">1秒以内</span></strong><span class="d"><span lang="en">The cached result</span><span lang="ja">キャッシュをそのまま返す</span></span></li>
+              <li class="on"><strong><span lang="en">1 to 2 s</span><span lang="ja">1〜2秒</span></strong><span class="d"><span lang="en">The cached result at once, with a refresh in the background</span><span lang="ja">キャッシュをすぐに返し、裏で更新する</span></span></li>
+              <li><strong><span lang="en">Over 2 s</span><span lang="ja">2秒超</span></strong><span class="d"><span lang="en">A new result</span><span lang="ja">計算し直して返す</span></span></li>
+            </ol>
+          </figure>
+          <p class="aside" lang="en">The cost is that the list can be up to about two seconds old, plus the time it took to compute, and each read uses some extra memory for its copy. I accepted both in exchange for a faster response.</p>
+          <p class="aside" lang="ja">その代わり、一覧の内容は、最大で約2秒に計算時間を加えた分だけ古くなることがあり、読み取りのたびにコピーの分だけメモリも使います。応答の速さを優先し、どちらも許容しました。</p>
+        </div>
+      </div>
+      <div class="part">
+        <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
+        <div class="part-body">
+          <p lang="en">The same API came down from about 5 seconds to 700–800 ms, roughly 85% less. That is the effect of all the steps together. What remains is mostly the work itself: the dataset is large, and even split into parts it still has to be filtered, converted and sorted.</p>
+          <p lang="ja">同じAPIの応答時間は、約5秒から700〜800msになりました。約85%の短縮で、すべての改善を合わせた効果です。残りの時間の多くは、処理そのものにかかっています。データ量が大きく、区画に分けても、絞り込み・換算・並べ替えは必要だからです。</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
 </main>
 
 <footer data-ground>
@@ -672,9 +810,9 @@
     var next = (root.dataset.theme || (darkMQ.matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch (e) {}
-    updateNav();
+    updateNav(); shards.tint(); redraw();
   });
-  darkMQ.addEventListener('change', function () { updateNav(); });
+  darkMQ.addEventListener('change', function () { updateNav(); shards.tint(); redraw(); });
 
   // ----- Nav: colour of the block under it, and how far each story has been read -----
   var nav = document.getElementById('nav'), grounds = $$('[data-ground]'), metas = $$('meta[name="theme-color"]');
@@ -769,6 +907,23 @@
       dots(g, '#C92F12', red); dots(g, '#03212B', ink);
       var wall = c.h * (1 - gap) / 2 - 8;
       g.fillStyle = '#03212B'; g.fillRect(c.w * gate - 4, 0, 8, wall); g.fillRect(c.w * gate - 4, c.h - wall, 8, wall);
+    },
+    // Eight pieces of work over five seconds, in real time. Taking turns, the last one ends at 5 s; side by side, all end by 0.75 s
+    locks: function (c, k, dt) {
+      var g = c.g, ROWS = 8, cols = c.w < 500 ? 40 : 56, step = c.w / cols, row = c.h / ROWS, gap = Math.min(step, row * .27), size = gap * .4;
+      c.t = (c.t || 0) + dt;
+      if (c.t > mix(6, 1.8, k)) c.t = 0;   // hold for about 1 s, then play again
+      var now = still.matches ? cols : c.t / 5 * cols, wait = [], waitAhead = [], work = [], workAhead = [];
+      for (var i = 0; i < ROWS; i++) {
+        var start = mix(i / ROWS, R[i] * .025, k) * cols, y = (i + .5) * row;
+        for (var j = .5; j < start; j++) (j <= now ? wait : waitAhead).push(j * step, y, size * .6);
+        for (j = .5; j < cols / ROWS; j++) for (var m = -1; m <= 1; m++) (start + j <= now ? work : workAhead).push((start + j) * step, y + m * gap, size);
+      }
+      g.globalAlpha = .25; dots(g, '#B3200A', waitAhead); dots(g, '#03212B', workAhead);
+      g.globalAlpha = 1; dots(g, '#B3200A', wait); dots(g, '#03212B', work);
+      g.globalAlpha = ease(.7, 1, k); g.fillStyle = '#03212B'; g.textAlign = 'right'; g.textBaseline = 'middle';
+      g.font = '800 ' + Math.round(Math.min(c.w * .24, c.h * .5)) + 'px Onest, sans-serif'; g.fillText('\u221285%', c.w, c.h / 2);
+      g.globalAlpha = 1; g.textBaseline = 'alphabetic';
     }
   };
   var covers = $$('.scrub').map(function (el) {
@@ -795,6 +950,91 @@
     return r.top < innerHeight && r.bottom > 0;
   }
 
+  // ==================== Sharded map: reads fall into the part their key hashes to; an update locks a part, or everything ====================
+  var shards = (function () {
+    var canvas = document.getElementById('shards'), g = canvas.getContext('2d'), counts = $$('.queue b');
+    var PARTS = 8, many = true, split = 1, reads = [], updates = [], locked = [], next = .8, waiting = 0, shown = 0, most = 0, ready = false, w, h, gate, C;
+    for (var i = 0; i < 150; i++) reads.push({ u: Math.random() });
+    reads.forEach(aim);
+    function aim(r) { r.p = Math.floor(Math.random() * PARTS); r.speed = .4 + Math.random() * .25; r.side = Math.random() * 2 - 1; r.deep = Math.random(); }
+    function part(p) { var gap = 12 * split, step = (w + gap) / PARTS; return { x: p * step, w: step - gap }; }
+    function locks(p) { return locked[many ? p : 0] > 0; }
+    function send(p) { updates.push({ p: p, u: 0 }); next = 3.4; if (still.matches) settle(p); }
+    function step(dt) {
+      split += ((many ? 1 : 0) - split) * Math.min(1, dt * 8);
+      if ((next -= dt) < 0) send(Math.floor(Math.random() * PARTS));
+      for (var p = 0; p < PARTS; p++) locked[p] = Math.max(0, (locked[p] || 0) - dt);
+      updates = updates.filter(function (a) { a.u += dt * 2; if (a.u >= 1) locked[many ? a.p : 0] = 1.5; return a.u < 1; });
+      var rank = [], fast = Math.min(1, dt * 10); waiting = 0;
+      reads.forEach(function (r) {
+        var b = part(r.p), x = b.x + b.w * (.5 + r.side * .34);
+        r.wait = false;
+        if (r.u < 1) { r.u += dt * r.speed; r.x = mix(w / 2, x, ease(0, .8, r.u)); r.y = mix(30, gate - 6, Math.min(1, r.u)); }
+        else if (r.y < gate && locks(r.p)) {   // queue above the part, three abreast
+          var n = rank[r.p] = (rank[r.p] || 0) + 1; n--;
+          r.x += (b.x + b.w / 2 + (n % 3 - 1) * 9 - r.x) * fast; r.y += (gate - 9 - Math.floor(n / 3) * 9 - r.y) * fast; r.wait = true; waiting++;
+        } else if ((r.y += dt * 230) > gate + 12 + r.deep * (h - gate - 50)) { r.u = 0; aim(r); }
+      });
+    }
+    // Standing still (reduced motion or paused): show the moment when an update holds its lock
+    function settle(p) {
+      updates = [{ p: p === undefined ? 2 : p, u: 0 }]; locked = []; next = 9; split = many ? 1 : 0;
+      for (var i = 0; i < 56; i++) step(1 / 30);
+      ready = true; redraw();
+    }
+    function lockIcon(x, y, on) {
+      g.strokeStyle = g.fillStyle = on ? C.accent : C.faint; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(x - 5, y); g.lineTo(x - 5, y - (on ? 3 : 7)); g.arc(x, y - (on ? 3 : 7), 5, Math.PI, 0); if (on) g.lineTo(x + 5, y); g.stroke();
+      g.fillRect(x - 8, y, 16, 11);
+    }
+    function draw() {
+      g.setTransform(canvas.width / w, 0, 0, canvas.width / w, 0, 0); g.clearRect(0, 0, w, h);
+      var rest = [], moving = [], wait = [];
+      for (var p = 0; p < PARTS; p++) {
+        var b = part(p), on = locks(p), cx = b.x + b.w / 2;
+        g.fillStyle = on ? C.soft : C.surface; g.fillRect(b.x, gate, b.w + (split < .02 ? 1 : 0), h - gate);
+        if (on) { g.fillStyle = C.accent; g.fillRect(b.x, gate, b.w + (split < .02 ? 1 : 0), 4); }
+        for (var i = 0; i < 12; i++) rest.push(cx + (i % 4 - 1.5) * b.w * .2, gate + 24 + Math.floor(i / 4) * 16, Math.min(2.6, b.w * .06));
+        if (split > .5) lockIcon(cx, h - 22, on);
+      }
+      if (split <= .5) lockIcon(w / 2, h - 22, locks(0));
+      reads.forEach(function (r) { if (r.x !== undefined) (r.wait ? wait : moving).push(r.x, r.y, r.wait ? 3.8 : 3); });
+      dots(g, C.line, rest); dots(g, C.ink, moving); dots(g, C.wait, wait);
+      dots(g, C.accent, updates.reduce(function (l, a) { var b = part(a.p); return l.concat(mix(w / 2, b.x + b.w / 2, ease(0, .8, a.u)), mix(30, gate, a.u), 9); }, []));
+      g.fillStyle = C.ink; g.font = '700 15px Onest, sans-serif'; g.textAlign = 'center'; g.globalAlpha = split; g.fillText('hash(key)', w / 2, 16); g.globalAlpha = 1;
+      if (waiting !== shown) counts[0].textContent = shown = waiting;
+      if (waiting > most) counts[1].textContent = most = waiting;
+    }
+    function tint() {
+      var s = getComputedStyle(root), v = function (n) { return s.getPropertyValue('--' + n).trim(); };
+      C = { ink: v('ink'), faint: v('faint'), line: v('line-strong'), surface: v('surface'), soft: v('accent-soft'), accent: v('accent'), wait: v('coral') };
+    }
+    $$('[data-locks]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        many = b.dataset.locks === 'many'; locked = []; counts[1].textContent = most = 0;
+        $$('[data-locks]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        send(3);   // show the difference at once
+      });
+    });
+    document.getElementById('send').addEventListener('click', function () { send(Math.floor(Math.random() * PARTS)); });
+    canvas.addEventListener('click', function (e) { send(Math.min(PARTS - 1, Math.floor(e.offsetX / w * PARTS))); });
+    return {
+      tint: tint,
+      resize: function () {
+        var d = Math.min(devicePixelRatio || 1, 2);
+        if (w !== canvas.clientWidth) ready = false;   // a still picture must be laid out again
+        w = canvas.clientWidth; h = canvas.clientHeight; gate = h - 112; canvas.width = w * d; canvas.height = h * d; tint();
+      },
+      frame: function (dt) {   // true while it is on screen
+        var r = canvas.getBoundingClientRect();
+        if (r.top >= innerHeight || r.bottom <= 0) return false;
+        if (!still.matches) { step(dt); ready = true; } else if (!ready) settle();
+        draw();
+        return true;
+      }
+    };
+  })();
+
   var last = 0, queued = false;
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function frame(now) {
@@ -811,6 +1051,7 @@
       c.g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); c.g.clearRect(0, 0, c.w, c.h);
       c.draw(c, c.k, still.matches ? 0 : dt);
     });
+    if (shards.frame(dt)) busy = true;
     motionBtn.classList.toggle('off', !busy);
     if (busy && !still.matches) redraw();
   }
@@ -822,6 +1063,7 @@
       c.columns = null;
       c.canvas.width = c.w * c.dpr; c.canvas.height = c.h * c.dpr;
     });
+    shards.resize();
     updateNav(); redraw();
   }
 
@@ -835,7 +1077,7 @@
   addEventListener('resize', resize);
   calm.addEventListener('change', redraw);
   resize();
-  if (document.fonts) document.fonts.ready.then(resize);
+  if (document.fonts) document.fonts.ready.then(function () { resize(); root.classList.add('ready'); });
 })();
 </script>
 </body>
