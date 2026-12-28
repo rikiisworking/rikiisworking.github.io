@@ -7,7 +7,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 ## Publish on GitHub Pages
 
 1. Create a repository named `rikiisworking.github.io`.
-2. Push `index.html`, `stories.html`, `fonts/`, `resource/`, `og.png` (and this README) to the `main` branch.
+2. Push `index.html`, `stories.html`, `fonts/`, `resource/`, `og.png`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` (and this README) to the `main` branch.
 3. In the repo, open **Settings → Pages**, set Source to *Deploy from a branch*, and pick `main` / `/ (root)`.
 4. The site goes live at `https://rikiisworking.github.io/`.
 
@@ -25,6 +25,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 - Fonts: Latin text is [Onest](https://github.com/googlefonts/onest), served from `fonts/` (SIL Open Font License, `fonts/OFL.txt`); Japanese is IBM Plex Sans JP from Google Fonts.
 - Printing or "Save as PDF" uses a dedicated A4 layout (always light, Bisonai details expanded).
 - `og.png` (1200×630) is the link-preview image for LinkedIn, Slack, etc. If the domain changes, update the `og:url`, `og:image` and `canonical` tags in `<head>`.
+- The tab icon is `favicon.svg`: streams of dots merging into one, as on the first screen. `favicon.png` (48×48) and `apple-touch-icon.png` (180×180, square because iOS rounds it) are renders of it, so redo both if it changes.
 - To change the preview image, edit `tools/og.html`, then run `sh tools/make-og.sh` (needs Chrome or Edge).
 
 ## Maintenance

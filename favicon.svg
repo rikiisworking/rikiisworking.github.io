@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Streams merging into one, as on the first screen of index.html -->
+  <rect width="64" height="64" rx="14" fill="#1FB9DC"/>
+  <g fill="#03212B"><circle cx="12" cy="13" r="7.4"/><circle cx="52" cy="13" r="7.4"/><circle cx="22" cy="32" r="7.4"/><circle cx="42" cy="32" r="7.4"/><circle cx="32" cy="51" r="7.4"/></g>
+  <circle cx="32" cy="13" r="7.4" fill="#FFF"/>
+</svg>
