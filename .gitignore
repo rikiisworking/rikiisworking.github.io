@@ -5,3 +5,6 @@ reference/
 
 # Font cache for tools/make-og.sh
 tools/.cache/
+
+# Local video files (published on YouTube)
+video/
