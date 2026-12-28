@@ -85,7 +85,9 @@
   h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 54px); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
   h3 { font-weight: 700; font-size: 20px; line-height: 1.45; letter-spacing: -.01em; }
   html[lang="ja"] h2 { line-height: 1.26; letter-spacing: -.02em; }
-  html[lang="ja"] :is(h2, h3, summary, .lead, .open, .small, .title, .lvl, .fact, .points b) { word-break: auto-phrase; }
+  html[lang="ja"] :is(summary, .lvl, .fact, .points b) { word-break: auto-phrase; }
+  /* Japanese headings break only at a <wbr> or a comma: Safari has no auto-phrase */
+  html[lang="ja"] :is(h2, h3, .lead, .open, .small, .title) { word-break: keep-all; overflow-wrap: anywhere; }
 
   /* ---------- Stage: the dots and their labels, behind the text ---------- */
   #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -226,22 +228,22 @@
     .nav-links { order: 3; flex: 1 0 100%; gap: 6px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
     .nav-links a { padding: 9px 0 11px; }
     .nav-links .extra { display: none; }   /* no room for eight links */
-    .t { width: auto; margin: 0 20px; justify-content: flex-end; padding: 0 0 30px; }
+    .t { min-height: 100svh; width: auto; margin: 0 20px; justify-content: flex-end; padding: 0 0 30px; }
     .hero .t { padding-top: 116px; }   /* keeps the name below the two-row nav on low screens */
     .t > p { margin-top: 12px; }
-    .t > .lead { font-size: 17px; margin-top: 10px; }
+    .t > .lead { font-size: 17px; margin-top: 10px; } html[lang="ja"] .t > .lead { font-size: 16px; }
     .big { margin-bottom: 12px; }
     .btns { margin-top: 20px; gap: 8px 6px; } .btns a { padding: 0 12px; font-size: 15px; }
     html[lang="ja"] h2 { font-size: clamp(22px, 6.6vw, 40px); }
     .long { padding-bottom: 0; } #architecture { min-height: 0; }
-    :is(.long, #architecture) .t { position: relative; padding: 52vh 0 0; }
+    :is(.long, #architecture) .t { position: relative; padding: var(--stage, 52vh) 0 0; }   /* --stage: where the dots end, set by the script */
     :is(.long, #architecture) .p { width: calc(100% + 40px); margin: 0 -20px; padding: 26px 20px 60px; background: var(--panel); color: var(--panel-ink); }
     .lb { font-size: 12px; } .lb b { font-size: 14px; }
     .band { padding-top: 124px; }
     .stack-row, .intro, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
     .strengths, .trio { gap: 28px; }
   }
-  @media screen and (max-width: 860px) and (max-height: 820px) { .hero .small, .hero .extra, #contact .extra { display: none; } }   /* room for the dots; what is hidden in one scene is in the other */
+  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .small, .hero .extra, #contact .extra { display: none; } }   /* room for the dots; what is hidden in one scene is in the other */
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
   /* ---------- Print: a plain A4 document without the dots ---------- */
@@ -322,15 +324,15 @@
       <p class="alt" lang="ja-Kana">パク ジャンホ</p>
       <p class="lead">
         <span lang="en">Backend engineer for high-throughput, low-latency data systems, based in Tokyo.</span>
-        <span lang="ja">高負荷・低レイテンシなデータ処理を得意とする、東京のバックエンドエンジニア。</span>
+        <span lang="ja">高負荷・低レイテンシな<wbr>データ処理を<wbr>得意とする、<wbr>東京の<wbr>バックエンドエンジニア。</span>
       </p>
       <p class="open">
         <span lang="en">Open to new Tech Lead and backend roles, hybrid or remote.</span>
-        <span lang="ja">テックリード／バックエンドの新しい機会を歓迎（ハイブリッド・リモート可）</span>
+        <span lang="ja">テックリード／バックエンドの<wbr>新しい<wbr>機会を<wbr>歓迎<wbr>（ハイブリッド・リモート可）</span>
       </p>
       <p class="small">
         <span lang="en">These 5,000 dots are the 5,000+ trading pairs I tracked at Bisonai. Scroll, and they turn into the numbers.</span>
-        <span lang="ja">5,000個の点は、Bisonaiで追跡していた5,000超の取引ペア。スクロールで数字に変わります。</span>
+        <span lang="ja">5,000個の<wbr>点は、<wbr>Bisonaiで<wbr>追跡していた<wbr>5,000超の<wbr>取引ペア。<wbr>スクロールで<wbr>数字に<wbr>変わります。</span>
       </p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com"><span lang="en">Get in touch</span><span lang="ja">お問い合わせ</span></a>
@@ -349,8 +351,8 @@
   <section class="scene" id="impact" data-scene>
     <div class="t">
       <p class="big">~5 s</p>
-      <h2 class="screen"><span lang="en">Each dot is one millisecond.</span><span lang="ja">1つの点が、1ミリ秒。</span></h2>
-      <h2 class="paper"><span lang="en">API response time, before</span><span lang="ja">API応答時間（改善前）</span></h2>
+      <h2 class="screen"><span lang="en">Each dot is one millisecond.</span><span lang="ja">1つの<wbr>点が、<wbr>1ミリ秒。</span></h2>
+      <h2 class="paper"><span lang="en">API response time, before</span><span lang="ja">API応答時間<wbr>（改善前）</span></h2>
       <p>
         <span lang="en">This high-load API used to take about 5 seconds to respond.<span class="screen"> That is 5,000 dots of waiting.</span></span>
         <span lang="ja">改善前の高負荷APIは、応答までに約5秒かかっていました。<span class="screen">点5,000個ぶんの待ち時間です。</span></span>
@@ -360,8 +362,8 @@
   <section class="scene" id="after" data-scene>
     <div class="t">
       <p class="big">−85%</p>
-      <h2 class="screen"><span lang="en">700–800 of them are left.</span><span lang="ja">残ったのは、700〜800個。</span></h2>
-      <h2 class="paper"><span lang="en">API response time, after</span><span lang="ja">API応答時間（改善後）</span></h2>
+      <h2 class="screen"><span lang="en">700–800 of them are left.</span><span lang="ja">残ったのは、<wbr>700〜800個。</span></h2>
+      <h2 class="paper"><span lang="en">API response time, after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
       <p>
         <span lang="en">I timed each stage, traced the delay to lock contention, and added a concurrent data structure and caching. The same API then responded in 700–800 ms.</span>
         <span lang="ja">段階ごとに計測してロック競合を突き止め、並行アクセス向けのデータ構造とキャッシュを導入。同じAPIが700〜800msで返るようになりました。</span>
@@ -372,7 +374,7 @@
   <!-- ================= ARCHITECTURE ================= -->
   <section class="scene" id="architecture" data-scene>
     <div class="t"><div class="p">
-      <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上のサービスの<wbr><span class="nb">データを、</span><wbr><span class="nb">1本のストリームに。</span></span></h2>
+      <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上の<wbr>サービスの<wbr><span class="nb">データを、</span><wbr><span class="nb">1本のストリームに。</span></span></h2>
       <p>
         <span lang="en">Go collectors read external APIs, the platform processes the data, and NATS carries it to the delivery APIs. Order books peaked at <span class="num">~10 MB/s</span>.</span>
         <span lang="ja">Goのコレクターが外部APIからデータを受け取り、基盤側で加工して、NATS経由で配信APIへ送ります。オーダーブックの処理量は、ピーク時で<span class="num">約10MB/秒</span>です。</span>
@@ -390,14 +392,14 @@
       </ol>
       <p class="small">
         <span lang="en">Run on FreeBSD jails with Prometheus, Grafana and nginx Blue-Green deploys. A simplified view of Datamaxi+, the market data service I worked on at Bisonai.</span>
-        <span lang="ja">運用はFreeBSD jail、Prometheus、Grafana、nginxのBlue-Greenデプロイ。Bisonaiで担当した市場データサービス、Datamaxi+の構成を簡略化した図です。</span>
+        <span lang="ja">運用は<wbr>FreeBSD jail、<wbr>Prometheus、<wbr>Grafana、<wbr>nginxの<wbr>Blue-Greenデプロイ。<wbr>Bisonaiで<wbr>担当した<wbr>市場データサービス、<wbr>Datamaxi+の<wbr>構成を<wbr>簡略化した<wbr>図です。</span>
       </p>
     </div></div>
   </section>
   <section class="scene" id="interval" data-scene>
     <div class="t">
       <p class="big">400 ms</p>
-      <h2 class="screen"><span lang="en">This pulse is the price update interval.</span><span lang="ja">この鼓動が、価格の更新間隔です。</span></h2>
+      <h2 class="screen"><span lang="en">This pulse is the price update interval.</span><span lang="ja">この鼓動が、<wbr>価格の<wbr>更新間隔です。</span></h2>
       <h2 class="paper"><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
       <p>
         <span lang="en">On Orakl Network, it used to be 15 seconds. Moving aggregation off the blockchain let two nodes exchange prices directly: the leader takes the median, and each node signs it. If one stops, the other keeps serving.</span>
@@ -420,7 +422,7 @@
         <article class="job">
           <div>
             <div class="job-head">
-              <h3><span lang="en">Ubicom Holdings</span><span lang="ja">Ubicomホールディングス</span></h3>
+              <h3><span lang="en">Ubicom Holdings</span><span lang="ja">Ubicom<wbr>ホールディングス</span></h3>
               <span class="period" data-from="2026.07"><span lang="en">Jul 2026 – Present</span><span lang="ja">2026.07 – 現在</span></span>
             </div>
             <p class="title"><span lang="en">Software Engineer · Global Partners Unit</span><span lang="ja">ソフトウェアエンジニア・Global Partners Unit</span></p>
@@ -574,7 +576,7 @@
         <article class="job">
           <div>
             <div class="job-head">
-              <h3><span lang="en">Yanolja F&amp;B Solutions</span><span lang="ja">ヤノルジャF&amp;Bソリューション</span></h3>
+              <h3><span lang="en">Yanolja F&amp;B Solutions</span><span lang="ja">ヤノルジャ<wbr>F&amp;B<wbr>ソリューション</span></h3>
               <span class="period" data-from="2021.06" data-to="2022.02"><span lang="en">Jun 2021 – Feb 2022</span><span lang="ja">2021.06 – 2022.02</span></span>
             </div>
             <p class="title"><span lang="en">Data Engineer / Software Engineer</span><span lang="ja">データエンジニア／ソフトウェアエンジニア</span></p>
@@ -630,10 +632,10 @@
       <article class="job">
         <div>
         <div class="job-head">
-          <h3><span lang="en">Handong Global University</span><span lang="ja">韓東大学（Handong Global University）</span></h3>
+          <h3><span lang="en">Handong Global University</span><span lang="ja">韓東大学<wbr>（Handong Global University）</span></h3>
           <span class="period"><span lang="en">Graduated Feb 2019</span><span lang="ja">2019.02 卒業</span></span>
         </div>
-        <p class="title"><span lang="en">Bachelor's degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン（ダブルメジャー）</span></p>
+        <p class="title"><span lang="en">Bachelor's degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン<wbr>（ダブルメジャー）</span></p>
         <p class="lede"><span lang="en">Engineering and design side by side: I care how software looks and reads, not only how it runs.</span><span lang="ja">エンジニアリングとデザインの両方を学び、動作だけでなく、見やすさ・伝わりやすさにもこだわっています。</span></p>
         </div>
       </article>
@@ -654,16 +656,16 @@
       <div class="btns"><a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span></a></div>
       <div class="practices">
         <article class="practice">
-          <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の学習ハーネスでCCAR-Fに合格</span></h3>
+          <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の<wbr>学習ハーネスで<wbr>CCAR-Fに<wbr>合格</span></h3>
           <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project's rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
         </article>
         <article class="practice">
-          <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：AIエージェントとのスプリント開発で作ったGo製CLI</span></h3>
+          <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：<wbr>AIエージェントとの<wbr>スプリント開発で<wbr>作った<wbr>Go製CLI</span></h3>
           <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新に保ってコンテキストとして使い、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
           <a href="https://github.com/rikiisworking/fsearch" target="_blank" rel="noopener">github.com/rikiisworking/fsearch<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
         </article>
         <article class="practice">
-          <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に複数モデルでレビュー</span></h3>
+          <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に<wbr>複数モデルで<wbr>レビュー</span></h3>
           <p><span lang="en">Before a change ships, different agents and models review it in separate sessions, and I check the final code myself. I also wrote a code-review skill that turns a project's coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更をリリースする前に、別セッションで異なるエージェント・モデルによるレビューを重ね、最後は自分でコードを確認します。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
         </article>
       </div>
@@ -675,7 +677,7 @@
   <section class="band yellow" id="stack">
     <h2>
       <span lang="en">Go first, with the data and infrastructure around it</span>
-      <span lang="ja">Goを軸に、データ処理からインフラまで</span>
+      <span lang="ja">Goを<wbr>軸に、<wbr>データ処理から<wbr>インフラまで</span>
     </h2>
     <div class="stack">
       <div class="stack-row">
@@ -749,7 +751,7 @@
   <section class="band white" id="about">
     <h2>
       <span lang="en">What I bring to a team</span>
-      <span lang="ja">チームに貢献できること</span>
+      <span lang="ja">チームに<wbr>貢献できること</span>
     </h2>
     <div class="intro">
       <p class="summary">
@@ -768,19 +770,19 @@
     </div>
     <div class="strengths">
       <article class="strength">
-        <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅いシステムを速くし、数字で示す</span></h3>
+        <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅い<wbr>システムを<wbr>速くし、<wbr>数字で<wbr>示す</span></h3>
         <p><span lang="en">An API cut from <span class="num">~5 s</span> to <span class="num">700–800 ms</span>, a data pipeline from minutes to seconds, and a Redis → NATS migration checked with internal benchmarks.</span><span lang="ja">APIを<span class="num">約5秒</span>から<span class="num">700〜800ms</span>へ、データパイプラインを分単位から秒単位へ短縮。Redis → NATS移行の効果も内部ベンチマークで確認しました。</span></p>
       </article>
       <article class="strength">
-        <h3><span lang="en">I make sure the data is right</span><span lang="ja">データの正しさにこだわる</span></h3>
+        <h3><span lang="en">I make sure the data is right</span><span lang="ja">データの<wbr>正しさに<wbr>こだわる</span></h3>
         <p><span lang="en">Most of my <span class="num">32+</span> Glue jobs at Ubicom were fixes to existing jobs with data defects: double-counted totals, joins to the wrong period, stale rows after refreshes. I back fixes with SQL regression cases.</span><span lang="ja">Ubicomで手がけた<span class="num">32本以上</span>のGlueジョブの多くは、既存ジョブのデータ不具合の修正です。合計の二重計上、期間のずれた結合、再計算後に残る古い行などを直し、SQL回帰テストで裏付けています。</span></p>
       </article>
       <article class="strength">
-        <h3><span lang="en">I get up to speed quickly in new areas</span><span lang="ja">新しい領域にもすぐ適応する</span></h3>
+        <h3><span lang="en">I get up to speed quickly in new areas</span><span lang="ja">新しい<wbr>領域にも<wbr>すぐ<wbr>適応する</span></h3>
         <p><span lang="en">Each role brought a new stack: .NET and React, AWS and Python, Solidity, Go, and now PySpark on SAP cost data. I passed CCAR-F after <span class="num">24 days</span> of part-time study, and moved my career to Japan.</span><span lang="ja">職場ごとに新しい技術を習得してきました。.NETとReact、AWSとPython、Solidity、Go、そして現在はSAPの原価データを扱うPySpark。CCAR-Fも仕事と並行した<span class="num">24日間</span>の学習で合格し、キャリアの拠点を日本へ移しました。</span></p>
       </article>
       <article class="strength">
-        <h3><span lang="en">I work in Japanese and English</span><span lang="ja">日本語・英語で働ける</span></h3>
+        <h3><span lang="en">I work in Japanese and English</span><span lang="ja">日本語・英語で<wbr>働ける</span></h3>
         <p><span lang="en">My day-to-day work in Tokyo is in Japanese, and at Bisonai I worked in an English-first team with a Singapore HQ.</span><span lang="ja">東京での日常業務は日本語で行っており、シンガポールに本社を置くBisonaiでは、英語を社内公用語とするチームで働いていました。</span></p>
       </article>
     </div>
@@ -788,7 +790,7 @@
 
   <!-- ================= LANGUAGES + HOBBIES ================= -->
   <section class="band white" id="languages" style="padding-top: 0">
-    <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で業務可能</span></h2>
+    <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で<wbr>業務可能</span></h2>
     <div class="trio">
       <div class="lang-item">
         <div class="top"><h3><span lang="en">Japanese</span><span lang="ja">日本語</span></h3><span class="lvl"><span lang="en">Business · my daily work language</span><span lang="ja">ビジネスレベル（日常業務で使用）</span></span></div>
@@ -815,7 +817,7 @@
   <!-- ================= CONTACT ================= -->
   <section class="scene" id="contact" data-scene>
     <div class="t">
-      <h2><span lang="en">Let's talk</span><span lang="ja">お気軽にご連絡ください</span></h2>
+      <h2><span lang="en">Let's talk</span><span lang="ja">お気軽に<wbr>ご連絡ください</span></h2>
       <p><span lang="en">I'm open to new opportunities as a Tech Lead or backend engineer, hybrid or remote.<span class="extra"> Happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span></span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新しい機会を歓迎しています（ハイブリッド・リモートどちらも可）。<span class="extra">バックエンド、データ基盤、AIを活用した開発、多言語チームでの開発などについても、ぜひお話しできればと思います。</span></span></p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
@@ -943,7 +945,8 @@
   var firstYear = JOBS[JOBS.length - 1].from - .2, span = Math.max.apply(null, JOBS.map(function (j) { return j.to; })) + .15 - firstYear;
   var activeJob = 0;
 
-  var W, H, dpr, narrow, B, grid, glyph = [], time = 0;
+  var W, H, dpr, narrow, B, BOXES, grid,   // B: the box the current scene draws in
+     glyph = [], time = 0;
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
   var SCENES = [
@@ -1062,18 +1065,27 @@
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
   canvas.addEventListener('webglcontextrestored', function () { setupGL(); resize(); });
 
-  // On phones the dots sit above the text: the tallest pinned text decides how much room they get
-  function textTop() {
-    return Math.min.apply(null, $$('.scene:not(.long):not(#architecture) .t').map(function (t) {
-      return H - 30 - (t.lastElementChild.getBoundingClientRect().bottom - t.firstElementChild.getBoundingClientRect().top);
-    }));
+  // On phones the dots sit above the text: how high the text of a pinned scene starts, in a window S high
+  function textTop(scene, S) {
+    var t = scene.querySelector('.t'), foot = scene.id === 'contact' ? document.querySelector('footer').offsetHeight : 0;
+    return S - 30 - foot - (t.lastElementChild.getBoundingClientRect().bottom - t.firstElementChild.getBoundingClientRect().top);
   }
   function resize() {
     W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = W <= 860;
     canvas.width = W * dpr; canvas.height = H * dpr;
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
-    B = narrow ? { x: 20, y: top, w: W - 40, h: Math.max(90, Math.min(H * .45, textTop() - 14) - top) } : { x: W * .5, y: top, w: W * .46, h: H * .76 };
+    BOXES = scenes.map(function () { return { x: W * .5, y: top, w: W * .46, h: H * .76 }; });
+    if (narrow) {
+      var S = parseFloat(getComputedStyle(scenes[0].firstElementChild).minHeight) || H;   // 100svh: does not change when the browser's bars slide away
+      var tall = Math.max(190, S * .47 - top);   // long text scrolls over the dots, so they need not make room for it
+      BOXES = scenes.map(function (s) {
+        return { x: 20, y: top, w: W - 40, h: s.matches('.long, #architecture') ? tall : Math.max(90, textTop(s, S) - 14 - top) };
+      });
+      BOXES[1].h = BOXES[2].h = Math.min(BOXES[1].h, BOXES[2].h);   // the same dots stay in place from ~5 s to -85%
+      root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
+    }
+    B = BOXES[1];   // the grid belongs to scenes 1 and 2
     var cols = Math.ceil(Math.sqrt(N * B.w / B.h)), step = B.w / cols;
     while (Math.ceil(N / cols) * step > B.h) step = B.w / ++cols;
     grid = { cols: cols, step: step };
@@ -1139,11 +1151,11 @@
 
     if (gl && !covered()) {
       for (var i = 0; i < N; i++) {
-        SCENES[a](i, time);
+        B = BOXES[a]; SCENES[a](i, time);
         var x = o[0], y = o[1], h = o[2], s = o[3], n = i * 4;
         if (f > 0) {   // every dot leaves at its own moment, on a slightly bent path
           var m = ease(0, 1, clamp(f * 1.6 - R[n + 3] * .6)), bend = Math.sin(m * Math.PI) * (a === 1 ? 6 : 46);
-          SCENES[b](i, time);
+          B = BOXES[b]; SCENES[b](i, time);
           x = mix(x, o[0], m) + Math.cos(R[n] * 6.2832) * bend;
           y = mix(y, o[1], a === 1 ? m * m : m) + Math.sin(R[n] * 6.2832) * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
@@ -1157,7 +1169,7 @@
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf); gl.drawArrays(gl.POINTS, 0, N);
     }
     LABELS.forEach(function (l) {
-      var v = gl ? clamp(1 - Math.abs(cur - l.scene) * 2.6) : 0;
+      var v = gl ? clamp(1 - Math.abs(cur - l.scene) * 2.6) : 0, B = BOXES[l.scene];
       l.el.style.opacity = v;
       if (v) l.el.style.transform = 'translate(' + (B.x + l.x * B.w) + 'px,' + (B.y + l.y * B.h) + 'px) translateY(' + l.dy + ')';
     });
@@ -1171,6 +1183,7 @@
   addEventListener('resize', resize);
   calm.addEventListener('change', redraw);
   setupGL(); resize(); readGlyph(); cur = position();
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', resize);   // text heights change with the font
   if (document.fonts) document.fonts.load('800 215px Onest').then(function () { readGlyph(); resize(); }).catch(function () {});
 })();
 </script>

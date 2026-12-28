@@ -13,7 +13,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 
 ## Editing
 
-- Every piece of text appears twice, as `<span lang="en">…</span><span lang="ja">…</span>`. Edit both.
+- Every piece of text appears twice, as `<span lang="en">…</span><span lang="ja">…</span>`. Edit both. In Japanese headings and captions, put `<wbr>` where a line may break; a phrase without one stays together.
 - **The dots.** 5,000 dots run through the whole page. Each `<section data-scene>` has one entry, in the same order, in two lists in the script: `PALETTE` (ground, text, dot, highlight) and `SCENES` (where dot *i* belongs). Adding or removing a scene means editing all three.
 - **The dots are the numbers.** If a number in the text changes, change the script too: `N` (5,000 dots = ~5 s in ms, and 5,000+ pairs), `AFTER` (750 = middle of 700–800 ms), `SCORE` (832), and `% .4` in the two-node scene (the 400 ms pulse). The labels beside the pipeline come from the `<ol class="flow">` list.
 - Without WebGL the page is plain text on colour. With "reduce motion" set in the OS, the dots stand still and only change with scrolling. The pause button in the corner does the same (the choice is remembered in the browser).
