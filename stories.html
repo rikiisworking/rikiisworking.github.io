@@ -440,7 +440,7 @@
               <p><span><span lang="en">After: every 400 ms</span><span lang="ja">移行後：400msごと</span></span><span class="count">0</span></p>
               <div class="cells fast" data-every="0.4"></div>
             </div>
-            <figcaption><span lang="en">One minute, in real time. Each dot is one price update.</span><span lang="ja">実際の1分間。点1つが、価格の更新1回です。</span></figcaption>
+            <figcaption><span lang="en">One minute, in real time. Each dot is one price update.</span><span lang="ja">1分間を実時間で再生しています。点1つが、価格の更新1回です。</span></figcaption>
         </figure>
       </div>
     </div>
@@ -723,9 +723,10 @@
     var box = el.querySelector('.cells'), every = +box.dataset.every, n = 60 / every;
     for (var i = 0; i < n; i++) box.appendChild(document.createElement('i'));
     return { cells: $$('i', box), every: every, n: n, shown: 0, count: el.querySelector('.count') };
-  }), liveBox = document.querySelector('.live').parentNode, started = null;
+  }), liveBox = document.querySelector('.live').parentNode, liveCover = liveBox.closest('.cover'), started = null;
   function tick(now) {
-    var r = liveBox.getBoundingClientRect(), seen = r.top < innerHeight * .6 && r.bottom > innerHeight * .25;
+    var r = liveBox.getBoundingClientRect(), arrived = liveCover.getBoundingClientRect().top < 100;   // on phones a link to this story lands with the dots still low on the screen
+    var seen = (arrived || r.top < innerHeight * .6) && r.bottom > innerHeight * .25;
     if (!seen) started = null; else if (started === null || now - started > 63000) started = now;   // hold the full minute for 3 s
     live.forEach(function (l) {
       var n = still.matches ? l.n : started === null ? 0 : Math.min(l.n, Math.floor((now - started) / 1000 / l.every + 1e-6) + 1);

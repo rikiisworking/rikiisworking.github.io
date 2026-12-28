@@ -83,7 +83,7 @@
   h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 54px); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
   h3 { font-weight: 700; font-size: 20px; line-height: 1.45; letter-spacing: -.01em; }
   html[lang="ja"] h2 { line-height: 1.26; letter-spacing: -.02em; }
-  html[lang="ja"] :is(h2, h3, summary, .title, .lvl, .fact, .domains li, .points b) { word-break: auto-phrase; }
+  html[lang="ja"] :is(h2, h3, summary, .lead, .open, .small, .title, .lvl, .fact, .domains li, .points b) { word-break: auto-phrase; }
 
   /* ---------- Stage: the dots and their labels, behind the text ---------- */
   #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -94,7 +94,7 @@
   .nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; padding: 9px var(--g); background: var(--nav-bg, var(--bg)); color: var(--nav-ink, var(--ink)); font-weight: 500; }
   .nav a { text-decoration: none; padding: 10px 0; white-space: nowrap; }
   .brand { font-weight: 700; }
-  .nav-links { display: flex; gap: 26px; margin-left: auto; }
+  .nav-links { display: flex; gap: clamp(14px, 1.9vw, 26px); margin-left: auto; }
   .nav-links a:hover, .nav-links a.active { text-decoration: underline; text-decoration-thickness: 2px; }
   .lang { display: flex; border: 1.5px solid; border-radius: 99px; padding: 3px; }
   .lang button { font: inherit; font-size: 14px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
@@ -109,7 +109,8 @@
   .t > .lead { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.6; font-weight: 500; margin-top: 14px; }
   .p > p { margin-top: 22px; }
   .t .small { font-size: 14px; }
-  .t > .open { font-weight: 700; margin-top: 12px; word-break: auto-phrase; }
+  .nb { white-space: nowrap; }
+  .t > .open { font-weight: 700; margin-top: 12px; }
   .paper { display: none; }   /* print wording, for sentences that point at the dots */
   .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 210px); line-height: .88; letter-spacing: -.07em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .t > .big { margin-top: 0; max-width: none; }
@@ -212,8 +213,9 @@
   @media screen and (max-width: 860px) {
     .nav { flex-wrap: wrap; padding-bottom: 0; }
     .nav a { padding: 8px 0; }
-    .nav-links { order: 3; flex: 1 0 100%; gap: 9px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links { order: 3; flex: 1 0 100%; gap: 6px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
     .nav-links a { padding: 9px 0 11px; }
+    .nav-links .extra { display: none; }   /* no room for eight links */
     .t { width: auto; margin: 0 20px; justify-content: flex-end; padding: 0 0 30px; }
     .hero .t { padding-top: 116px; }   /* keeps the name below the two-row nav on low screens */
     .t > p { margin-top: 12px; }
@@ -229,7 +231,7 @@
     .stack-row, .intro, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
     .strengths, .trio { gap: 28px; }
   }
-  @media screen and (max-width: 860px) and (max-height: 700px) { .hero .small { display: none; } }
+  @media screen and (max-width: 860px) and (max-height: 700px) { .hero .small, .hero .extra { display: none; } }   /* GitHub and LinkedIn are in Contact too */
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
   /* ---------- Print: a plain A4 document without the dots ---------- */
@@ -283,8 +285,9 @@
     <a href="#impact"><span lang="en">Impact</span><span lang="ja">実績</span></a>
     <a href="#architecture"><span lang="en">Systems</span><span lang="ja">設計</span></a>
     <a href="#career"><span lang="en">Career</span><span lang="ja">経歴</span></a>
+    <a href="stories.html"><span lang="en">Stories</span><span lang="ja">ストーリー</span></a>
     <a href="#ai"><span lang="en">AI</span><span lang="ja">AI活用</span></a>
-    <a href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
+    <a class="extra" href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
     <a href="#about"><span lang="en">About</span><span lang="ja">人物</span></a>
     <a href="#contact"><span lang="en">Contact</span><span lang="ja">連絡先</span></a>
   </nav>
@@ -313,17 +316,18 @@
         <span lang="ja">Tech Lead／バックエンドの新しい機会を歓迎（ハイブリッド・リモート可）</span>
       </p>
       <p class="small">
-        <span lang="en">These 5,000 dots stand for the 5,000+ pairs I tracked in real time at Bisonai. Scroll, and the same dots turn into the numbers.</span>
-        <span lang="ja">流れている5,000個の点は、Bisonaiでリアルタイムに追跡していた5,000超のペアを表しています。スクロールすると、同じ点がそのまま数字になります。</span>
+        <span lang="en">These 5,000 dots are the 5,000+ trading pairs I tracked at Bisonai. Scroll, and they turn into the numbers.</span>
+        <span lang="ja">5,000個の点は、Bisonaiで追跡していた5,000超の取引ペア。スクロールすると、そのまま数字になります。</span>
       </p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com"><span lang="en">Get in touch</span><span lang="ja">お問い合わせ</span></a>
         <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
         <a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
+        <a href="stories.html"><span lang="en">Engineering stories</span><span lang="ja">開発ストーリー</span></a>
         <a lang="en" href="https://youtu.be/DqZnwZTHypI" target="_blank" rel="noopener">74-second video</a>
         <a lang="ja" href="https://youtu.be/pw2y9HHfPeM" target="_blank" rel="noopener">74秒の紹介動画</a>
-        <a href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="extra" href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
+        <a class="extra" href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
   </section>
@@ -355,7 +359,7 @@
   <!-- ================= ARCHITECTURE ================= -->
   <section class="scene" id="architecture" data-scene>
     <div class="t"><div class="p">
-      <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上のサービスから集め、1本にまとめて配る。</span></h2>
+      <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上の<wbr><span class="nb">サービスから集め、</span><wbr><span class="nb">1本にまとめて配る。</span></span></h2>
       <p>
         <span lang="en">Go collectors read external APIs, the platform processes the data, and NATS carries it to the delivery APIs. Order books peaked at <span class="num">~10 MB/s</span>.</span>
         <span lang="ja">Goのコレクターが外部APIから受け取り、加工したデータをNATSで伝送して配信します。オーダーブックはピーク時に<span class="num">約10MB/秒</span>です。</span>
@@ -395,7 +399,7 @@
     <div class="t"><div class="p">
       <h2>
         <span lang="en">From web tools to real-time data platforms</span>
-        <span lang="ja">Webツールからリアルタイムデータ基盤まで</span>
+        <span lang="ja">Webツールから<wbr><span class="nb">リアルタイム</span><wbr><span class="nb">データ基盤まで</span></span>
       </h2>
       <div class="jobs">
 
@@ -437,7 +441,7 @@
               <span class="period" data-from="2023.10" data-to="2026.01"><span lang="en">Oct 2023 – Jan 2026</span><span lang="ja">2023.10 – 2026.01</span></span>
             </div>
             <p class="title"><span lang="en">Tech Lead · Orakl Network &nbsp;/&nbsp; Backend Engineer · Datamaxi+</span><span lang="ja">Tech Lead・Orakl Network ／ バックエンドエンジニア・Datamaxi+</span></p>
-            <p class="about"><span lang="en">Blockchain infrastructure &amp; data platform · Singapore HQ · ~12 people · English-speaking team</span><span lang="ja">ブロックチェーンインフラ／データ基盤・シンガポール本社・約12名・英語環境</span></p>
+            <p class="about"><span lang="en">Blockchain infrastructure &amp; data platform · Singapore HQ · ~12 people · English-speaking team</span><span lang="ja">ブロックチェーンインフラ／データ基盤・本社シンガポール・約12名・英語環境</span></p>
             <p class="lede">
               <span lang="en">Designed and optimized high-load, low-latency data systems in Go, from external data collection and Pub/Sub to real-time delivery APIs, and led the technical direction of the Orakl Network team.</span>
               <span lang="ja">外部データ収集からPub/Sub、リアルタイム配信APIまで、Goによる高負荷・低レイテンシなデータ処理基盤を設計・最適化。Orakl Networkチームでは技術方針を主導しました。</span>
@@ -451,7 +455,8 @@
               <li>Prometheus</li>
             </ul>
             <ul class="list">
-              <li><span lang="en">Tech Lead of the Orakl Network team (<span class="num">3</span> engineers): set the technical direction and made the design decisions.</span><span lang="ja">Orakl Networkチーム（<span class="num">3名</span>）のTech Leadとして、技術方針と設計判断を主導。</span></li>
+              <li><span lang="en">Started the Node.js → Go migration on my own initiative. It led to my becoming Tech Lead of Orakl Network <span class="num">3–4 months</span> after joining. <a href="stories.html#go-migration">Read the migration story</a></span><span lang="ja">Orakl NetworkのNode.js→Go移行を自ら主導。この取り組みが評価され、入社<span class="num">3〜4か月</span>でTech Leadに就任。<a href="stories.html#go-migration">Goへの移行の話を読む</a></span></li>
+              <li><span lang="en">As Tech Lead of <span class="num">3</span> engineers including me, set the technical direction, made the design decisions and reviewed the team's pull requests, while spending about <span class="num">70%</span> of my time on development.</span><span lang="ja">自身を含む<span class="num">3名</span>のチームのTech Leadとして、技術方針と設計を決め、Pull Requestをレビュー。業務の<span class="num">約7割</span>は開発に充当。</span></li>
               <li><span lang="en">Broke goals into tasks, managed delivery, and reported resource usage and traffic.</span><span lang="ja">目標に合わせたタスク分担と進行管理、リソース使用量・トラフィックの報告を担当。</span></li>
               <li><span lang="en">Led bi-weekly client meetings for technical negotiation and reviews.</span><span lang="ja">2週間に一度のクライアントミーティングで、技術折衝とレビューを主導。</span></li>
             </ul>
@@ -562,8 +567,8 @@
             <p class="title"><span lang="en">Data Engineer / Software Engineer</span><span lang="ja">データエンジニア／ソフトウェアエンジニア</span></p>
             <p class="about"><span lang="en">Formerly Nowbusking</span><span lang="ja">旧 Nowbusking</span></p>
             <p class="lede">
-              <span lang="en">Built data infrastructure and CI/CD on AWS, and supported system migration after a company merger.</span>
-              <span lang="ja">AWS上のデータ基盤・CI/CD構築と、会社合併に伴うシステム移行支援を担当。</span>
+              <span lang="en">Built data infrastructure and CI/CD on AWS, and supported system migration after the company was acquired.</span>
+              <span lang="ja">AWS上のデータ基盤・CI/CD構築と、買収に伴うシステム移行支援を担当。</span>
             </p>
             <ul class="tags">
               <li>Python</li>
@@ -627,7 +632,7 @@
     <div class="t"><div class="p">
       <h2>
         <span lang="en">Building with AI agents, and verifying what they produce</span>
-        <span lang="ja">AIエージェントで開発し、その成果を検証する</span>
+        <span lang="ja">AIエージェントで<wbr><span class="nb">開発し、</span><wbr><span class="nb">その成果を</span><wbr><span class="nb">検証する</span></span>
       </h2>
       <p class="cert-line">
         <span lang="en">I passed <b>Claude Certified Architect – Foundations</b> (Anthropic, CCAR-F) in December 2026 with <span class="num">832 / 1000</span>. The pass mark is 720. Next: studying for CCAR-P.</span>
@@ -771,7 +776,7 @@
       </article>
       <article class="strength">
         <h3><span lang="en">I work in Japanese and English</span><span lang="ja">日本語・英語で働ける</span></h3>
-        <p><span lang="en">My day-to-day work in Tokyo is in Japanese, and at Bisonai I worked in an English-first team with a Singapore HQ.</span><span lang="ja">東京での日常業務は日本語で行っており、Bisonaiではシンガポール本社の英語環境で働いていました。</span></p>
+        <p><span lang="en">My day-to-day work in Tokyo is in Japanese, and at Bisonai I worked in an English-first team with a Singapore HQ.</span><span lang="ja">東京での日常業務は日本語で行っており、シンガポールに本社を置くBisonaiでは、英語を社内公用語とするチームで働いていました。</span></p>
       </article>
     </div>
   </section>
@@ -1048,7 +1053,7 @@
     canvas.width = W * dpr; canvas.height = H * dpr;
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
-    B = narrow ? { x: 20, y: top, w: W - 40, h: Math.max(130, Math.min(H * .45, textTop() - 14) - top) } : { x: W * .5, y: top, w: W * .46, h: H * .76 };
+    B = narrow ? { x: 20, y: top, w: W - 40, h: Math.max(90, Math.min(H * .45, textTop() - 14) - top) } : { x: W * .5, y: top, w: W * .46, h: H * .76 };
     var cols = Math.ceil(Math.sqrt(N * B.w / B.h)), step = B.w / cols;
     while (Math.ceil(N / cols) * step > B.h) step = B.w / ++cols;
     grid = { cols: cols, step: step };
