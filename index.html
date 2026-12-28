@@ -91,9 +91,9 @@
   h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 3.375em); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
   h3 { font-weight: 700; font-size: 1.25em; line-height: 1.45; letter-spacing: -.01em; }
   html[lang="ja"] h2 { line-height: 1.26; letter-spacing: -.02em; }
-  html[lang="ja"] :is(summary, .lvl, .fact, .points b) { word-break: auto-phrase; }
+  html[lang="ja"] :is(summary, .lvl, .points b) { word-break: auto-phrase; }
   /* Japanese headings break only at a <wbr> or a comma: Safari has no auto-phrase */
-  html[lang="ja"] :is(h2, h3, .lead, .open, .small, .title) { word-break: keep-all; overflow-wrap: anywhere; }
+  html[lang="ja"] :is(h2, h3, .lead, .open, .able, .small, .title) { word-break: keep-all; overflow-wrap: anywhere; }
 
   /* ---------- Stage: the dots and their labels, behind the text ---------- */
   #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }   /* above the grounds, below the text */
@@ -140,8 +140,10 @@
   .t .small { font-size: .875em; }
   .nb { white-space: nowrap; }
   .t > .open { font-weight: 700; margin-top: 12px; }
+  .t > .able { margin-top: 4px; }
   .paper { display: none; }   /* print wording, for sentences that point at the dots */
   .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 13.125em); line-height: .88; letter-spacing: -.07em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .big [lang="ja"] { letter-spacing: -.04em; }
   .t > .big { margin-top: 0; max-width: none; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
   .btns a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1.5px solid; border-radius: 99px; text-decoration: none; font-weight: 500; transition: background .2s, color .2s; }
@@ -214,9 +216,7 @@
   .chips .main { font-weight: 800; }
   .chips .tag { font-weight: 500; font-size: 15px; letter-spacing: 0; }
   .also { display: flex; flex-wrap: wrap; gap: 2px 18px; align-self: center; }
-  .intro { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 36px 6vw; margin-top: 36px; align-items: start; }
-  .summary { font-size: clamp(17px, 1.35vw, 1.25em); }
-  .fact { padding: 10px 0; border-top: 1px solid #9CCBD8; font-weight: 500; }
+  .summary { margin-top: 36px; max-width: 46em; font-size: clamp(17px, 1.35vw, 1.25em); }
   .strengths, .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 5vw; margin-top: 70px; }
   .strength { border-top: 2px solid; padding-top: 18px; }
   .strength h3 { font-size: clamp(21px, 1.9vw, 1.8125em); line-height: 1.35; }
@@ -253,6 +253,7 @@
     .dots #interval .rest { display: none; }   /* the line under the buttons says it, and the dots need the room */
     .dots #interval .big { font-size: 64px; margin-bottom: 8px; } html.dots[lang] #interval h2 { font-size: clamp(16px, 5vw, 30px); }
     html[lang="ja"] h2 { font-size: clamp(22px, 6.6vw, 40px); }
+    html[lang="ja"] #contact h2 { font-size: clamp(24px, 8vw, 40px); }   /* one line, so the @ has room */
     .long { padding-bottom: 0; } #architecture { min-height: 0; }
     :is(.long, #architecture) .t { position: relative; padding: var(--stage, 52vh) 0 0; }   /* --stage: where the dots end, set by the script */
     :is(.long, #architecture) .p { width: calc(100% + 40px); margin: 0 -20px; padding: 26px 20px 60px; background: var(--bg); }   /* long text scrolls over the dots on a panel */
@@ -260,13 +261,22 @@
     .dots .scene:not(.long, #architecture) .t { clip-path: inset(0 -20px); }
     .dots .scene:not(.long, #architecture) .t > :first-child { position: relative; align-self: stretch; }
     .dots .scene:not(.long, #architecture) .t > :first-child::before { content: ""; position: absolute; z-index: -1; inset: -8px -20px -100vh -40px; background: var(--bg); }
+    #contact { overflow: clip; }   /* the panel above would add empty scroll below the footer */
+    #architecture .t { justify-content: flex-start; }
     .lb { font-size: 12px; } .lb b { font-size: 14px; }
     .band { padding-top: 124px; }
-    .stack-row, .intro, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
+    .stack-row, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
     .strengths, .trio { gap: 28px; }
   }
-  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .small, #contact .extra { display: none; } }   /* room for the dots */
+  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .small, .hero .extra, #contact .extra { display: none; } }   /* room for the dots */
   @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + h2 + p, #contact a[href*="youtu.be"] { display: none; } }   /* the story has the first; the second would push the heading under the nav */
+  @media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: 16px; } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } }   /* a phone held sideways: room for the dots */
+  @media screen and (max-width: 369px) { .nav-links { font-size: 12.5px; } }
+  @media screen and (max-width: 345px) { .nav-links a[href="#about"] { display: none; } }   /* only six links fit */
+  /* Low screens: keep the buttons in view, and on phones leave room for the dots (Stories is in the nav) */
+  @media screen and (max-height: 720px) { .hero :is(.small, .extra) { display: none; } }
+  @media screen and (min-width: 861px) and (max-height: 720px) { .hero .t { padding: 72px 0 24px; } }
+  @media screen and (max-width: 860px) and (max-height: 720px) { .hero .btns a[href="stories.html"] { display: none; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
   /* ---------- Print: a plain A4 document without the dots ---------- */
@@ -282,7 +292,7 @@
     .t, .long .t, #architecture .t { position: static; min-height: 0; width: auto; margin: 0; padding: 0; display: block; }
     .p { width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; }
     .small, .about, .note, .tags li, .meta, .badge, .foot, .period, .job .title { font-size: 9pt !important; } .points b { font-size: 10pt; }
-    .sub-label { break-after: avoid; } #languages, .intro { break-inside: avoid; } .job-head, .job .title { break-after: avoid; }
+    .sub-label { break-after: avoid; } #languages, .summary { break-inside: avoid; } .job-head, .job .title { break-after: avoid; }
     .js .jobs .job { opacity: 1; }
     h1 { font-size: 34pt; margin: 0; } h1 br { display: none; }
     h2, #contact h2 { font-size: 16pt; break-after: avoid; }
@@ -294,10 +304,9 @@
     .jobs { margin-top: 12px; } .job { padding: 12px 0; }
     .practices { margin-top: 14px; } .practice, .stack-row { padding: 8px 0; }
     .band { background: none; padding: 0 0 18px; }
-    .stack, .intro, .strengths, .trio { margin-top: 12px; gap: 12px 24px; }
-    .stack-row { grid-template-columns: 1fr 4fr; } .intro { grid-template-columns: 1.6fr 1fr; } .strengths, .trio { grid-template-columns: repeat(3, 1fr); }
+    .stack, .summary, .strengths, .trio { margin-top: 12px; gap: 12px 24px; }
+    .stack-row { grid-template-columns: 1fr 4fr; } .strengths, .trio { grid-template-columns: repeat(3, 1fr); }
     .chips { font-size: 11pt; letter-spacing: 0; } .summary, .points li { font-size: 9.5pt; }
-    .fact { padding: 3px 0; }
     .points li { padding: 8px 0; } .list li { margin-top: 4px; } .tags, .list { margin-top: 9px; }
     .points li, .practice, .strength, .lang-item, .stack-row, .job-head { break-inside: avoid; }
     .btns { margin-top: 10px; }
@@ -354,6 +363,10 @@
         <span lang="en">Open to new Tech Lead and backend roles, hybrid or remote.</span>
         <span lang="ja">テックリード／バックエンドの<wbr>新しい<wbr>機会を<wbr>歓迎<wbr>（ハイブリッド・リモート可）</span>
       </p>
+      <p class="able" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務">
+        <span lang="en">Japanese, English and Korean. Japan work visa valid until 2031.</span>
+        <span lang="ja">日本語・英語・韓国語<wbr>／就労ビザ<wbr><span class="extra">（技術・人文知識・国際業務）</span><wbr>2031年まで</span>
+      </p>
       <p class="small">
         <span lang="en">These 5,000 dots are the 5,000+ trading pairs I tracked at Bisonai. Scroll, and they turn into the numbers.</span>
         <span lang="ja">5,000個の<wbr>点は、<wbr>Bisonaiで<wbr>追跡していた<wbr>5,000超の<wbr>取引ペア。<wbr>スクロールで<wbr>数字に<wbr>変わります。</span>
@@ -370,7 +383,7 @@
   <!-- ================= IMPACT: 1 dot = 1 ms ================= -->
   <section class="scene" id="impact" data-scene>
     <div class="t">
-      <p class="big">~5 s</p>
+      <p class="big"><span lang="en">~5 s</span><span lang="ja">約5秒</span></p>
       <h2 class="screen"><span lang="en">Each dot is one millisecond.</span><span lang="ja">1つの<wbr>点が、<wbr>1ミリ秒。</span></h2>
       <h2 class="paper"><span lang="en">API response time, before</span><span lang="ja">API応答時間<wbr>（改善前）</span></h2>
       <p>
@@ -385,8 +398,8 @@
       <h2 class="screen"><span lang="en">700–800 of them are left.</span><span lang="ja">残ったのは、<wbr>700〜800個。</span></h2>
       <h2 class="paper"><span lang="en">API response time, after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
       <p>
-        <span lang="en">I timed each stage, traced the delay to lock contention, and added a concurrent data structure and caching. The same API then responded in 700–800 ms. <a href="stories.html#api-response">How I cut the wait</a></span>
-        <span lang="ja">段階ごとに計測してロック競合を突き止め、並行アクセス向けのデータ構造とキャッシュを導入。同じAPIが700〜800msで返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
+        <span lang="en">I split one lock into many, timed each stage to find the contention that was left, and added caching. The same API then responded in 700–800 ms. <a href="stories.html#api-response">How I cut the wait</a></span>
+        <span lang="ja">一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入し、同じAPIが700〜800msで返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
       </p>
     </div>
   </section>
@@ -518,8 +531,8 @@
               </summary>
               <ul class="points">
                 <li><b><span lang="en">API optimization</span><span lang="ja">API最適化</span></b>
-                  <span lang="en">Cut a high-load endpoint from ~5 s to 700–800 ms (<span class="num">≈85%</span>) by tracing lock contention and adding a concurrent data structure and caching. Moved some REST APIs to Server-Sent Events, which reduced API calls and server load.</span>
-                  <span lang="ja">高負荷エンドポイントの応答時間を約5秒から700〜800msへ短縮（<span class="num">約85%改善</span>）。ロック競合を突き止め、並行アクセス向けのデータ構造とキャッシュを導入。一部のREST APIはSSEへ移行し、APIコール数とサーバー負荷を削減。</span>
+                  <span lang="en">Cut a high-load endpoint from ~5 s to 700–800 ms (<span class="num">≈85%</span>) by splitting one lock into many, timing each stage to find the contention that was left, and adding caching. Moved some REST APIs to Server-Sent Events, which reduced API calls and server load.</span>
+                  <span lang="ja">高負荷エンドポイントの応答時間を約5秒から700〜800msへ短縮（<span class="num">約85%改善</span>）。一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入。一部のREST APIはSSEへ移行し、APIコール数とサーバー負荷を削減。</span>
                   <a class="more" href="stories.html#api-response"><span lang="en">Read how I cut the wait →</span><span lang="ja">API改善の話を読む →</span></a></li>
                 <li><b><span lang="en">Pipeline latency</span><span lang="ja">データパイプライン遅延改善</span></b>
                   <span lang="en">Cut processing latency from 5–10 minutes to 5–10 seconds (<span class="num">30–120×</span>): isolated the delay to server-to-server transfer, batched and compressed messages and parallelized NATS consumers, then spotted a throughput plateau on monitoring graphs and worked with the infra engineer to fix a bandwidth-limit setting.</span>
@@ -788,16 +801,13 @@
       <span lang="en">What I bring to a team</span>
       <span lang="ja">チームに<wbr>貢献できること</span>
     </h2>
-    <div class="intro">
-      <p class="summary">
-        <span lang="en">I've been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and several AI agents and models review every change before I check the final code myself and ship it.</span>
-        <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIの応答時間を約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、テックリードとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
-      </p>
-      <p class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><span lang="en">Japan work visa · valid until 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></p>
-    </div>
+    <p class="summary">
+      <span lang="en">I've been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and several AI agents and models review every change before I check the final code myself and ship it.</span>
+      <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIの応答時間を約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、テックリードとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
+    </p>
     <div class="strengths">
       <article class="strength">
-        <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅い<wbr>システムを<wbr>速くし、<wbr>数字で<wbr>示す</span></h3>
+        <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅い<wbr>システムを<wbr>速くし、<wbr>数字で示す</span></h3>
         <p><span lang="en">An API cut from <span class="num">~5 s</span> to <span class="num">700–800 ms</span>, a data pipeline from minutes to seconds, and a Redis → NATS migration checked with internal benchmarks.</span><span lang="ja">APIを<span class="num">約5秒</span>から<span class="num">700〜800ms</span>へ、データパイプラインを分単位から秒単位へ短縮。Redis → NATS移行の効果も内部ベンチマークで確認しました。</span></p>
       </article>
       <article class="strength">
@@ -1001,6 +1011,8 @@
   }
   function settle(v, goal, k) { v += (goal - v) * k; return Math.abs(goal - v) < .002 ? goal : v; }
 
+  function examCell(B) { return Math.min(B.w * .8 / 25, B.h / 40); }   // .8 leaves room for the labels
+
   var SCENES = [
     // 15 streams fall and merge into one
     function (i, t) {
@@ -1068,7 +1080,7 @@
     },
     // Exam score: 1,000 cells, five dots on each
     function (i) {
-      var n = i % 1000, d = Math.min(B.w / 25, B.h / 40);
+      var n = i % 1000, d = examCell(B);
       o[0] = B.x + (B.w - d * 25) / 2 + (n % 25 + .5) * d;
       o[1] = B.y + (Math.floor(n / 25) + .5) * d;
       o[2] = n < SCORE ? 1 : 0; o[3] = d * .6;
@@ -1099,8 +1111,9 @@
     j.label = l.el; l.el.classList.add('job-name'); l.dy = '-100%';
     l.at = function () { return [BOXES[5].x, j.y - (narrow ? 3 : 7)]; };
   });
-  label(6, .86, .72, '<span lang="en">Pass 720</span><span lang="ja">合格 720</span>', true);
-  label(6, .86, SCORE / 1000, '<b>' + SCORE + '</b>', true);
+  [[720, '<span lang="en">Pass 720</span><span lang="ja">合格 720</span>'], [SCORE, '<b>' + SCORE + '</b>']].forEach(function (e) {
+    label(6, 0, 0, e[1], true).at = function () { var B = BOXES[6], d = examCell(B); return [B.x + (B.w + d * 25) / 2 + 14, B.y + d * 40 * e[0] / 1000]; };
+  });
 
   // Node names: above A and below B, or above both on phones
   var nodeLabels = [0, 1].map(function (k) {
@@ -1275,6 +1288,8 @@
     // Colours belong to the ground under a dot: above the edge of the next scene, or below it
     var tops = scenes.map(function (s) { return s.getBoundingClientRect().top; }), up = 0;
     tops.forEach(function (y, i) { if (y <= 0) up = i; });
+    // On phones the text of the last scene covers the top, so the dots come up with the next one. Scene 2 keeps the dots of scene 1 in place
+    var rise = function (k) { return narrow && k !== 2 ? Math.max(0, tops[k]) : 0; }, riseA = rise(a), riseB = rise(b);
     var down = Math.min(scenes.length - 1, up + 1), edge = down > up ? tops[down] : H;
     updateNav();
 
@@ -1284,11 +1299,11 @@
       [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-(time % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
         var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
-        if (m < 1) { B = BOXES[a]; SCENES[a](i, time); } else { B = BOXES[b]; SCENES[b](i, time); }
+        if (m < 1) { B = BOXES[a]; SCENES[a](i, time); o[1] += riseA; } else { B = BOXES[b]; SCENES[b](i, time); o[1] += riseB; }
         var x = o[0], y = o[1], h = o[2], s = o[3];
         if (m > 0 && m < 1) {
           var bend = Math.sin(m * Math.PI) * (a === 1 ? 6 : 46);
-          B = BOXES[b]; SCENES[b](i, time);
+          B = BOXES[b]; SCENES[b](i, time); o[1] += riseB;
           x = mix(x, o[0], m) + BEND[i * 2] * bend;
           y = mix(y, o[1], a === 1 ? m * m : m) + BEND[i * 2 + 1] * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
@@ -1314,6 +1329,7 @@
       l.el.style.opacity = v;
       if (!v) return;
       var at = l.at ? l.at() : [B.x + l.x * B.w, B.y + l.y * B.h];
+      at[1] += rise(l.scene);
       l.el.style.color = css(PALETTE[at[1] < edge ? up : down][1]);
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + l.dx + ',' + l.dy + ')';
     });
