@@ -347,8 +347,8 @@
     <div class="t"><div class="p">
       <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上のサービスから集め、1本にまとめて配る。</span></h2>
       <p>
-        <span lang="en">Go collectors read external APIs, NATS carries the data, and the platform aggregates and delivers it. Order books peaked at <span class="num">~10 MB/s</span>.</span>
-        <span lang="ja">Goのコレクターが外部APIから受け取り、NATSで伝送し、集約して配信します。オーダーブックはピーク時に<span class="num">約10MB/秒</span>です。</span>
+        <span lang="en">Go collectors read external APIs, the platform processes the data, and NATS carries it to the delivery APIs. Order books peaked at <span class="num">~10 MB/s</span>.</span>
+        <span lang="ja">Goのコレクターが外部APIから受け取り、加工したデータをNATSで伝送して配信します。オーダーブックはピーク時に<span class="num">約10MB/秒</span>です。</span>
       </p>
       <p>
         <span lang="en">Pipeline latency fell from 5–10 minutes to 5–10 seconds, <span class="num">30–120×</span> faster. I batched and compressed messages, then worked with the infra engineer to fix a transfer-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
@@ -356,14 +356,14 @@
       </p>
       <ol class="flow">
         <li><b><span lang="en">Sources</span><span lang="ja">ソース</span></b> <span aria-hidden="true"><span lang="en">15+ services</span><span lang="ja">15以上のサービス</span></span> <em><span lang="en">External APIs</span><span lang="ja">外部API</span>: <span lang="en">15+ services · 5,000+ pairs · RPC nodes</span><span lang="ja">15以上のサービス・5,000超のペア・RPCノード</span></em></li>
-        <li><b><span lang="en">Collect</span><span lang="ja">収集</span></b> <span aria-hidden="true"><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span></span> <em><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span>: <span lang="en">WebSocket / REST fetchers, batched RPC</span><span lang="ja">WebSocket / RESTフェッチャー、RPCバッチ化</span></em></li>
+        <li><b><span lang="en">Collect</span><span lang="ja">収集</span></b> <span aria-hidden="true"><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span></span> <em><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span>: <span lang="en">order books and balances, with batched RPC requests</span><span lang="ja">オーダーブック・残高の収集、RPCバッチ化</span></em></li>
+        <li><b><span lang="en">Process</span><span lang="ja">処理</span></b> <span aria-hidden="true"><span lang="en">Order books, balances</span><span lang="ja">オーダーブック・残高</span></span> <em><span lang="en">Market data</span><span lang="ja">市場データ</span>: <span lang="en">order books, price gaps, balances and token transfers</span><span lang="ja">オーダーブック・価格差・残高・トークン移動</span></em></li>
         <li><b><span lang="en">Transport</span><span lang="ja">伝送</span></b> <span aria-hidden="true">NATS Pub/Sub</span> <em>NATS Pub/Sub: <span lang="en">Protobuf payloads (migrated from Redis / JSON)</span><span lang="ja">Protobufペイロード（Redis / JSONから移行）</span></em></li>
-        <li><b><span lang="en">Process</span><span lang="ja">処理</span></b> <span aria-hidden="true"><span lang="en">VWAP, two nodes</span><span lang="ja">VWAP・分散集約</span></span> <em><span lang="en">Aggregation</span><span lang="ja">集約</span>: <span lang="en">VWAP, distributed aggregation, balance tracking</span><span lang="ja">VWAP・分散集約・残高監視</span></em></li>
-        <li><b><span lang="en">Serve</span><span lang="ja">配信</span></b> <span aria-hidden="true">REST + SSE</span> <em><span lang="en">Delivery API</span><span lang="ja">配信API</span>: <span lang="en">REST + Server-Sent Events, pull-based feeds</span><span lang="ja">REST + SSE、プル型データフィード</span></em></li>
+        <li><b><span lang="en">Serve</span><span lang="ja">配信</span></b> <span aria-hidden="true">REST, SSE, WebSocket</span> <em><span lang="en">Delivery API</span><span lang="ja">配信API</span>: <span lang="en">REST, Server-Sent Events and WebSocket</span><span lang="ja">REST・SSE・WebSocket</span></em></li>
       </ol>
       <p class="small">
-        <span lang="en">Run on FreeBSD jails with Prometheus, Grafana and nginx Blue-Green deploys. A simplified view of the platform behind Orakl Network and Datamaxi+ at Bisonai.</span>
-        <span lang="ja">運用はFreeBSD jail、Prometheus、Grafana、nginxのBlue-Greenデプロイ。Bisonai（Orakl Network / Datamaxi+）のデータ基盤を簡略化した図です。</span>
+        <span lang="en">Run on FreeBSD jails with Prometheus, Grafana and nginx Blue-Green deploys. A simplified view of Datamaxi+, the market data service I worked on at Bisonai.</span>
+        <span lang="ja">運用はFreeBSD jail、Prometheus、Grafana、nginxのBlue-Greenデプロイ。Bisonaiで担当した市場データサービス、Datamaxi+の構成を簡略化した図です。</span>
       </p>
     </div></div>
   </section>
@@ -373,8 +373,8 @@
       <h2 class="screen"><span lang="en">This pulse is the price update interval.</span><span lang="ja">この鼓動が、価格の更新間隔です。</span></h2>
       <h2 class="paper"><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
       <p>
-        <span lang="en">It used to be 15 seconds. Moving aggregation off the blockchain let two nodes talk to each other directly and agree on the price. If one stops, the other keeps serving.</span>
-        <span lang="ja">以前は15秒でした。集約をブロックチェーンの外へ移し、2つのノードが直接通信して価格を決めます。片方が止まっても、もう片方が配信を続けます。</span>
+        <span lang="en">On Orakl Network, it used to be 15 seconds. Moving aggregation off the blockchain let two nodes talk to each other directly and agree on the price. If one stops, the other keeps serving.</span>
+        <span lang="ja">Orakl Networkでは、以前は15秒でした。集約をブロックチェーンの外へ移し、2つのノードが直接通信して価格を決めます。片方が止まっても、もう片方が配信を続けます。</span>
       </p>
       <p><a href="stories.html#off-chain"><span lang="en">Read the off-chain story</span><span lang="ja">オフチェーン化の話を読む</span></a></p>
     </div>
@@ -929,17 +929,17 @@
     },
     // 750 stay, the rest fall out of the page
     function (i, t) { SCENES[1](i, t); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; },
-    // The pipeline: sources, collectors, one bus, aggregation, delivery
+    // The pipeline: sources, collectors, processing, one bus, delivery
     function (i, t) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], u = (a + t * (.03 + .012 * b)) % 1;
       var x0 = narrow ? W * .38 : B.x + B.w * .29, w = B.x + B.w - x0, bus = x0 + w * c;
       var collector = x0 + w * (i % 5 + .5) / 5 + (c - .5) * w * .045, merged = x0 + w / 2 + (c - .5) * w * .11, y = u * 4;
       o[0] = y < 1 ? mix(x0 + w * (i % 15 + .5) / 15 + (c - .5) * 4, collector, ease(.15, .85, y))
-        : y < 2 ? mix(collector, bus, ease(.35, .95, y - 1))
-        : y < 3 ? mix(bus, merged, ease(.05, .8, y - 2))
-        : mix(merged, x0 + w * (i % 9 + .5) / 9 + (b - .5) * 5, ease(.2, .9, y - 3));
+        : y < 2 ? mix(collector, merged, ease(.2, .95, y - 1))
+        : y < 3 ? mix(merged, bus, ease(.25, .95, y - 2))
+        : mix(bus, x0 + w * (i % 9 + .5) / 9 + (b - .5) * 5, ease(.1, .85, y - 3));
       o[1] = B.y + B.h * u; o[2] = 0; o[3] = narrow ? 2.2 : 3.1;
-      if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); o[1] = B.y + B.h * (.5 + (b - .5) * .012); o[2] = 1; }
+      if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); o[1] = B.y + B.h * (.75 + (b - .5) * .012); o[2] = 1; }
     },
     // Two nodes that beat every 400 ms and talk to each other
     function (i, t) {
