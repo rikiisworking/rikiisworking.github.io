@@ -718,7 +718,7 @@
     return { el: el, pin: el.querySelector('.pin'), canvas: canvas, g: canvas.getContext('2d'), draw: DRAW[canvas.dataset.draw], k: null };
   });
 
-  // One real minute: an update every 15 s next to one every 400 ms
+  // One real minute: an update every 15 s next to one every 400 ms. Both start with an update at 0 s
   var live = $$('.live').map(function (el) {
     var box = el.querySelector('.cells'), every = +box.dataset.every, n = 60 / every;
     for (var i = 0; i < n; i++) box.appendChild(document.createElement('i'));
@@ -728,7 +728,7 @@
     var r = liveBox.getBoundingClientRect(), seen = r.top < innerHeight * .6 && r.bottom > innerHeight * .25;
     if (!seen) started = null; else if (started === null || now - started > 63000) started = now;   // hold the full minute for 3 s
     live.forEach(function (l) {
-      var n = still.matches ? l.n : started === null ? 0 : Math.min(l.n, Math.floor((now - started) / 1000 / l.every + 1e-6));
+      var n = still.matches ? l.n : started === null ? 0 : Math.min(l.n, Math.floor((now - started) / 1000 / l.every + 1e-6) + 1);
       if (n === l.shown) return;
       l.cells.forEach(function (c, i) { c.classList.toggle('on', i < n); });
       l.shown = n; l.count.textContent = n;
