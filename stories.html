@@ -70,6 +70,7 @@
   a { color: inherit; text-underline-offset: 4px; }
   svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+  main :is(a, summary), footer a { scroll-margin-top: 120px; }   /* tabbing backwards must not stop under the fixed nav */
 
   h1 { font-weight: 800; font-size: clamp(46px, min(9.3vw, 17vh), 170px); line-height: .92; letter-spacing: -.055em; margin-left: -.04em; }
   h2 { font-weight: 700; font-size: clamp(25px, min(2.7vw, 4.6vh), 44px); line-height: 1.18; letter-spacing: -.03em; text-wrap: balance; }
@@ -367,7 +368,7 @@
         <div class="lead">
           <p class="what">Orakl Network · Node.js → Go</p>
           <p class="nums"><span class="was"><span lang="en">100%</span><span lang="ja">100%</span></span> <span class="now"><span lang="en">~30%</span><span lang="ja">約30%</span></span></p>
-          <p class="unit"><span lang="en">Memory use, with the Node.js version as 100%</span><span lang="ja">メモリ使用量（移行前を100%とした比較）</span></p>
+          <p class="unit"><span lang="en">Memory use. 100% is the Node.js version before the leak built up</span><span lang="ja">メモリ使用量（移行前の、リークが蓄積する前の値を100%とした比較）</span></p>
         </div>
         <figure class="play">
             <div class="stage"><canvas data-draw="leak" aria-hidden="true"></canvas></div>
@@ -392,6 +393,8 @@
         <div class="part-body">
           <p lang="en">I first upgraded Node.js and the library, then went through the GitHub issues. Many other users were restarting their way around the same problem, so I concluded that the real fix was to change the language and the underlying libraries together.</p>
           <p lang="ja">まずNode.jsとライブラリのバージョンを上げ、GitHubのIssueも調べました。同じ問題を再起動でしのいでいる利用者が多く、言語も基盤ライブラリもまとめて移行するのが根本的な解決策だと考えました。</p>
+          <p lang="en">I could have replaced only the library. But a new project at the company had just started using Go, so I also saw this as a chance to modernize: beyond stopping the leak, I wanted a system that would be easier to maintain and perform better in the long run.</p>
+          <p lang="ja">ライブラリだけを入れ替える方法もありました。ただ、ちょうど社内の新規プロジェクトでもGoを使い始めており、モダナイゼーションの機会でもあると考えました。リークを止めるだけでなく、長期的な保守性と性能まで改善したかったからです。</p>
           <p lang="en">I chose Go because its static typing felt close to TypeScript, it handles concurrency well, and I judged that the move could be done quickly. I had no professional Go experience, so I learned from the official docs and from Go code in another project at the company. Nobody had assigned me this work, so I showed the CTO a working branch and got approval.</p>
           <p lang="ja">Goを選んだのは、TypeScriptに近い静的型付けで、並行処理に強く、短期間で移行できると判断したからです。Goの実務経験はなかったため、公式ドキュメントと社内の別プロジェクトのコードを参考にしました。指示を受けた仕事ではなかったので、実際に動くブランチをCTOに見せて承認を得ました。</p>
         </div>
@@ -418,8 +421,8 @@
       <div class="part">
         <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
         <div class="part-body">
-          <p lang="en">The leak was gone, memory use fell to about 30% of the previous level, and the system was more stable at peak. I then rewrote the README and ran short knowledge-sharing sessions, and the team moved to Go as well. This work led to my becoming Tech Lead 3–4 months after joining.</p>
-          <p lang="ja">メモリリークは解消し、メモリ使用量は移行前の約30%になり、ピーク時の安定性も改善しました。その後、READMEを全面的に書き直し、短い勉強会も開いて、チームもGoで開発するようになりました。この成果をきっかけに、入社3〜4か月でテックリードを任されました。</p>
+          <p lang="en">The leak was gone, memory use fell to about 30% of what the old system used before the leak built up, and the system was more stable at peak. I then rewrote the README and ran short knowledge-sharing sessions, and the team moved to Go as well. This work led to my becoming Tech Lead 3–4 months after joining.</p>
+          <p lang="ja">メモリリークは解消し、メモリ使用量は、移行前のリークが蓄積する前の値と比べても約30%になり、ピーク時の安定性も改善しました。その後、READMEを全面的に書き直し、短い勉強会も開いて、チームもGoで開発するようになりました。この成果をきっかけに、入社3〜4か月でテックリードを任されました。</p>
         </div>
       </div>
       <div class="part">
@@ -715,18 +718,20 @@
   // Each picture gets its canvas context and size, k = 0 (before) to 1 (after), and the seconds since the last frame
   var DRAW = {
     // Memory over time. The leak climbs until a restart clears it; the Go version moves in from the right, flat at 30%
+    // Memory columns. The lowest one, before the leak builds up, is the 100% that ~30% is compared with
     leak: function (c, k, dt) {
+      var LOW = .48;
       var g = c.g, step = c.w / (c.w < 500 ? 36 : 54), cols = Math.ceil(c.w / step) + 1, rows = (c.h - 30) / step, period = 17;
       c.t = (c.t === undefined ? 5 : c.t) + dt * 5;
       var first = Math.floor(c.t), off = c.t - first, edge = mix(cols + 7, -9, k), dark = [], light = [];
       for (var j = 0; j <= cols; j++) {
-        var go = ease(0, 7, j - off - edge), leak = .2 + .8 * ((first + j) % period) / (period - 1), top = mix(leak, .3, go) * rows;
+        var go = ease(0, 7, j - off - edge), leak = LOW + (1 - LOW) * ((first + j) % period) / (period - 1), top = mix(leak, LOW * .3, go) * rows;
         for (var r = 0; r < top; r++) (go > .5 ? light : dark).push((j - off + .5) * step, c.h - (r + .5) * step, step * .36 * Math.min(1, top - r));
       }
       dots(g, '#2A0903', dark); dots(g, '#FFFFFF', light);
       g.font = '700 17px Onest, sans-serif'; g.fillStyle = '#2A0903';
       g.globalAlpha = 1 - ease(.45, .8, k); g.textAlign = 'left'; g.fillText('Node.js', 0, 15);
-      g.globalAlpha = ease(.55, .9, k); g.textAlign = 'right'; g.fillText('Go', c.w, c.h - .3 * rows * step - 16);
+      g.globalAlpha = ease(.55, .9, k); g.textAlign = 'right'; g.fillText('Go', c.w, c.h - LOW * .3 * rows * step - 16);
       g.globalAlpha = 1;
     },
     // Data moving between two servers. The limit is a gap in a wall: narrow at first, then opened

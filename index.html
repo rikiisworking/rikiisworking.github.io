@@ -78,13 +78,14 @@
   a { color: inherit; text-underline-offset: 4px; }
   svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+  main :is(a, summary), footer a { scroll-margin-top: 120px; }   /* tabbing backwards must not stop under the fixed nav */
   .num { font-weight: 700; }
 
   h1 { font-weight: 800; font-size: clamp(58px, min(9.6vw, 18vh), 156px); line-height: .88; letter-spacing: -.055em; margin-left: -.05em; }
   h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 54px); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
   h3 { font-weight: 700; font-size: 20px; line-height: 1.45; letter-spacing: -.01em; }
   html[lang="ja"] h2 { line-height: 1.26; letter-spacing: -.02em; }
-  html[lang="ja"] :is(h2, h3, summary, .lead, .open, .small, .title, .lvl, .fact, .domains li, .points b) { word-break: auto-phrase; }
+  html[lang="ja"] :is(h2, h3, summary, .lead, .open, .small, .title, .lvl, .fact, .points b) { word-break: auto-phrase; }
 
   /* ---------- Stage: the dots and their labels, behind the text ---------- */
   #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -178,10 +179,6 @@
 
   /* ---------- AI ---------- */
   .cert-line { margin-top: 20px; }
-  .domains { margin-top: 22px; }
-  .domains li { margin-top: 10px; }
-  .d-top { display: flex; justify-content: space-between; gap: 16px; font-weight: 500; }
-  .domains i { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--sun); }
   .practices { margin-top: 44px; }
   .practice { padding: 20px 0 24px; border-top: 1.5px solid; }
   .practice p { margin-top: 8px; }
@@ -276,7 +273,7 @@
     .chips { font-size: 11pt; letter-spacing: 0; } .summary, .points li { font-size: 9.5pt; }
     .fact { padding: 3px 0; }
     .points li { padding: 8px 0; } .list li { margin-top: 4px; } .tags, .list { margin-top: 9px; }
-    .points li, .practice, .strength, .lang-item, .stack-row, .domains li, .job-head { break-inside: avoid; }
+    .points li, .practice, .strength, .lang-item, .stack-row, .job-head { break-inside: avoid; }
     .btns { margin-top: 10px; }
     .btns a { border: 0; padding: 0 20px 0 0; min-height: 0; background: none !important; color: inherit !important; }
     .btns a[href^="http"]::after { content: attr(href); margin-left: 6px; font-size: 8pt; font-weight: 400; }
@@ -403,8 +400,8 @@
       <h2 class="screen"><span lang="en">This pulse is the price update interval.</span><span lang="ja">この鼓動が、価格の更新間隔です。</span></h2>
       <h2 class="paper"><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
       <p>
-        <span lang="en">On Orakl Network, it used to be 15 seconds. Moving aggregation off the blockchain let two nodes talk to each other directly and agree on the price. If one stops, the other keeps serving.</span>
-        <span lang="ja">Orakl Networkでは、以前は15秒でした。集約をオフチェーンへ移したことで、2つのノードが直接通信して価格を決められるようになりました。片方が止まっても、もう片方が配信を続けます。</span>
+        <span lang="en">On Orakl Network, it used to be 15 seconds. Moving aggregation off the blockchain let two nodes exchange prices directly: the leader takes the median, and each node signs it. If one stops, the other keeps serving.</span>
+        <span lang="ja">Orakl Networkでは、以前は15秒でした。集約をオフチェーンへ移したことで、2つのノードが価格を直接交換できるようになりました。リーダーが中央値を算出し、各ノードが署名します。片方が止まっても、もう片方が配信を続けます。</span>
       </p>
       <p><a href="stories.html#off-chain"><span lang="en">Read the off-chain story</span><span lang="ja">オフチェーン化の話を読む</span></a></p>
     </div>
@@ -473,7 +470,7 @@
             <ul class="list">
               <li><span lang="en">Started the Node.js → Go migration on my own initiative. It led to my becoming Tech Lead of Orakl Network <span class="num">3–4 months</span> after joining. <a href="stories.html#go-migration">Read the migration story</a></span><span lang="ja">Orakl NetworkのNode.js→Go移行を自ら主導。この取り組みが評価され、入社<span class="num">3〜4か月</span>でテックリードに就任。<a href="stories.html#go-migration">Goへの移行の話を読む</a></span></li>
               <li><span lang="en">As Tech Lead of <span class="num">3</span> engineers including me, set the technical direction, made the design decisions and reviewed the team's pull requests, while spending about <span class="num">70%</span> of my time on development.</span><span lang="ja">自身を含む<span class="num">3名</span>のチームのテックリードとして、技術方針と設計を決め、Pull Requestをレビュー。業務の<span class="num">約7割</span>は開発に充当。</span></li>
-              <li><span lang="en">Broke goals into tasks, managed delivery, and reported resource usage and traffic.</span><span lang="ja">目標に合わせたタスク配分と進行管理、リソース使用量・トラフィックの報告を担当。</span></li>
+              <li><span lang="en">Split the work into tasks of roughly <span class="num">600</span> changed lines and shared them out, so that each member also got to know the product better. Managed delivery and reported resource usage and traffic.</span><span lang="ja">コード変更<span class="num">600行</span>程度を目安に作業をタスクへ分割して配分し、メンバーがプロダクトへの理解を深められるよう支援。進行管理と、リソース使用量・トラフィックの報告も担当。</span></li>
               <li><span lang="en">Led client meetings every two weeks for technical negotiation and reviews.</span><span lang="ja">隔週の顧客ミーティングで、技術折衝とレビューを主導。</span></li>
             </ul>
             <div class="job-links">
@@ -506,8 +503,8 @@
                   <span lang="en">Collects from <span class="num">15+</span> external services and <span class="num">5,000+</span> pairs, handling <span class="num">~10 MB/s</span> at peak.</span>
                   <span lang="ja"><span class="num">15以上</span>の外部サービス・<span class="num">5,000ペア超</span>を対象に、ピーク時<span class="num">約10MB/秒</span>のデータ処理を実現。</span></li>
                 <li><b><span lang="en">Pub/Sub migration: Redis → NATS</span><span lang="ja">Pub/Sub基盤移行（Redis → NATS）</span></b>
-                  <span lang="en">Improved throughput and greatly reduced message loss, as verified by internal benchmarks.</span>
-                  <span lang="ja">スループット向上とメッセージ欠損率の大幅削減を内部ベンチマークで確認。</span></li>
+                  <span lang="en">Redis Pub/Sub kept logging errors, so I compared the alternatives in benchmarks and moved to NATS. The data shown in the frontend then lagged far less.</span>
+                  <span lang="ja">Redis Pub/Subで継続的に発生していたエラーを受け、代替候補をベンチマークで比較してNATSへ移行。移行後は、フロントエンドに表示されるデータの遅れが大幅に減少。</span></li>
                 <li><b><span lang="en">Protobuf adoption</span><span lang="ja">Protobuf導入</span></b>
                   <span lang="en">Replaced JSON with Protobuf for smaller payloads and faster serialization, with the biggest gains in order-book collection. I handled the order-book and price-gap data.</span>
                   <span lang="ja">JSONからProtobufへ移行し、ペイロード削減とシリアライズ高速化を実現（特にオーダーブック収集で効果大）。オーダーブックと価格差データの移行を担当。</span></li>
@@ -655,14 +652,6 @@
         <span lang="ja">2026年12月、<b>Claude Certified Architect – Foundations</b>（Anthropic、CCAR-F）に<span class="num">832 / 1000</span>で合格しました。合格ラインは720点です。現在はCCAR-Pに向けて学習中です。</span>
       </p>
       <div class="btns"><a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span></a></div>
-      <h3 style="margin-top: 40px"><span lang="en">Exam domains and their weights</span><span lang="ja">出題領域と配点比率</span></h3>
-      <ul class="domains">
-        <li><div class="d-top"><span><span lang="en">Agentic architecture</span><span lang="ja">エージェント設計</span></span><span>27%</span></div><i style="width:100%"></i></li>
-        <li><div class="d-top"><span><span lang="en">Claude Code configuration</span><span lang="ja">Claude Codeの設定</span></span><span>20%</span></div><i style="width:74%"></i></li>
-        <li><div class="d-top"><span><span lang="en">Prompts &amp; structured output</span><span lang="ja">プロンプト・構造化出力</span></span><span>20%</span></div><i style="width:74%"></i></li>
-        <li><div class="d-top"><span><span lang="en">Tool design &amp; MCP</span><span lang="ja">ツール設計・MCP</span></span><span>18%</span></div><i style="width:67%"></i></li>
-        <li><div class="d-top"><span><span lang="en">Context &amp; reliability</span><span lang="ja">コンテキスト管理・信頼性</span></span><span>15%</span></div><i style="width:56%"></i></li>
-      </ul>
       <div class="practices">
         <article class="practice">
           <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の学習ハーネスでCCAR-Fに合格</span></h3>
@@ -999,7 +988,7 @@
         o[1] = mix(y1, y2, u) + (i % 12 === 0 ? 1 : -1) * B.h * .17 * Math.sin(u * Math.PI) + (c - .5) * 7;
         o[2] = 1; o[3] = 2.8; return;
       }
-      var beat = still.matches ? 1 : 1 + .075 * Math.exp(-((t + second * .2) % .4) * 10);
+      var beat = still.matches ? 1 : 1 + .075 * Math.exp(-(t % .4) * 10);
       var angle = a * 6.283 + t * (.12 + .1 * b) * (second ? 1 : -1);
       var radius = r * beat * (c < .42 ? 1 + (b - .5) * .05 : Math.sqrt(b) * .8);
       o[0] = (second ? x2 : x1) + Math.cos(angle) * radius;

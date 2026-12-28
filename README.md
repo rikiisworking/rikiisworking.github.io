@@ -7,7 +7,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 ## Publish on GitHub Pages
 
 1. Create a repository named `rikiisworking.github.io`.
-2. Push `index.html`, `stories.html`, `ja/`, `fonts/`, `resource/`, `og.png`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` (and this README) to the `main` branch.
+2. Push `index.html`, `stories.html`, `404.html`, `ja/`, `fonts/`, `resource/`, `og.png`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` (and this README) to the `main` branch.
 3. In the repo, open **Settings → Pages**, set Source to *Deploy from a branch*, and pick `main` / `/ (root)`.
 4. The site goes live at `https://rikiisworking.github.io/`.
 
@@ -21,7 +21,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 - Accessible names: `aria-label` / `title` hold the English text; add `data-aria-ja` / `data-title-ja` for Japanese and the language toggle swaps them.
 - The career dots follow the `data-from="YYYY.MM"` / `data-to="YYYY.MM"` on each job's `.period`. A job with no `data-to` runs to today.
 - `index.html` has one fixed look (each scene has its own colours). In `stories.html` the hero and the three covers are fixed too; only the reading parts follow the visitor's light/dark setting, until they click the theme button (the choice is remembered in their browser).
-- **Story covers.** Each story in `stories.html` opens with a cover that shows how the problem worked. Scrolling through the first and third moves them from before to after (`DRAW.leak` and `DRAW.limit` in the script; both are illustrations, not measured data). The second is a real clock: `data-every="15"` and `data-every="0.4"` are the seconds between price updates, counted over one minute. If a number changes, update the cover, the coloured band in the hero, and the text.
+- **Story covers.** Each story in `stories.html` opens with a cover that shows how the problem worked. Scrolling through the first and third moves them from before to after (`DRAW.leak` and `DRAW.limit` in the script; both are illustrations, not measured data; in the first, the lowest Node.js column stands for the 100% that "~30%" is compared with). The second is a real clock: `data-every="15"` and `data-every="0.4"` are the seconds between price updates, counted over one minute. If a number changes, update the cover, the coloured band in the hero, and the text.
 - Fonts: Latin text is [Onest](https://github.com/googlefonts/onest), served from `fonts/` (SIL Open Font License, `fonts/OFL.txt`); Japanese is IBM Plex Sans JP (`fonts/OFL-IBMPlexSansJP.txt`), cut down to the characters the two pages use and named "Site Sans JP". After adding Japanese text, run `uv run --no-project --with fonttools --with brotli tools/make-fonts.py`; until then a new kanji shows in the visitor's system font.
 - **Japanese links.** Share `https://rikiisworking.github.io/ja/` (or `/ja/stories.html`) with Japanese readers: the link preview is in Japanese and the page opens in Japanese. Both files only hold the preview text and forward to `?lang=ja`, which works on either page.
 - Printing or "Save as PDF" uses a dedicated A4 layout (always light, Bisonai details expanded).
