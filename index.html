@@ -243,7 +243,13 @@
     .nav-links { order: 3; flex: 1 0 100%; gap: 6px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
     .nav-links a { padding: 9px 0 11px; }
     .nav-links .extra { display: none; }   /* no room for eight links */
-    .t { min-height: 100svh; width: auto; margin: 0 20px; justify-content: flex-end; padding: 0 0 30px; }
+    .t { min-height: 100svh; width: auto; margin: 0 20px calc(-1 * var(--under, 0px)); justify-content: flex-end; padding: 0 0 calc(30px + var(--under, 0px)); }
+    /* Safari on iOS 26 fills the space behind its address bar with the colour of a sticky box as large as the screen, and keeps the first colour it finds.
+       It skips boxes more than 5% taller than the screen, so pinned boxes reach --under further down. The margin and the clip take that part back: nothing moves */
+    @supports (height: 1lvh) {
+      .scene:not(.long, #architecture) { --under: calc(107lvh - 100svh); display: flow-root; }
+      .scene:not(.long, #architecture) .t { min-height: 107lvh; margin-inline: 0; padding-inline: 20px; }   /* full width: on a 320px screen Safari would take a narrower box for a sidebar */
+    }
     .hero .t { padding-top: 116px; }   /* keeps the name below the two-row nav on low screens */
     .t > p { margin-top: 12px; }
     .t > .lead { font-size: 17px; margin-top: 10px; } html[lang="ja"] .t > .lead { font-size: 16px; }
@@ -258,7 +264,7 @@
     :is(.long, #architecture) .t { position: relative; padding: var(--stage, 52vh) 0 0; }   /* --stage: where the dots end, set by the script */
     :is(.long, #architecture) .p { width: calc(100% + 40px); margin: 0 -20px; padding: 26px 20px 60px; background: var(--bg); }   /* long text scrolls over the dots on a panel */
     /* Short text: one panel from the first line down, so passing dots go under the text, not through it */
-    .dots .scene:not(.long, #architecture) .t { clip-path: inset(0 -20px); }
+    .dots .scene:not(.long, #architecture) .t { clip-path: inset(0 -20px var(--under, 0px)); }
     .dots .scene:not(.long, #architecture) .t > :first-child { position: relative; align-self: stretch; }
     .dots .scene:not(.long, #architecture) .t > :first-child::before { content: ""; position: absolute; z-index: -1; inset: -8px -20px -100vh -40px; background: var(--bg); }
     #contact { overflow: clip; }   /* the panel above would add empty scroll below the footer */
@@ -270,7 +276,7 @@
   }
   @media screen and (max-width: 860px) and (max-height: 880px) { .hero .small, .hero .extra, #contact .extra { display: none; } }   /* room for the dots */
   @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + h2 + p, #contact a[href*="youtu.be"] { display: none; } }   /* the story has the first; the second would push the heading under the nav */
-  @media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: 16px; } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } }   /* a phone held sideways: room for the dots */
+  @media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } }   /* a phone held sideways: room for the dots */
   @media screen and (max-width: 369px) { .nav-links { font-size: 12.5px; } }
   @media screen and (max-width: 345px) { .nav-links a[href="#about"] { display: none; } }   /* only six links fit */
   /* Low screens: keep the buttons in view, and on phones leave room for the dots (Stories is in the nav) */
@@ -1200,7 +1206,7 @@
     var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
     BOXES = scenes.map(function () { return { x: W * .5, y: top, w: W * .46, h: H * .76 }; });
     if (narrow) {
-      var S = parseFloat(getComputedStyle(scenes[0].firstElementChild).minHeight) || H;   // 100svh: does not change when the browser's bars slide away
+      var pin = getComputedStyle(scenes[0].firstElementChild), S = parseFloat(pin.minHeight) + parseFloat(pin.marginBottom) || H;   // 100svh (the margin takes --under off): does not change when the browser's bars slide away
       var tall = Math.max(190, S * .47 - top);   // long text scrolls over the dots, so they need not make room for it
       BOXES = scenes.map(function (s) {
         return { x: 20, y: top, w: W - 40, h: s.matches('.long, #architecture') ? tall : Math.max(90, textTop(s, S) - 14 - top) };

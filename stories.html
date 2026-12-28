@@ -274,6 +274,11 @@
     .hero-text { padding: 124px 20px 32px; gap: 20px; }
     .toc a { grid-template-columns: minmax(0, 1fr); align-content: center; padding: 18px 20px; }
     .pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: space-between; gap: 18px; padding: 112px 20px 20px; }
+    /* Keeps Safari on iOS 26 from filling the space behind its address bar with one colour: see --under in index.html */
+    @supports (height: 1lvh) {
+      .js .scrub { --under: calc(107lvh - 100svh); display: flow-root; }
+      .js .scrub .pin { padding-bottom: calc(20px + var(--under)); min-height: 107lvh; margin-bottom: calc(-1 * var(--under)); clip-path: inset(0 0 var(--under)); }
+    }
     .about, .lead, .play { grid-area: auto; }
     .stage { height: 23vh; height: 23svh; }
     .play figcaption { margin-top: 12px; font-size: 15px; line-height: 1.45; }
@@ -1098,7 +1103,7 @@
   }
   function resize() {
     covers.forEach(function (c) {
-      c.pinH = c.pin.offsetHeight;
+      c.pinH = Math.round(c.pin.getBoundingClientRect().height + parseFloat(getComputedStyle(c.pin).marginBottom));   // without --under
       c.el.style.setProperty('--pin-h', c.pinH + 'px');
       c.dpr = Math.min(devicePixelRatio || 1, 2); c.w = c.canvas.clientWidth; c.h = c.canvas.clientHeight;
       c.columns = null;
