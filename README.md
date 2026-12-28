@@ -7,7 +7,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 ## Publish on GitHub Pages
 
 1. Create a repository named `rikiisworking.github.io`.
-2. Push `index.html`, `stories.html`, `fonts/`, `resource/`, `og.png`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` (and this README) to the `main` branch.
+2. Push `index.html`, `stories.html`, `ja/`, `fonts/`, `resource/`, `og.png`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` (and this README) to the `main` branch.
 3. In the repo, open **Settings → Pages**, set Source to *Deploy from a branch*, and pick `main` / `/ (root)`.
 4. The site goes live at `https://rikiisworking.github.io/`.
 
@@ -16,13 +16,14 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 - Every piece of text appears twice, as `<span lang="en">…</span><span lang="ja">…</span>`. Edit both.
 - **The dots.** 5,000 dots run through the whole page. Each `<section data-scene>` has one entry, in the same order, in two lists in the script: `PALETTE` (ground, text, dot, highlight) and `SCENES` (where dot *i* belongs). Adding or removing a scene means editing all three.
 - **The dots are the numbers.** If a number in the text changes, change the script too: `N` (5,000 dots = ~5 s in ms, and 5,000+ pairs), `AFTER` (750 = middle of 700–800 ms), `SCORE` (832), and `% .4` in the two-node scene (the 400 ms pulse). The labels beside the pipeline come from the `<ol class="flow">` list.
-- Without WebGL the page is plain text on colour. With "reduce motion" set in the OS, the dots stand still and only change with scrolling.
+- Without WebGL the page is plain text on colour. With "reduce motion" set in the OS, the dots stand still and only change with scrolling. The pause button in the corner does the same (the choice is remembered in the browser).
 - Sentences that only make sense next to the dots use the class `screen`; their print wording uses `paper`.
 - Accessible names: `aria-label` / `title` hold the English text; add `data-aria-ja` / `data-title-ja` for Japanese and the language toggle swaps them.
 - The career dots follow the `data-from="YYYY.MM"` / `data-to="YYYY.MM"` on each job's `.period`. A job with no `data-to` runs to today.
 - `index.html` has one fixed look (each scene has its own colours). In `stories.html` the hero and the three covers are fixed too; only the reading parts follow the visitor's light/dark setting, until they click the theme button (the choice is remembered in their browser).
 - **Story covers.** Each story in `stories.html` opens with a cover that shows how the problem worked. Scrolling through the first and third moves them from before to after (`DRAW.leak` and `DRAW.limit` in the script; both are illustrations, not measured data). The second is a real clock: `data-every="15"` and `data-every="0.4"` are the seconds between price updates, counted over one minute. If a number changes, update the cover, the coloured band in the hero, and the text.
-- Fonts: Latin text is [Onest](https://github.com/googlefonts/onest), served from `fonts/` (SIL Open Font License, `fonts/OFL.txt`); Japanese is IBM Plex Sans JP from Google Fonts.
+- Fonts: Latin text is [Onest](https://github.com/googlefonts/onest), served from `fonts/` (SIL Open Font License, `fonts/OFL.txt`); Japanese is IBM Plex Sans JP (`fonts/OFL-IBMPlexSansJP.txt`), cut down to the characters the two pages use and named "Site Sans JP". After adding Japanese text, run `uv run --no-project --with fonttools --with brotli tools/make-fonts.py`; until then a new kanji shows in the visitor's system font.
+- **Japanese links.** Share `https://rikiisworking.github.io/ja/` (or `/ja/stories.html`) with Japanese readers: the link preview is in Japanese and the page opens in Japanese. Both files only hold the preview text and forward to `?lang=ja`, which works on either page.
 - Printing or "Save as PDF" uses a dedicated A4 layout (always light, Bisonai details expanded).
 - `og.png` (1200×630) is the link-preview image for LinkedIn, Slack, etc. If the domain changes, update the `og:url`, `og:image` and `canonical` tags in `<head>`.
 - The tab icon is `favicon.svg`: streams of dots merging into one, as on the first screen. `favicon.png` (48×48) and `apple-touch-icon.png` (180×180, square because iOS rounds it) are renders of it, so redo both if it changes.

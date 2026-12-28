@@ -47,15 +47,12 @@
 <link rel="icon" href="favicon.png" sizes="48x48" type="image/png">
 <link rel="icon" href="favicon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
   // Pick the language before first paint (saved choice → browser setting)
   (function () {
-    var l = null;
-    try { l = localStorage.getItem('lang'); } catch (e) {}
+    var l = (/[?&]lang=(en|ja)\b/.exec(location.search) || [])[1];
+    try { if (l) localStorage.setItem('lang', l); else l = localStorage.getItem('lang'); } catch (e) {}
     if (l !== 'en' && l !== 'ja') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
     document.documentElement.lang = l;
     document.documentElement.classList.add('js');
@@ -64,13 +61,17 @@
 <style>
   /* ---------- Fonts and colours ---------- */
   @font-face { font-family: Onest; src: url(fonts/onest.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
   /* --bg and --ink follow the scene on screen: the script sets them from PALETTE while you scroll */
   :root { --bg: #1FB9DC; --ink: #03212B; --deep: #0A3340; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
 
   html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 Onest, "IBM Plex Sans JP", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 Onest, "Site Sans JP", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English visitors the Japanese font files */
   html[lang="ja"] body { line-height: 1.85; line-break: strict; }
   h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
   ul, ol { list-style: none; }
@@ -100,9 +101,21 @@
   .lang button { font: inherit; font-size: 14px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
   .lang button[aria-pressed="true"] { background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); }
 
+  /* Pause button for the moving dots. It sits in the nav only to share its colours */
+  .motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
+  .motion svg { width: 18px; height: 18px; fill: currentColor; }
+  .motion .tri, .motion[aria-pressed="true"] .bars, html:not(.js) .motion { display: none; }
+  .motion[aria-pressed="true"] .tri { display: block; }
+  .motion.off { visibility: hidden; }
+  @media screen and (min-width: 341px) and (max-width: 860px) {   /* on phones a corner button would cover text */
+    .motion { position: static; order: 1; margin-left: auto; border: 1.5px solid; background: none; color: inherit; }
+    .lang { order: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+
   /* ---------- Scenes ---------- */
   main { position: relative; z-index: 1; }
-  .scene { position: relative; min-height: 185vh; }
+  .scene { position: relative; min-height: 140vh; }
   .t { position: sticky; top: 0; min-height: 100vh; width: min(41vw, 620px); margin-left: var(--g); padding: 90px 0 60px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
   .t > p { margin-top: 22px; max-width: 36em; }
   .t > .alt { margin-top: 20px; font-weight: 500; }
@@ -121,7 +134,7 @@
   /* Pipeline stages: the script draws them beside the dots; screen readers and print use this list */
   .flow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  #architecture { min-height: 230vh; }
+  #architecture { min-height: 170vh; }
 
   /* On phones, long text scrolls over the dots on a panel of its own colour */
   #career { --panel: #FFFFFF; --panel-ink: #03212B; }
@@ -208,10 +221,10 @@
   /* ---------- Contact ---------- */
   #contact { min-height: 100vh; }
   #contact h2 { font-size: clamp(38px, 5.4vw, 84px); line-height: 1.12; }
-  .foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 0 var(--g) 22px; font-size: 14px; }
+  .foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 0 calc(var(--g) + 60px) 22px var(--g); font-size: 14px; }
 
   @media screen and (max-width: 860px) {
-    .nav { flex-wrap: wrap; padding-bottom: 0; }
+    .nav { flex-wrap: wrap; column-gap: 10px; padding-bottom: 0; }
     .nav a { padding: 8px 0; }
     .nav-links { order: 3; flex: 1 0 100%; gap: 6px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
     .nav-links a { padding: 9px 0 11px; }
@@ -231,7 +244,7 @@
     .stack-row, .intro, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
     .strengths, .trio { gap: 28px; }
   }
-  @media screen and (max-width: 860px) and (max-height: 700px) { .hero .small, .hero .extra { display: none; } }   /* GitHub and LinkedIn are in Contact too */
+  @media screen and (max-width: 860px) and (max-height: 820px) { .hero .small, .hero .extra, #contact .extra { display: none; } }   /* room for the dots; what is hidden in one scene is in the other */
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
   /* ---------- Print: a plain A4 document without the dots ---------- */
@@ -288,13 +301,16 @@
     <a href="stories.html"><span lang="en">Stories</span><span lang="ja">ストーリー</span></a>
     <a href="#ai"><span lang="en">AI</span><span lang="ja">AI活用</span></a>
     <a class="extra" href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
-    <a href="#about"><span lang="en">About</span><span lang="ja">人物</span></a>
+    <a href="#about"><span lang="en">About</span><span lang="ja">強み</span></a>
     <a href="#contact"><span lang="en">Contact</span><span lang="ja">連絡先</span></a>
   </nav>
   <div class="lang" role="group" aria-label="Language" data-aria-ja="言語">
     <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
   </div>
+  <button type="button" class="motion" id="motion" aria-pressed="false" aria-label="Pause animation" title="Pause animation" data-aria-ja="アニメーションを停止" data-title-ja="アニメーションを停止">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path class="bars" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="tri" d="M5 2.5v11l8-5.5z"/></svg>
+  </button>
 </header>
 
 <canvas id="dots" aria-hidden="true"></canvas>
@@ -313,11 +329,11 @@
       </p>
       <p class="open">
         <span lang="en">Open to new Tech Lead and backend roles, hybrid or remote.</span>
-        <span lang="ja">Tech Lead／バックエンドの新しい機会を歓迎（ハイブリッド・リモート可）</span>
+        <span lang="ja">テックリード／バックエンドの新しい機会を歓迎（ハイブリッド・リモート可）</span>
       </p>
       <p class="small">
         <span lang="en">These 5,000 dots are the 5,000+ trading pairs I tracked at Bisonai. Scroll, and they turn into the numbers.</span>
-        <span lang="ja">5,000個の点は、Bisonaiで追跡していた5,000超の取引ペア。スクロールすると、そのまま数字になります。</span>
+        <span lang="ja">5,000個の点は、Bisonaiで追跡していた5,000超の取引ペア。スクロールで数字に変わります。</span>
       </p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com"><span lang="en">Get in touch</span><span lang="ja">お問い合わせ</span></a>
@@ -337,7 +353,7 @@
     <div class="t">
       <p class="big">~5 s</p>
       <h2 class="screen"><span lang="en">Each dot is one millisecond.</span><span lang="ja">1つの点が、1ミリ秒。</span></h2>
-      <h2 class="paper"><span lang="en">API response time, before</span><span lang="ja">APIレスポンスタイム（改善前）</span></h2>
+      <h2 class="paper"><span lang="en">API response time, before</span><span lang="ja">API応答時間（改善前）</span></h2>
       <p>
         <span lang="en">This high-load API used to take about 5 seconds to respond.<span class="screen"> That is 5,000 dots of waiting.</span></span>
         <span lang="ja">改善前の高負荷APIは、応答までに約5秒かかっていました。<span class="screen">点5,000個ぶんの待ち時間です。</span></span>
@@ -348,10 +364,10 @@
     <div class="t">
       <p class="big">−85%</p>
       <h2 class="screen"><span lang="en">700–800 of them are left.</span><span lang="ja">残ったのは、700〜800個。</span></h2>
-      <h2 class="paper"><span lang="en">API response time, after</span><span lang="ja">APIレスポンスタイム（改善後）</span></h2>
+      <h2 class="paper"><span lang="en">API response time, after</span><span lang="ja">API応答時間（改善後）</span></h2>
       <p>
-        <span lang="en">I reworked data structures, caching and logic, and moved some REST endpoints to SSE. The same API then responded in 700–800 ms.</span>
-        <span lang="ja">データ構造、キャッシュ戦略、ロジックを見直し、一部のREST APIをSSEへ移行。同じAPIが700〜800msで返るようになりました。</span>
+        <span lang="en">I timed each stage, traced the delay to lock contention, and added a concurrent data structure and caching. The same API then responded in 700–800 ms.</span>
+        <span lang="ja">段階ごとに計測してロック競合を突き止め、並行アクセス向けのデータ構造とキャッシュを導入。同じAPIが700〜800msで返るようになりました。</span>
       </p>
     </div>
   </section>
@@ -359,18 +375,18 @@
   <!-- ================= ARCHITECTURE ================= -->
   <section class="scene" id="architecture" data-scene>
     <div class="t"><div class="p">
-      <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上の<wbr><span class="nb">サービスから集め、</span><wbr><span class="nb">1本にまとめて配る。</span></span></h2>
+      <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上のサービスの<wbr><span class="nb">データを、</span><wbr><span class="nb">1本のストリームに。</span></span></h2>
       <p>
         <span lang="en">Go collectors read external APIs, the platform processes the data, and NATS carries it to the delivery APIs. Order books peaked at <span class="num">~10 MB/s</span>.</span>
-        <span lang="ja">Goのコレクターが外部APIから受け取り、加工したデータをNATSで伝送して配信します。オーダーブックはピーク時に<span class="num">約10MB/秒</span>です。</span>
+        <span lang="ja">Goのコレクターが外部APIからデータを受け取り、基盤側で加工して、NATS経由で配信APIへ送ります。オーダーブックの処理量は、ピーク時で<span class="num">約10MB/秒</span>です。</span>
       </p>
       <p>
-        <span lang="en">Pipeline latency fell from 5–10 minutes to 5–10 seconds, <span class="num">30–120×</span> faster. I batched and compressed messages, then worked with the infra engineer to fix a transfer-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
-        <span lang="ja">データの遅延は5〜10分から5〜10秒へ、<span class="num">30〜120倍</span>速くなりました。一括送信と圧縮に加え、インフラエンジニアと連携して転送量の上限設定を見直しました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
+        <span lang="en">Pipeline latency fell from 5–10 minutes to 5–10 seconds, <span class="num">30–120×</span> faster. I batched and compressed messages, then worked with the infra engineer to fix a bandwidth-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
+        <span lang="ja">パイプラインの遅延を5〜10分から5〜10秒へ短縮し、<span class="num">30〜120倍</span>高速化しました。一括送信と圧縮に加え、インフラエンジニアと連携して帯域幅の上限設定を見直しました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
       </p>
       <ol class="flow">
         <li><b><span lang="en">Sources</span><span lang="ja">ソース</span></b> <span aria-hidden="true"><span lang="en">15+ services</span><span lang="ja">15以上のサービス</span></span> <em><span lang="en">External APIs</span><span lang="ja">外部API</span>: <span lang="en">15+ services · 5,000+ pairs · RPC nodes</span><span lang="ja">15以上のサービス・5,000超のペア・RPCノード</span></em></li>
-        <li><b><span lang="en">Collect</span><span lang="ja">収集</span></b> <span aria-hidden="true"><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span></span> <em><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span>: <span lang="en">order books and balances, with batched RPC requests</span><span lang="ja">オーダーブック・残高の収集、RPCバッチ化</span></em></li>
+        <li><b><span lang="en">Collect</span><span lang="ja">収集</span></b> <span aria-hidden="true"><span lang="en">Go collectors</span><span lang="ja">Goコレクター</span></span> <em><span lang="en">Go collectors</span><span lang="ja">Goコレクター</span>: <span lang="en">order books and balances, with batched RPC requests</span><span lang="ja">オーダーブック・残高の収集、RPCバッチ化</span></em></li>
         <li><b><span lang="en">Process</span><span lang="ja">処理</span></b> <span aria-hidden="true"><span lang="en">Order books, balances</span><span lang="ja">オーダーブック・残高</span></span> <em><span lang="en">Market data</span><span lang="ja">市場データ</span>: <span lang="en">order books, price gaps, balances and token transfers</span><span lang="ja">オーダーブック・価格差・残高・トークン移動</span></em></li>
         <li><b><span lang="en">Transport</span><span lang="ja">伝送</span></b> <span aria-hidden="true">NATS Pub/Sub</span> <em>NATS Pub/Sub: <span lang="en">Protobuf payloads (migrated from Redis / JSON)</span><span lang="ja">Protobufペイロード（Redis / JSONから移行）</span></em></li>
         <li><b><span lang="en">Serve</span><span lang="ja">配信</span></b> <span aria-hidden="true">REST, SSE, WebSocket</span> <em><span lang="en">Delivery API</span><span lang="ja">配信API</span>: <span lang="en">REST, Server-Sent Events and WebSocket</span><span lang="ja">REST・SSE・WebSocket</span></em></li>
@@ -388,7 +404,7 @@
       <h2 class="paper"><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
       <p>
         <span lang="en">On Orakl Network, it used to be 15 seconds. Moving aggregation off the blockchain let two nodes talk to each other directly and agree on the price. If one stops, the other keeps serving.</span>
-        <span lang="ja">Orakl Networkでは、以前は15秒でした。集約をブロックチェーンの外へ移し、2つのノードが直接通信して価格を決めます。片方が止まっても、もう片方が配信を続けます。</span>
+        <span lang="ja">Orakl Networkでは、以前は15秒でした。集約をオフチェーンへ移したことで、2つのノードが直接通信して価格を決められるようになりました。片方が止まっても、もう片方が配信を続けます。</span>
       </p>
       <p><a href="stories.html#off-chain"><span lang="en">Read the off-chain story</span><span lang="ja">オフチェーン化の話を読む</span></a></p>
     </div>
@@ -413,7 +429,7 @@
             <p class="title"><span lang="en">Software Engineer · Global Partners Unit</span><span lang="ja">ソフトウェアエンジニア・Global Partners Unit</span></p>
             <p class="lede">
               <span lang="en">On a project for a major enterprise client, I build and fix AWS Glue jobs (PySpark and SQL) that load SAP data into Aurora PostgreSQL and Redshift for cost and profitability reporting. I use AI throughout, for coding, report writing and project analysis: Claude Code, Codex and other company-approved AI tools.</span>
-              <span lang="ja">大手企業向けのETLプロジェクトで、SAPのデータをAurora PostgreSQL・Redshiftへ取り込み、原価・収益性レポートを作るAWS Glueジョブ（PySpark・SQL）を開発・改修しています。コーディング・レポート作成・プロジェクト分析にAIを積極的に活用しており、Claude CodeやCodexなど、社内で許可されたAIツールを使用しています。</span>
+              <span lang="ja">大手企業向けのETLプロジェクトで、原価・収益性レポート向けに、SAPのデータをAurora PostgreSQL・Redshiftへ取り込むAWS Glueジョブ（PySpark・SQL）を開発・改修しています。コーディング・レポート作成・プロジェクト分析にAIを積極的に活用しており、Claude CodeやCodexなど、社内で許可されたAIツールを使用しています。</span>
             </p>
             <ul class="tags">
               <li>AWS Glue</li>
@@ -427,8 +443,8 @@
             <ul class="list">
               <li><span lang="en">Built or fixed <span class="num">32+</span> AWS Glue jobs, most of them existing jobs with data defects.</span><span lang="ja"><span class="num">32本以上</span>のAWS Glueジョブを開発・修正（多くは既存ジョブのデータ不具合の修正）。</span></li>
               <li><span lang="en">Built the SAP actual-cost pipeline: two ingestion jobs that load <span class="num">43.7M</span> source rows in total, and a job that calculates actual unit cost by cost element (<span class="num">7.45M</span> rows).</span><span lang="ja">SAP実際原価パイプラインを構築：合計<span class="num">約4,370万行</span>を取り込む2本のジョブと、原価要素別の実際単価を算出するジョブ（<span class="num">約745万行</span>）。</span></li>
-              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views, so the pipeline's final output, the data the reports are built on, comes out correct.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正し、パイプラインの最終出力（レポートの元データ）を正しい値にしました。</span></li>
-              <li><span lang="en">Refresh correctness: fixed fiscal-year-rollover standard-cost reloads (<span class="num">12.3M</span> rows), month-to-month inventory carry-forward and SAP unit conversions, and added SQL regression cases.</span><span lang="ja">再計算処理の正確性：年度切替時の標準原価リロード（<span class="num">約1,230万行</span>）、月次在庫の繰越計算、SAPの数量単位換算を修正し、SQL回帰テストも整備。</span></li>
+              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views, so the pipeline's final output, the data the reports are built on, comes out correct.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正し、パイプラインの最終出力（レポートの元データ）を正常化。</span></li>
+              <li><span lang="en">Correct refreshes: fixed standard-cost reloads at fiscal-year rollover (<span class="num">12.3M</span> rows), month-to-month inventory carry-forward and SAP unit conversions, and added SQL regression cases.</span><span lang="ja">再計算処理の正確性：年度切替時の標準原価再ロード（<span class="num">約1,230万行</span>）、月次在庫の繰越計算、SAPの数量単位換算を修正し、SQL回帰テストも整備。</span></li>
             </ul>
           </div>
         </article>
@@ -440,11 +456,11 @@
               <h3>Bisonai</h3>
               <span class="period" data-from="2023.10" data-to="2026.01"><span lang="en">Oct 2023 – Jan 2026</span><span lang="ja">2023.10 – 2026.01</span></span>
             </div>
-            <p class="title"><span lang="en">Tech Lead · Orakl Network &nbsp;/&nbsp; Backend Engineer · Datamaxi+</span><span lang="ja">Tech Lead・Orakl Network ／ バックエンドエンジニア・Datamaxi+</span></p>
+            <p class="title"><span lang="en">Tech Lead · Orakl Network &nbsp;/&nbsp; Backend Engineer · Datamaxi+</span><span lang="ja">テックリード・Orakl Network ／ バックエンドエンジニア・Datamaxi+</span></p>
             <p class="about"><span lang="en">Blockchain infrastructure &amp; data platform · Singapore HQ · ~12 people · English-speaking team</span><span lang="ja">ブロックチェーンインフラ／データ基盤・本社シンガポール・約12名・英語環境</span></p>
             <p class="lede">
               <span lang="en">Designed and optimized high-load, low-latency data systems in Go, from external data collection and Pub/Sub to real-time delivery APIs, and led the technical direction of the Orakl Network team.</span>
-              <span lang="ja">外部データ収集からPub/Sub、リアルタイム配信APIまで、Goによる高負荷・低レイテンシなデータ処理基盤を設計・最適化。Orakl Networkチームでは技術方針を主導しました。</span>
+              <span lang="ja">外部データ収集からPub/Sub、リアルタイム配信APIまで、Goによる高負荷・低レイテンシなデータ処理基盤を設計・最適化。Orakl Networkチームでは技術方針を主導。</span>
             </p>
             <ul class="tags">
               <li>Go</li>
@@ -455,10 +471,10 @@
               <li>Prometheus</li>
             </ul>
             <ul class="list">
-              <li><span lang="en">Started the Node.js → Go migration on my own initiative. It led to my becoming Tech Lead of Orakl Network <span class="num">3–4 months</span> after joining. <a href="stories.html#go-migration">Read the migration story</a></span><span lang="ja">Orakl NetworkのNode.js→Go移行を自ら主導。この取り組みが評価され、入社<span class="num">3〜4か月</span>でTech Leadに就任。<a href="stories.html#go-migration">Goへの移行の話を読む</a></span></li>
-              <li><span lang="en">As Tech Lead of <span class="num">3</span> engineers including me, set the technical direction, made the design decisions and reviewed the team's pull requests, while spending about <span class="num">70%</span> of my time on development.</span><span lang="ja">自身を含む<span class="num">3名</span>のチームのTech Leadとして、技術方針と設計を決め、Pull Requestをレビュー。業務の<span class="num">約7割</span>は開発に充当。</span></li>
-              <li><span lang="en">Broke goals into tasks, managed delivery, and reported resource usage and traffic.</span><span lang="ja">目標に合わせたタスク分担と進行管理、リソース使用量・トラフィックの報告を担当。</span></li>
-              <li><span lang="en">Led bi-weekly client meetings for technical negotiation and reviews.</span><span lang="ja">2週間に一度のクライアントミーティングで、技術折衝とレビューを主導。</span></li>
+              <li><span lang="en">Started the Node.js → Go migration on my own initiative. It led to my becoming Tech Lead of Orakl Network <span class="num">3–4 months</span> after joining. <a href="stories.html#go-migration">Read the migration story</a></span><span lang="ja">Orakl NetworkのNode.js→Go移行を自ら主導。この取り組みが評価され、入社<span class="num">3〜4か月</span>でテックリードに就任。<a href="stories.html#go-migration">Goへの移行の話を読む</a></span></li>
+              <li><span lang="en">As Tech Lead of <span class="num">3</span> engineers including me, set the technical direction, made the design decisions and reviewed the team's pull requests, while spending about <span class="num">70%</span> of my time on development.</span><span lang="ja">自身を含む<span class="num">3名</span>のチームのテックリードとして、技術方針と設計を決め、Pull Requestをレビュー。業務の<span class="num">約7割</span>は開発に充当。</span></li>
+              <li><span lang="en">Broke goals into tasks, managed delivery, and reported resource usage and traffic.</span><span lang="ja">目標に合わせたタスク配分と進行管理、リソース使用量・トラフィックの報告を担当。</span></li>
+              <li><span lang="en">Led client meetings every two weeks for technical negotiation and reviews.</span><span lang="ja">隔週の顧客ミーティングで、技術折衝とレビューを主導。</span></li>
             </ul>
             <div class="job-links">
               <a href="https://github.com/Bisonai/orakl" target="_blank" rel="noopener"><span lang="en">Orakl Network on GitHub</span><span lang="ja">Orakl Network（GitHub）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -474,15 +490,15 @@
               </summary>
               <ul class="points">
                 <li><b><span lang="en">API optimization</span><span lang="ja">API最適化</span></b>
-                  <span lang="en">Cut a high-load endpoint from ~5 s to 700–800 ms (<span class="num">≈85%</span>) by reworking data structures, caching and logic. Moved some REST APIs to Server-Sent Events, which reduced API calls and server load.</span>
-                  <span lang="ja">高負荷エンドポイントのレスポンスタイムを約5秒から700〜800msへ短縮（<span class="num">約85%改善</span>）。データ構造・キャッシュ戦略・ロジックを見直し、一部REST APIをSSEへ移行することでAPIコール数とサーバー負荷を削減。</span></li>
+                  <span lang="en">Cut a high-load endpoint from ~5 s to 700–800 ms (<span class="num">≈85%</span>) by tracing lock contention and adding a concurrent data structure and caching. Moved some REST APIs to Server-Sent Events, which reduced API calls and server load.</span>
+                  <span lang="ja">高負荷エンドポイントの応答時間を約5秒から700〜800msへ短縮（<span class="num">約85%改善</span>）。ロック競合を突き止め、並行アクセス向けのデータ構造とキャッシュを導入。一部のREST APIはSSEへ移行し、APIコール数とサーバー負荷を削減。</span></li>
                 <li><b><span lang="en">Pipeline latency</span><span lang="ja">データパイプライン遅延改善</span></b>
-                  <span lang="en">Cut processing latency from 5–10 minutes to 5–10 seconds (<span class="num">30–120×</span>): isolated the delay to server-to-server transfer, batched and compressed messages and parallelized NATS consumers, then spotted a throughput plateau on monitoring graphs and worked with the infra engineer to fix a transfer-limit setting.</span>
-                  <span lang="ja">各段階の計測で遅延をサーバー間の転送に切り分け、データの一括送信・圧縮とNATS受信処理の並行化で改善。さらに監視グラフで転送量の頭打ちを発見し、インフラエンジニアと連携して上限設定を見直し、遅延を5〜10分から5〜10秒程度へ短縮（<span class="num">約30〜120倍</span>）。</span>
+                  <span lang="en">Cut processing latency from 5–10 minutes to 5–10 seconds (<span class="num">30–120×</span>): isolated the delay to server-to-server transfer, batched and compressed messages and parallelized NATS consumers, then spotted a throughput plateau on monitoring graphs and worked with the infra engineer to fix a bandwidth-limit setting.</span>
+                  <span lang="ja">各段階の計測で遅延をサーバー間の転送に切り分け、データの一括送信・圧縮とNATS受信処理の並行化で改善。さらに監視グラフでスループットの頭打ちを発見し、インフラエンジニアと連携して帯域幅の上限設定を見直し、遅延を5〜10分から5〜10秒程度へ短縮（<span class="num">約30〜120倍</span>高速化）。</span>
                   <a class="more" href="stories.html#pipeline-latency"><span lang="en">Read how we found the delay →</span><span lang="ja">遅延改善の話を読む →</span></a></li>
                 <li><b><span lang="en">Token transfer tracker</span><span lang="ja">トークン移動トラッカー開発</span></b>
                   <span lang="en">Designed and built trackers for live and historical token deposits and transfers.</span>
-                  <span lang="ja">トークンの入出金・移動データを、リアルタイムおよび履歴で追跡する仕組みを設計・実装。</span></li>
+                  <span lang="ja">トークンの入出金・移動データを、リアルタイムと過去分の両方で追跡する仕組みを設計・実装。</span></li>
                 <li><b><span lang="en">Asset balance monitoring</span><span lang="ja">資産残高監視システム開発</span></b>
                   <span lang="en">Built a multi-platform balance monitor. Batching RPC requests lowered cost and latency, enabling real-time monitoring of <span class="num">hundreds to thousands</span> of accounts.</span>
                   <span lang="ja">複数プラットフォーム対応。RPCリクエストのバッチ化でコストとレイテンシを最適化し、<span class="num">数百〜数千アカウント</span>のリアルタイム監視を低コストで実現。</span></li>
@@ -500,7 +516,7 @@
                   <span lang="ja">Dockerベースだった無停止デプロイの仕組みを、nginxとGo Taskで再構築。</span></li>
                 <li><b><span lang="en">FreeBSD migration</span><span lang="ja">FreeBSD移行</span></b>
                   <span lang="en">Moved from Linux to FreeBSD, using jails for simpler operations and Prometheus with exporters for monitoring.</span>
-                  <span lang="ja">LinuxからFreeBSDへ移行。jailによる運用効率化とPrometheus + exporterによる監視体制を導入。</span></li>
+                  <span lang="ja">LinuxからFreeBSDへ移行。jailによる運用効率化とPrometheus + exporterによる監視体制を構築。</span></li>
                 <li><b><span lang="en">Unified external API layer</span><span lang="ja">複数外部API統合基盤</span></b>
                   <span lang="en">Designed an abstraction layer that hides the differences between external APIs, with one interface for orders and account management.</span>
                   <span lang="ja">外部サービス間のAPI差異を吸収する抽象化レイヤーを設計し、注文・口座管理を共通インターフェースで一元化。</span></li>
@@ -509,14 +525,14 @@
 
             <details>
               <summary>
-                <span>Orakl Network <span class="meta"><span lang="en">Tech Lead · 5 highlights</span><span lang="ja">Tech Lead・5件</span></span></span>
+                <span>Orakl Network <span class="meta"><span lang="en">Tech Lead · 5 highlights</span><span lang="ja">テックリード・5件</span></span></span>
                 <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
               </summary>
               <ul class="points">
                 <li><b><span lang="en">Real-time data delivery API</span><span lang="ja">リアルタイムデータ配信API開発</span></b>
                   <span lang="en">Designed a highly available pull-based API that serves data received over WebSocket and REST.</span>
-                  <span lang="ja">WebSocket・REST経由で受信したデータを高可用に配信するプル型APIを設計・実装。</span></li>
-                <li><b><span lang="en">VWAP algorithm</span><span lang="ja">加重平均価格（VWAP）算出</span></b>
+                  <span lang="ja">WebSocket・REST経由で受信したデータを配信する、可用性の高いプル型APIを設計・実装。</span></li>
+                <li><b><span lang="en">VWAP algorithm</span><span lang="ja">出来高加重平均価格（VWAP）の算出</span></b>
                   <span lang="en">Implemented a volume-weighted average price across multiple sources to improve accuracy and reliability.</span>
                   <span lang="ja">複数ソースの出来高を考慮したVWAP算出ロジックを実装し、データの精度と信頼性を向上。</span></li>
                 <li><b><span lang="en">WebSocket fetchers</span><span lang="ja">WebSocketデータフェッチャー構築</span></b>
@@ -532,7 +548,7 @@
                   <a class="more" href="stories.html#go-migration"><span lang="en">Read the migration story →</span><span lang="ja">Goへの移行の話を読む →</span></a></li>
               </ul>
             </details>
-            <p class="note"><span lang="en">I was laid off when the company scaled back for financial reasons. I then applied to companies in Japan and moved to Tokyo to join my current one.</span><span lang="ja">※ 事業縮小に伴い、会社都合により退職。その後、日本企業への転職活動を経て来日し、現職に入社しました。</span></p>
+            <p class="note"><span lang="en">I was laid off when the company scaled back for financial reasons. I then applied to companies in Japan and moved to Tokyo to join my current one.</span><span lang="ja">※ 経営上の理由による事業縮小に伴い、会社都合により退職。その後、日本企業への転職活動を経て来日し、現在の会社に入社しました。</span></p>
           </div>
         </article>
 
@@ -551,7 +567,7 @@
             <ul class="tags"><li>Solidity</li><li>EVM</li></ul>
             <ul class="list">
                 <li><span lang="en">Smart contracts for decentralized trading and bridging.</span><span lang="ja">分散型取引・ブリッジ向けスマートコントラクト開発。</span></li>
-                <li><span lang="en">Smart contracts for a lending service.</span><span lang="ja">融資サービス向けスマートコントラクト開発。</span></li>
+                <li><span lang="en">Smart contracts for a lending service.</span><span lang="ja">レンディングサービス向けスマートコントラクト開発。</span></li>
               </ul>
               <p class="note"><span lang="en">The project ended before release when the company ceased operations.</span><span lang="ja">※ リリース準備中に、会社の事業停止に伴い中止となりました。</span></p>
           </div>
@@ -561,11 +577,11 @@
         <article class="job">
           <div>
             <div class="job-head">
-              <h3><span lang="en">Yanolja F&amp;B Solutions</span><span lang="ja">ヤノルジャ F&amp;Bソリューション</span></h3>
+              <h3><span lang="en">Yanolja F&amp;B Solutions</span><span lang="ja">ヤノルジャF&amp;Bソリューション</span></h3>
               <span class="period" data-from="2021.06" data-to="2022.02"><span lang="en">Jun 2021 – Feb 2022</span><span lang="ja">2021.06 – 2022.02</span></span>
             </div>
             <p class="title"><span lang="en">Data Engineer / Software Engineer</span><span lang="ja">データエンジニア／ソフトウェアエンジニア</span></p>
-            <p class="about"><span lang="en">Formerly Nowbusking</span><span lang="ja">旧 Nowbusking</span></p>
+            <p class="about"><span lang="en">Formerly Nowbusking</span><span lang="ja">旧Nowbusking</span></p>
             <p class="lede">
               <span lang="en">Built data infrastructure and CI/CD on AWS, and supported system migration after the company was acquired.</span>
               <span lang="ja">AWS上のデータ基盤・CI/CD構築と、買収に伴うシステム移行支援を担当。</span>
@@ -579,9 +595,9 @@
             </ul>
             <ul class="list">
                 <li><span lang="en">Supported the data infrastructure migration: introduced Redash and organized documentation.</span><span lang="ja">データインフラ移行支援（Redash導入、ドキュメント整備）。</span></li>
-                <li><span lang="en">Built a Naver Maps scraper with Python and AWS Lambda.</span><span lang="ja">Naverマップスクレイパー開発（Python, AWS Lambda）。</span></li>
-                <li><span lang="en">Designed a user action-log API and its batch processing.</span><span lang="ja">ユーザーアクションログAPI設計・バッチ処理開発。</span></li>
-                <li><span lang="en">Set up CI/CD with CircleCI and Terraform.</span><span lang="ja">CI/CD環境構築（CircleCI, Terraform）。</span></li>
+                <li><span lang="en">Built a Naver Maps scraper with Python and AWS Lambda.</span><span lang="ja">Naverマップスクレイパー開発（Python、AWS Lambda）。</span></li>
+                <li><span lang="en">Designed a user action-log API and its batch processing.</span><span lang="ja">ユーザー行動ログAPI設計・バッチ処理開発。</span></li>
+                <li><span lang="en">Set up CI/CD with CircleCI and Terraform.</span><span lang="ja">CI/CD環境構築（CircleCI、Terraform）。</span></li>
               </ul>
           </div>
         </article>
@@ -605,9 +621,9 @@
               <li>Python</li>
             </ul>
             <ul class="list">
-                <li><span lang="en">Built internal marketing tools with .NET Core and React.</span><span lang="ja">社内マーケティングツール開発（.NET Core, React）。</span></li>
+                <li><span lang="en">Built internal marketing tools with .NET Core and React.</span><span lang="ja">社内マーケティングツール開発（.NET Core、React）。</span></li>
                 <li><span lang="en">Automated data scraping with Airflow.</span><span lang="ja">データスクレイピング自動化（Airflow）。</span></li>
-                <li><span lang="en">Developed NLP modules with Python and KoNLPy.</span><span lang="ja">NLPモジュール開発（Python, KoNLPy）。</span></li>
+                <li><span lang="en">Developed NLP modules with Python and KoNLPy.</span><span lang="ja">NLPモジュール開発（Python、KoNLPy）。</span></li>
               </ul>
           </div>
         </article>
@@ -617,7 +633,7 @@
       <article class="job">
         <div>
         <div class="job-head">
-          <h3><span lang="en">Handong Global University</span><span lang="ja">韓東大学校（Handong Global University）</span></h3>
+          <h3><span lang="en">Handong Global University</span><span lang="ja">韓東大学（Handong Global University）</span></h3>
           <span class="period"><span lang="en">Graduated Feb 2019</span><span lang="ja">2019.02 卒業</span></span>
         </div>
         <p class="title"><span lang="en">Bachelor's degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン（ダブルメジャー）</span></p>
@@ -632,17 +648,17 @@
     <div class="t"><div class="p">
       <h2>
         <span lang="en">Building with AI agents, and verifying what they produce</span>
-        <span lang="ja">AIエージェントで<wbr><span class="nb">開発し、</span><wbr><span class="nb">その成果を</span><wbr><span class="nb">検証する</span></span>
+        <span lang="ja">AIエージェントで<wbr><span class="nb">開発し、</span><wbr><span class="nb">その成果物を</span><wbr><span class="nb">検証する</span></span>
       </h2>
       <p class="cert-line">
         <span lang="en">I passed <b>Claude Certified Architect – Foundations</b> (Anthropic, CCAR-F) in December 2026 with <span class="num">832 / 1000</span>. The pass mark is 720. Next: studying for CCAR-P.</span>
-        <span lang="ja">2026年12月、<b>Claude Certified Architect – Foundations</b>（Anthropic、CCAR-F）に<span class="num">832 / 1000</span>で合格しました。合格ラインは720点です。次の目標はCCAR-Pです。</span>
+        <span lang="ja">2026年12月、<b>Claude Certified Architect – Foundations</b>（Anthropic、CCAR-F）に<span class="num">832 / 1000</span>で合格しました。合格ラインは720点です。現在はCCAR-Pに向けて学習中です。</span>
       </p>
       <div class="btns"><a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span></a></div>
       <h3 style="margin-top: 40px"><span lang="en">Exam domains and their weights</span><span lang="ja">出題領域と配点比率</span></h3>
       <ul class="domains">
         <li><div class="d-top"><span><span lang="en">Agentic architecture</span><span lang="ja">エージェント設計</span></span><span>27%</span></div><i style="width:100%"></i></li>
-        <li><div class="d-top"><span><span lang="en">Claude Code configuration</span><span lang="ja">Claude Code の設定</span></span><span>20%</span></div><i style="width:74%"></i></li>
+        <li><div class="d-top"><span><span lang="en">Claude Code configuration</span><span lang="ja">Claude Codeの設定</span></span><span>20%</span></div><i style="width:74%"></i></li>
         <li><div class="d-top"><span><span lang="en">Prompts &amp; structured output</span><span lang="ja">プロンプト・構造化出力</span></span><span>20%</span></div><i style="width:74%"></i></li>
         <li><div class="d-top"><span><span lang="en">Tool design &amp; MCP</span><span lang="ja">ツール設計・MCP</span></span><span>18%</span></div><i style="width:67%"></i></li>
         <li><div class="d-top"><span><span lang="en">Context &amp; reliability</span><span lang="ja">コンテキスト管理・信頼性</span></span><span>15%</span></div><i style="width:56%"></i></li>
@@ -654,12 +670,12 @@
         </article>
         <article class="practice">
           <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：AIエージェントとのスプリント開発で作ったGo製CLI</span></h3>
-          <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新のコンテキストとして保ち、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
+          <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新に保ってコンテキストとして使い、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
           <a href="https://github.com/rikiisworking/fsearch" target="_blank" rel="noopener">github.com/rikiisworking/fsearch<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
         </article>
         <article class="practice">
           <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に複数モデルでレビュー</span></h3>
-          <p><span lang="en">Before a change ships, different agents and models review it in separate sessions, and I check the final code myself. I also wrote a code-review skill that turns a project's coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更はリリース前に、別セッションで異なるエージェント・モデルによるレビューを重ね、最後は自分でコードを確認します。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
+          <p><span lang="en">Before a change ships, different agents and models review it in separate sessions, and I check the final code myself. I also wrote a code-review skill that turns a project's coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更をリリースする前に、別セッションで異なるエージェント・モデルによるレビューを重ね、最後は自分でコードを確認します。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
         </article>
       </div>
       <p class="tools"><b><span lang="en">Tools I use</span><span lang="ja">使用ツール</span></b><br>Claude Code, Codex, Cursor, Grok Build</p>
@@ -729,8 +745,8 @@
       <div class="stack-row">
         <h3><span lang="en">Blockchain</span><span lang="ja">ブロックチェーン</span></h3>
         <ul class="chips">
-          <li class="chip"><span lang="en">Ethereum data integration</span><span lang="ja">Ethereum データ連携</span></li>
-          <li class="chip"><span lang="en">Solana data integration</span><span lang="ja">Solana データ連携</span></li>
+          <li class="chip"><span lang="en">Ethereum data integration</span><span lang="ja">Ethereumデータ連携</span></li>
+          <li class="chip"><span lang="en">Solana data integration</span><span lang="ja">Solanaデータ連携</span></li>
         </ul>
       </div>
       <div class="stack-row">
@@ -744,21 +760,21 @@
   <section class="band white" id="about">
     <h2>
       <span lang="en">What I bring to a team</span>
-      <span lang="ja">チームにもたらせること</span>
+      <span lang="ja">チームに貢献できること</span>
     </h2>
     <div class="intro">
       <p class="summary">
         <span lang="en">I've been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and several AI agents and models review every change before I check the final code myself and ship it.</span>
-        <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIのレスポンスを約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、Tech Leadとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
+        <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIの応答時間を約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、テックリードとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
       </p>
       <div class="facts">
         <span class="fact"><span lang="en">Software Engineer · Ubicom Holdings</span><span lang="ja">ソフトウェアエンジニア・Ubicomホールディングス</span></span>
-        <span class="fact"><span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元 Tech Lead・Orakl Network</span></span>
+        <span class="fact"><span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元テックリード・Orakl Network</span></span>
         <span class="fact"><span lang="en">Engineering since 2018</span><span lang="ja">2018年からエンジニア</span></span>
         <span class="fact"><span lang="en">Tokyo, Japan</span><span lang="ja">東京都</span></span>
         <a class="fact" href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Claude Certified Architect – Foundations</span><span lang="ja">Claude Certified Architect – Foundations 取得</span></a>
         <span class="fact"><span lang="en">Japanese · English · Korean</span><span lang="ja">日本語・英語・韓国語</span></span>
-        <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><span lang="en">Japan work visa · valid to 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
+        <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><span lang="en">Japan work visa · valid until 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
       </div>
     </div>
     <div class="strengths">
@@ -783,11 +799,11 @@
 
   <!-- ================= LANGUAGES + HOBBIES ================= -->
   <section class="band white" id="languages" style="padding-top: 0">
-    <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で業務対応</span></h2>
+    <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で業務可能</span></h2>
     <div class="trio">
       <div class="lang-item">
         <div class="top"><h3><span lang="en">Japanese</span><span lang="ja">日本語</span></h3><span class="lvl"><span lang="en">Business · my daily work language</span><span lang="ja">ビジネスレベル（日常業務で使用）</span></span></div>
-        <div class="badges"><span class="badge">JLPT N2</span><span class="badge soft"><span lang="en">Studying for N1</span><span lang="ja">N1 勉強中</span></span></div>
+        <div class="badges"><span class="badge">JLPT N2</span><span class="badge soft"><span lang="en">Studying for N1</span><span lang="ja">N1勉強中</span></span></div>
       </div>
       <div class="lang-item">
         <div class="top"><h3><span lang="en">English</span><span lang="ja">英語</span></h3><span class="lvl"><span lang="en">Business</span><span lang="ja">ビジネスレベル</span></span></div>
@@ -800,7 +816,7 @@
     <div class="off">
       <h3><span lang="en">Outside work</span><span lang="ja">仕事以外では</span></h3>
       <ul class="trio hobbies">
-        <li><h3><span lang="en">Gaming</span><span lang="ja">ゲーム</span></h3><p><span lang="en">Mostly on Nintendo Switch</span><span lang="ja">Nintendo Switch を中心に</span></p></li>
+        <li><h3><span lang="en">Gaming</span><span lang="ja">ゲーム</span></h3><p><span lang="en">Mostly on Nintendo Switch</span><span lang="ja">Nintendo Switchを中心に</span></p></li>
         <li><h3><span lang="en">Running</span><span lang="ja">ジョギング</span></h3><p><span lang="en">A regular habit that keeps me healthy</span><span lang="ja">体調管理のための習慣</span></p></li>
         <li><h3><span lang="en">Manga &amp; anime</span><span lang="ja">マンガ・アニメ</span></h3><p><span lang="en">I love good stories and worldbuilding</span><span lang="ja">ストーリーや世界観に触れるのが好き</span></p></li>
       </ul>
@@ -811,11 +827,13 @@
   <section class="scene" id="contact" data-scene>
     <div class="t">
       <h2><span lang="en">Let's talk</span><span lang="ja">お気軽にご連絡ください</span></h2>
-      <p><span lang="en">I'm open to new opportunities as a Tech Lead or backend engineer, hybrid or remote. Happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span><span lang="ja">Tech Leadまたはバックエンドエンジニアとしての新しい機会を歓迎しています（ハイブリッド・リモートどちらも可）。バックエンド、データ基盤、AI活用開発、多言語チームでの開発といったテーマなら、喜んでお話しします。</span></p>
+      <p><span lang="en">I'm open to new opportunities as a Tech Lead or backend engineer, hybrid or remote.<span class="extra"> Happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span></span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新しい機会を歓迎しています（ハイブリッド・リモートどちらも可）。<span class="extra">バックエンド、データ基盤、AIを活用した開発、多言語チームでの開発などについても、ぜひお話しできればと思います。</span></span></p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
-        <a lang="en" href="https://youtu.be/DqZnwZTHypI" target="_blank" rel="noopener">74-second video</a>
-        <a lang="ja" href="https://youtu.be/pw2y9HHfPeM" target="_blank" rel="noopener">74秒の紹介動画</a>
+        <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
+        <a class="extra" lang="en" href="https://youtu.be/DqZnwZTHypI" target="_blank" rel="noopener">74-second video</a>
+        <a class="extra" lang="ja" href="https://youtu.be/pw2y9HHfPeM" target="_blank" rel="noopener">74秒の紹介動画</a>
         <a href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
@@ -856,7 +874,10 @@
   }
   setLang(root.lang === 'ja' ? 'ja' : 'en', false);
   $$('[data-set-lang]').forEach(function (b) {
-    b.addEventListener('click', function () { setLang(b.dataset.setLang, true); resize(); });
+    b.addEventListener('click', function () {
+      setLang(b.dataset.setLang, true); resize();
+      if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // the link's language no longer applies
+    });
   });
 
   // ----- Dates: footer year, and tenure under each job period (counted inclusively, like LinkedIn) -----
@@ -869,7 +890,7 @@
     var n = to - from + 1, y = Math.floor(n / 12), m = n % 12, dur = document.createElement('span');
     var en = [y ? y + (y > 1 ? ' yrs' : ' yr') : '', m ? m + (m > 1 ? ' mos' : ' mo') : ''].filter(Boolean).join(' ');
     dur.className = 'dur';
-    dur.innerHTML = '<span lang="en">' + en + '</span><span lang="ja">' + (y ? y + '年' : '') + (m ? m + 'ヶ月' : '') + '</span>';
+    dur.innerHTML = '<span lang="en">' + en + '</span><span lang="ja">' + (y ? y + '年' : '') + (m ? m + 'か月' : '') + '</span>';
     p.appendChild(dur);
     return { el: el, from: from / 12, to: (to + 1) / 12, n: n };
   });
@@ -889,7 +910,17 @@
   // between two scenes each dot travels from one place to the other.
   var N = 5000, AFTER = 750, SCORE = 832;
   var canvas = document.getElementById('dots'), labels = document.getElementById('labels');
-  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  // Motion stops for the OS setting "reduce motion" and for the pause button
+  var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = false, motionBtn = document.getElementById('motion');
+  try { paused = localStorage.getItem('motion') === 'off'; } catch (e) {}
+  var still = { get matches() { return calm.matches || paused; } };
+  motionBtn.setAttribute('aria-pressed', String(paused));
+  motionBtn.addEventListener('click', function () {
+    paused = !paused;
+    motionBtn.setAttribute('aria-pressed', String(paused));
+    try { localStorage.setItem('motion', paused ? 'off' : 'on'); } catch (e) {}
+    redraw();
+  });
   var scenes = $$('[data-scene]'), bands = $$('.band');
 
   // One row per scene: ground, text, dot, highlighted dot
@@ -1142,13 +1173,14 @@
       if (v) l.el.style.transform = 'translate(' + (B.x + l.x * B.w) + 'px,' + (B.y + l.y * B.h) + 'px) translateY(' + l.dy + ')';
     });
     push *= .94;
+    motionBtn.classList.toggle('off', !!covered());
     if (!still.matches) redraw();
   }
 
   addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') push = Math.min(1, push + .14); }, { passive: true });
   addEventListener('scroll', redraw, { passive: true });
   addEventListener('resize', resize);
-  still.addEventListener('change', redraw);
+  calm.addEventListener('change', redraw);
   setupGL(); resize(); readGlyph(); cur = position();
   if (document.fonts) document.fonts.load('800 215px Onest').then(function () { readGlyph(); resize(); }).catch(function () {});
 })();

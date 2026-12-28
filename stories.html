@@ -10,21 +10,21 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rikiisworking.github.io/stories.html">
 <meta property="og:image" content="https://rikiisworking.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, 30–120× faster data pipeline, ~10 MB/s peak ingestion.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://rikiisworking.github.io/stories.html">
 <meta name="theme-color" content="#1FB9DC">
 <link rel="icon" href="favicon.png" sizes="48x48" type="image/png">
 <link rel="icon" href="favicon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
   // Pick language and theme before first paint (saved choice → browser setting)
   (function () {
-    var l = null;
-    try { l = localStorage.getItem('lang'); } catch (e) {}
+    var l = (/[?&]lang=(en|ja)\b/.exec(location.search) || [])[1];
+    try { if (l) localStorage.setItem('lang', l); else l = localStorage.getItem('lang'); } catch (e) {}
     if (l !== 'en' && l !== 'ja') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
     document.documentElement.lang = l;
     // Theme: saved manual choice, otherwise follow the OS setting
@@ -36,6 +36,9 @@
 </script>
 <style>
   @font-face { font-family: Onest; src: url(fonts/onest.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
   /* Reading parts follow the light/dark theme. The hero and the three covers have one fixed look, in the colours of index.html */
   :root {
     --bg: #FFFFFF; --surface: #EDF7FA; --ink: #03212B; --muted: #2F4B55; --faint: #55707A;
@@ -60,7 +63,8 @@
   html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.7 Onest, "IBM Plex Sans JP", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.7 Onest, "Site Sans JP", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English visitors the Japanese font files */
   html[lang="ja"] body { line-height: 1.9; line-break: strict; }
   h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
   a { color: inherit; text-underline-offset: 4px; }
@@ -87,6 +91,17 @@
   /* The underline fills up as the story is read */
   .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; border-radius: 2px; background: currentColor; transform: scaleX(var(--read, 0)); transform-origin: left; }
   .controls { display: flex; align-items: center; gap: 10px; }
+  /* Pause button for the moving dots. It sits in the nav only to share its colours */
+  .motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
+  .motion svg { width: 18px; height: 18px; fill: currentColor; }
+  .motion .tri, .motion[aria-pressed="true"] .bars, html:not(.js) .motion { display: none; }
+  .motion[aria-pressed="true"] .tri { display: block; }
+  .motion.off { visibility: hidden; }
+  @media screen and (min-width: 371px) and (max-width: 860px) {   /* on phones a corner button would cover text */
+    .motion { position: static; order: 1; margin-left: auto; border: 1.5px solid; background: none; color: inherit; }
+    .controls { order: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
   .theme-btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
   .theme-btn .sun { display: none; }
   @media (prefers-color-scheme: dark) {
@@ -255,7 +270,7 @@
     .part h3 { position: static; }
     .part-body figure { margin-top: 36px; }
   }
-  @media screen and (max-width: 350px) { .controls { gap: 6px; } .lang button { padding: 0 8px; } }
+  @media screen and (max-width: 389px) { .controls { gap: 6px; } .lang button { padding: 0 8px; } }
   @media screen and (max-width: 600px) {
     .hrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .htrack i { height: 28px; }
@@ -319,6 +334,9 @@
       <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
     </div>
   </div>
+  <button type="button" class="motion" id="motion" aria-pressed="false" aria-label="Pause animation" title="Pause animation" data-aria-ja="アニメーションを停止" data-title-ja="アニメーションを停止">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path class="bars" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="tri" d="M5 2.5v11l8-5.5z"/></svg>
+  </button>
 </header>
 
 <main>
@@ -326,12 +344,12 @@
     <div class="hero-text">
       <h1><span lang="en">Three stories<br> behind the numbers</span><span lang="ja">数字の裏側にある<br>3つの話</span></h1>
       <p lang="en">What the problem was, why I chose the approach I did, and what I would change. All three are from my time at Bisonai (Oct 2023 – Jan 2026).</p>
-      <p lang="ja">何が課題で、なぜその方法を選び、何を学んだのか。いずれもBisonai在籍時（2023年10月〜2026年1月）の仕事です。</p>
+      <p lang="ja">何が課題で、なぜその方法を選び、何を学んだのか。いずれもBisonai在籍時（<span class="nb">2023年10月</span>〜<span class="nb">2026年1月</span>）の仕事です。</p>
     </div>
     <nav class="toc" aria-label="Contents" data-aria-ja="目次">
       <a class="coral" href="#go-migration"><span class="n"><span lang="en">~30%</span><span lang="ja">約30%</span></span><span class="title"><span lang="en">Replacing scheduled restarts with a real fix: moving a leaking system to Go</span><span lang="ja">再起動でしのいでいたメモリリークを、Goへの移行で根本から解消</span></span></a>
-      <a class="deep" href="#off-chain"><span class="n"><span lang="en">400 ms</span><span lang="ja">400ms</span></span><span class="title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から400msへ：集計をブロックチェーンの外に移す</span></span></a>
-      <a class="yellow" href="#pipeline-latency"><span class="n"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span><span class="title"><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">コードに誤りが見つからない遅延：<span class="nb">5〜10分</span>を<span class="nb">5〜10秒</span>にするまで</span></span></a>
+      <a class="deep" href="#off-chain"><span class="n"><span lang="en">400 ms</span><span lang="ja">400ms</span></span><span class="title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から400msへ：集約をブロックチェーンの外に移す</span></span></a>
+      <a class="yellow" href="#pipeline-latency"><span class="n"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span><span class="title"><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因がコードに見当たらない遅延：<span class="nb">5〜10分</span>を<span class="nb">5〜10秒</span>にするまで</span></span></a>
     </nav>
   </div>
 
@@ -342,8 +360,8 @@
         <div class="about">
           <h2 id="go-migration-title"><span lang="en">Replacing scheduled restarts with a real fix: moving a leaking system to Go</span><span lang="ja">再起動でしのいでいたメモリリークを、Goへの移行で根本から解消</span></h2>
           <dl class="facts">
-              <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 1.5 months for the API, 2.5 for all five services</span><span lang="ja">APIは約1か月半、5つ全体で約2か月半</span></dd></div>
-              <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Self-started, migrated alone</span><span lang="ja">自主的に開始し、一人で移行</span></dd></div>
+              <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 1.5 months for the API, 2.5 for all five services</span><span lang="ja">APIは約1か月半、<span class="nb">5サービス全体で</span><wbr><span class="nb">約2か月半</span></span></dd></div>
+              <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Self-started, migrated alone</span><span lang="ja">自ら提案し、単独で移行</span></dd></div>
           </dl>
         </div>
         <div class="lead">
@@ -354,7 +372,7 @@
         <figure class="play">
             <div class="stage"><canvas data-draw="leak" aria-hidden="true"></canvas></div>
             <figcaption>
-              <span class="was"><span lang="en">Before: memory climbs until a scheduled restart clears it.</span><span lang="ja">移行前：メモリが増え続け、定期的な再起動でしのぐ。</span></span>
+              <span class="was"><span lang="en">Before: memory climbs until a scheduled restart clears it.</span><span lang="ja">移行前：メモリ使用量が増え続け、定期的な再起動でしのぐ。</span></span>
               <span class="now"><span lang="en">After: the leak is gone.</span><span lang="ja">移行後：メモリリークは解消。</span></span>
               <span class="note" lang="en">Illustration, not measured data.</span><span class="note" lang="ja">イメージ図。実測値ではありません。</span>
             </figcaption>
@@ -373,7 +391,7 @@
         <h3><span lang="en">The decision</span><span lang="ja">判断</span></h3>
         <div class="part-body">
           <p lang="en">I first upgraded Node.js and the library, then went through the GitHub issues. Many other users were restarting their way around the same problem, so I concluded that the real fix was to change the language and the underlying libraries together.</p>
-          <p lang="ja">まずNode.jsとライブラリのバージョンを上げ、GitHubのIssueも調べました。同じ問題を再起動でしのいでいる利用者が多く、言語と基盤ライブラリごと移行するのが根本的な解決策だと考えました。</p>
+          <p lang="ja">まずNode.jsとライブラリのバージョンを上げ、GitHubのIssueも調べました。同じ問題を再起動でしのいでいる利用者が多く、言語も基盤ライブラリもまとめて移行するのが根本的な解決策だと考えました。</p>
           <p lang="en">I chose Go because its static typing felt close to TypeScript, it handles concurrency well, and I judged that the move could be done quickly. I had no professional Go experience, so I learned from the official docs and from Go code in another project at the company. Nobody had assigned me this work, so I showed the CTO a working branch and got approval.</p>
           <p lang="ja">Goを選んだのは、TypeScriptに近い静的型付けで、並行処理に強く、短期間で移行できると判断したからです。Goの実務経験はなかったため、公式ドキュメントと社内の別プロジェクトのコードを参考にしました。指示を受けた仕事ではなかったので、実際に動くブランチをCTOに見せて承認を得ました。</p>
         </div>
@@ -382,15 +400,15 @@
         <h3><span lang="en">How I did it</span><span lang="ja">進め方</span></h3>
         <div class="part-body">
           <ul>
-            <li><span lang="en">Moved five microservices one at a time, so any problem stayed inside one service and was easy to undo. I ported the API and the fee delegator as they were, and rebuilt fetching, aggregation and reporting as a new Go node.</span><span lang="ja">5つのマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。APIと手数料代行はそのまま移行し、データの収集・集計・送信は新しいGoのノードとして作り直しました。</span></li>
+            <li><span lang="en">Moved five microservices one at a time, so any problem stayed inside one service and was easy to undo. I ported the API and the fee delegator as they were, and rebuilt fetching, aggregation and reporting as a new Go node.</span><span lang="ja">5つのマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。APIと手数料代行はそのまま移行し、データの収集・集約・送信は新しいGoのノードとして作り直しました。</span></li>
             <li><span lang="en">For the API, wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">APIは、同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
             <li><span lang="en">Switched the test environment first, then production. I kept the old builds ready for a rollback, which was never needed.</span><span lang="ja">検証環境から本番環境の順に切り替え。移行前のビルドを残し、いつでも戻せる状態にしましたが、戻すことはありませんでした。</span></li>
           </ul>
           <figure>
             <figcaption><span lang="en">The cycle for porting a service</span><span lang="ja">サービスを移行する手順</span></figcaption>
             <ol class="flow">
-              <li><strong><span lang="en">1. Port</span><span lang="ja">1. 移行</span></strong><span class="d"><span lang="en">Rewrite one service in Go</span><span lang="ja">一つのサービスをGoで書き直す</span></span></li>
-              <li><strong><span lang="en">2. Compare</span><span lang="ja">2. 比較</span></strong><span class="d"><span lang="en">Test: same input, same output</span><span lang="ja">同じ入力に同じ出力かをテスト</span></span></li>
+              <li><strong><span lang="en">1. Port</span><span lang="ja">1. 書き直し</span></strong><span class="d"><span lang="en">Rewrite one service in Go</span><span lang="ja">一つのサービスをGoで書き直す</span></span></li>
+              <li><strong><span lang="en">2. Compare</span><span lang="ja">2. 比較</span></strong><span class="d"><span lang="en">Test: same input, same output</span><span lang="ja">同じ入力で出力が一致するかをテスト</span></span></li>
               <li><strong><span lang="en">3. Test environment</span><span lang="ja">3. 検証環境</span></strong><span class="d"><span lang="en">Switch here first and check</span><span lang="ja">先に切り替えて確認</span></span></li>
               <li><strong><span lang="en">4. Production</span><span lang="ja">4. 本番環境</span></strong><span class="d"><span lang="en">Switch, keeping the old build</span><span lang="ja">旧ビルドを残して切り替え</span></span></li>
             </ol>
@@ -408,7 +426,7 @@
         <h3><span lang="en">What I would do differently</span><span lang="ja">今ならこうする</span></h3>
         <div class="part-body">
           <p lang="en">I did not compare Go with other languages at the time. Today I would weigh the alternatives and record the reasoning in an architecture decision record (ADR).</p>
-          <p lang="ja">当時は、Go以外の言語を比較していませんでした。今なら、他の候補とも比べたうえで、選んだ理由を設計の記録（ADR）として残します。</p>
+          <p lang="ja">当時は、Go以外の言語を比較していませんでした。今なら、他の候補とも比べたうえで、選んだ理由をアーキテクチャ決定記録（ADR）として残します。</p>
           <p class="links"><a href="https://github.com/Bisonai/orakl" target="_blank" rel="noopener"><span lang="en">Orakl Network source code</span><span lang="ja">Orakl Networkのコード</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
         </div>
       </div>
@@ -420,14 +438,14 @@
     <div class="cover deep" data-ground>
       <div class="pin">
         <div class="about">
-          <h2 id="off-chain-title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から400msへ：集計をブロックチェーンの外に移す</span></h2>
+          <h2 id="off-chain-title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の更新間隔を15秒から400msへ：集約をブロックチェーンの外に移す</span></h2>
           <dl class="facts">
               <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 5 months (core implementation in about 3)</span><span lang="ja">約5か月（主要な実装は約3か月）</span></dd></div>
               <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Tech Lead, from technical approach to operations</span><span lang="ja">テックリード（方式の決定から運用まで）</span></dd></div>
           </dl>
         </div>
         <div class="lead">
-          <p class="what">Orakl Network · Off-chain aggregation</p>
+          <p class="what">Orakl Network · <span lang="en">Off-chain aggregation</span><span lang="ja">オフチェーン集約</span></p>
           <p class="nums"><span class="was"><span lang="en">15 s</span><span lang="ja">15秒</span></span> <span class="now"><span lang="en">400 ms</span><span lang="ja">400ms</span></span></p>
           <p class="unit"><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></p>
         </div>
@@ -449,7 +467,7 @@
         <h3><span lang="en">The problem</span><span lang="ja">課題</span></h3>
         <div class="part-body">
           <p lang="en">Each node used to write its prices to the blockchain, where they were aggregated. Every write cost a fee, so faster updates meant higher running costs, and 15 seconds was the interval agreed with the client. Even ignoring cost, block creation and propagation set a floor of about 3 seconds.</p>
-          <p lang="ja">以前は、各ノードが集めた価格をブロックチェーンに書き込み、その上で集計していました。書き込みのたびに手数料がかかるため、更新を速くするほど運用費が増えます。15秒は、クライアントと合意した間隔でした。費用を別にしても、ブロックの生成と伝播の遅延があり、約3秒が限界でした。</p>
+          <p lang="ja">以前は、各ノードが集めた価格をブロックチェーンに書き込み、オンチェーンで集約していました。書き込みのたびに手数料がかかるため、更新を速くするほど運用費が増えます。15秒は、クライアントと合意した間隔でした。費用を別にしても、ブロックの生成と伝播の遅延があり、約3秒が限界でした。</p>
         </div>
       </div>
       <div class="part">
@@ -460,13 +478,13 @@
           <ul>
             <li><span lang="en">Nodes talk to each other directly over libp2p and elect a leader using Raft.</span><span lang="ja">ノード同士がlibp2pで直接通信し、Raftの仕組みでリーダーを選ぶ。</span></li>
             <li><span lang="en">The leader collects each node's price and takes the median as the final value.</span><span lang="ja">リーダーが各ノードの価格を受け取り、中央値を最終的な価格とする。</span></li>
-            <li><span lang="en">Each node signs the result with its own key, and the contract verifies the signatures. This makes up for the security lost by leaving the chain.</span><span lang="ja">各ノードが自分の鍵で結果に署名し、コントラクトがその署名を検証する。チェーンの外に出すことで増える安全面の負担を、ここで補う。</span></li>
+            <li><span lang="en">Each node signs the result with its own key, and the contract verifies the signatures. This makes up for the security lost by leaving the chain.</span><span lang="ja">各ノードが自分の鍵で結果に署名し、コントラクトがその署名を検証する。オフチェーン化で失われる安全性を、この署名検証で補う。</span></li>
           </ul>
           <figure>
-            <figcaption><span lang="en">Where the aggregation happens</span><span lang="ja">集計する場所の変化</span></figcaption>
+            <figcaption><span lang="en">Where the aggregation happens</span><span lang="ja">集約する場所の変化</span></figcaption>
             <div class="panels two">
-              <div class="panel"><strong><span lang="en">Before: on-chain</span><span lang="ja">移行前：チェーンの上</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="Before: each node writes its price to the blockchain, where prices are aggregated every 15 seconds" data-aria-ja="移行前：各ノードが価格をブロックチェーンに書き込み、その上で15秒ごとに集計"><rect x="10" y="16" width="120" height="48" rx="8" class="box"/><text x="70" y="45" lang="en">Node A</text><text x="70" y="45" lang="ja">ノードA</text><rect x="190" y="16" width="120" height="48" rx="8" class="box"/><text x="250" y="45" lang="en">Node B</text><text x="250" y="45" lang="ja">ノードB</text><path d="M70 66V146" class="arr" marker-end="url(#ah)"/><path d="M250 66V146" class="arr" marker-end="url(#ah)"/><text x="160" y="100" class="s" lang="en">A fee for</text><text x="160" y="100" class="s" lang="ja">書き込みごとに</text><text x="160" y="117" class="s" lang="en">every write</text><text x="160" y="117" class="s" lang="ja">手数料</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" lang="en">Blockchain</text><text x="160" y="178" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Aggregates here, every 15 s</text><text x="160" y="199" class="s" lang="ja">ここで集計・15秒間隔</text></svg><span class="d"><span lang="en">Faster updates mean more fees</span><span lang="ja">更新を速くするほど手数料が増える</span></span></div>
-              <div class="panel"><strong><span lang="en">After: between the nodes</span><span lang="ja">移行後：ノードの間</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="After: nodes exchange prices directly, the leader takes the median, prices refresh off-chain every 400 milliseconds, and the contract verifies the signatures" data-aria-ja="移行後：ノード同士が価格を直接交換し、リーダーが中央値を決め、価格はチェーンの外で400msごとに更新され、コントラクトが署名を検証"><rect x="10" y="16" width="120" height="58" rx="8" class="box on"/><text x="70" y="40" lang="en">Node A</text><text x="70" y="40" lang="ja">ノードA</text><text x="70" y="60" class="s" lang="en">Leader, median</text><text x="70" y="60" class="s" lang="ja">リーダー・中央値</text><rect x="190" y="16" width="120" height="58" rx="8" class="box"/><text x="250" y="50" lang="en">Node B</text><text x="250" y="50" lang="ja">ノードB</text><path d="M136 45H184" class="arr" marker-start="url(#ah)" marker-end="url(#ah)"/><text x="160" y="34" class="s" lang="en">prices</text><text x="160" y="34" class="s" lang="ja">価格</text><path d="M70 76V146" class="arr on" marker-end="url(#ah-on)"/><text x="82" y="108" class="s l" lang="en">Signed price,</text><text x="82" y="108" class="s l" lang="ja">署名付きの価格</text><text x="82" y="125" class="s l" lang="en">submitted when needed</text><text x="82" y="125" class="s l" lang="ja">必要なときに提出</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" lang="en">Blockchain</text><text x="160" y="178" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Contract verifies signatures</text><text x="160" y="199" class="s" lang="ja">コントラクトが署名を検証</text></svg><span class="d"><span lang="en">Prices refresh off-chain every 400 ms</span><span lang="ja">価格はチェーンの外で400msごとに更新</span></span></div>
+              <div class="panel"><strong><span lang="en">Before: on-chain</span><span lang="ja">移行前：オンチェーン</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="Before: each node writes its price to the blockchain, where prices are aggregated every 15 seconds" data-aria-ja="移行前：各ノードが価格をブロックチェーンに書き込み、オンチェーンで15秒ごとに集約"><rect x="10" y="16" width="120" height="48" rx="8" class="box"/><text x="70" y="45" lang="en">Node A</text><text x="70" y="45" lang="ja">ノードA</text><rect x="190" y="16" width="120" height="48" rx="8" class="box"/><text x="250" y="45" lang="en">Node B</text><text x="250" y="45" lang="ja">ノードB</text><path d="M70 66V146" class="arr" marker-end="url(#ah)"/><path d="M250 66V146" class="arr" marker-end="url(#ah)"/><text x="160" y="100" class="s" lang="en">A fee for</text><text x="160" y="100" class="s" lang="ja">書き込みごとに</text><text x="160" y="117" class="s" lang="en">every write</text><text x="160" y="117" class="s" lang="ja">手数料</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" lang="en">Blockchain</text><text x="160" y="178" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Aggregates here, every 15 s</text><text x="160" y="199" class="s" lang="ja">ここで集約・15秒間隔</text></svg><span class="d"><span lang="en">Faster updates mean more fees</span><span lang="ja">更新を速くするほど手数料が増える</span></span></div>
+              <div class="panel"><strong><span lang="en">After: between the nodes</span><span lang="ja">移行後：ノード間</span></strong><svg class="dg" viewBox="0 0 320 230" role="img" aria-label="After: nodes exchange prices directly, the leader takes the median, prices refresh off-chain every 400 milliseconds, and the contract verifies the signatures" data-aria-ja="移行後：ノード同士が価格を直接交換し、リーダーが中央値を算出し、価格はオフチェーンで400msごとに更新され、コントラクトが署名を検証"><rect x="10" y="16" width="120" height="58" rx="8" class="box on"/><text x="70" y="40" lang="en">Node A</text><text x="70" y="40" lang="ja">ノードA</text><text x="70" y="60" class="s" lang="en">Leader, median</text><text x="70" y="60" class="s" lang="ja">リーダー・中央値</text><rect x="190" y="16" width="120" height="58" rx="8" class="box"/><text x="250" y="50" lang="en">Node B</text><text x="250" y="50" lang="ja">ノードB</text><path d="M136 45H184" class="arr" marker-start="url(#ah)" marker-end="url(#ah)"/><text x="160" y="34" class="s" lang="en">prices</text><text x="160" y="34" class="s" lang="ja">価格</text><path d="M70 76V146" class="arr on" marker-end="url(#ah-on)"/><text x="82" y="108" class="s l" lang="en">Signed price,</text><text x="82" y="108" class="s l" lang="ja">署名付きの価格</text><text x="82" y="125" class="s l" lang="en">submitted when needed</text><text x="82" y="125" class="s l" lang="ja">必要なときに提出</text><rect x="10" y="152" width="300" height="62" rx="8" class="box dash"/><text x="160" y="178" lang="en">Blockchain</text><text x="160" y="178" lang="ja">ブロックチェーン</text><text x="160" y="199" class="s" lang="en">Contract verifies signatures</text><text x="160" y="199" class="s" lang="ja">コントラクトが署名を検証</text></svg><span class="d"><span lang="en">Prices refresh off-chain every 400 ms</span><span lang="ja">価格はチェーンの外で400msごとに更新</span></span></div>
             </div>
           </figure>
         </div>
@@ -479,9 +497,9 @@
           <figure>
             <figcaption><span lang="en">What can happen with two nodes (the leader is highlighted)</span><span lang="ja">2つのノードで起こりうる状態（色付きがリーダー）</span></figcaption>
             <div class="panels three">
-              <div class="panel"><strong><span lang="en">Normal</span><span lang="ja">通常</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="Two connected nodes, A is leader" data-aria-ja="接続された2ノード、Aがリーダー"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48">A</text><circle cx="170" cy="42" r="26" class="box"/><text x="170" y="48">B</text><path d="M82 42H138" class="arr" marker-start="url(#ah)" marker-end="url(#ah)"/></svg><span class="d"><span lang="en">The leader sets the median</span><span lang="ja">リーダーが中央値を決める</span></span></div>
+              <div class="panel"><strong><span lang="en">Normal</span><span lang="ja">通常</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="Two connected nodes, A is leader" data-aria-ja="接続された2ノード、Aがリーダー"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48">A</text><circle cx="170" cy="42" r="26" class="box"/><text x="170" y="48">B</text><path d="M82 42H138" class="arr" marker-start="url(#ah)" marker-end="url(#ah)"/></svg><span class="d"><span lang="en">The leader sets the median</span><span lang="ja">リーダーが中央値を算出する</span></span></div>
               <div class="panel"><strong><span lang="en">One node stops</span><span lang="ja">片方が停止</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="A has stopped, B becomes leader" data-aria-ja="Aが停止し、Bがリーダーになる"><circle cx="50" cy="42" r="26" class="box dash"/><text x="50" y="48" class="s">A</text><circle cx="170" cy="42" r="26" class="box on"/><text x="170" y="48">B</text></svg><span class="d"><span lang="en">The other keeps serving prices</span><span lang="ja">残りのノードが配信を続ける</span></span></div>
-              <div class="panel"><strong><span lang="en">Network split</span><span lang="ja">ネットワークが分断</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="The link is cut and both nodes may act as leader" data-aria-ja="接続が切れ、両方がリーダーになりうる"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48">A</text><circle cx="170" cy="42" r="26" class="box on"/><text x="170" y="48">B</text><path d="M82 42H102M118 42H138" class="arr"/><path d="M104 34l12 16M116 34l-12 16" class="arr x"/></svg><span class="d"><span lang="en">Both may lead (the risk I accepted)</span><span lang="ja">両方がリーダーになりうる（受け入れたリスク）</span></span></div>
+              <div class="panel"><strong><span lang="en">Network split</span><span lang="ja">ネットワーク分断</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="The link is cut and both nodes may act as leader" data-aria-ja="接続が切れ、両方がリーダーになりうる"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48">A</text><circle cx="170" cy="42" r="26" class="box on"/><text x="170" y="48">B</text><path d="M82 42H102M118 42H138" class="arr"/><path d="M104 34l12 16M116 34l-12 16" class="arr x"/></svg><span class="d"><span lang="en">Both may lead (the risk I accepted)</span><span lang="ja">両方がリーダーになりうる（許容したリスク）</span></span></div>
             </div>
           </figure>
         </div>
@@ -490,7 +508,7 @@
         <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
         <div class="part-body">
           <p lang="en">We ran the new contracts alongside the old version, then retired the old one. The update interval came down to 400 ms, and three new trading projects that needed sub-second updates adopted the oracle.</p>
-          <p lang="ja">新しいコントラクトを旧版と並行して動かし、その後、旧版を終了しました。更新間隔は400msになり、1秒未満の更新を必要とする取引系のプロジェクトが、新たに3件導入しました。</p>
+          <p lang="ja">新しいコントラクトを旧版と並行して動かし、その後、旧版を終了しました。更新間隔は400msになり、1秒未満の更新を必要とする取引系プロジェクト3件に、新たに採用されました。</p>
           <figure>
             <figcaption><span lang="en">Price update interval (shorter is faster)</span><span lang="ja">価格の更新間隔（短いほど速い）</span></figcaption>
             <div class="hbars">
@@ -512,27 +530,27 @@
     <div class="cover yellow scrub" data-ground>
       <div class="pin">
         <div class="about">
-          <h2 id="pipeline-latency-title"><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">コードに誤りが見つからない遅延：<span class="nb">5〜10分</span>を<span class="nb">5〜10秒</span>にするまで</span></h2>
+          <h2 id="pipeline-latency-title"><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因がコードに見当たらない遅延：<span class="nb">5〜10分</span>を<span class="nb">5〜10秒</span>にするまで</span></h2>
           <dl class="facts">
               <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">Solved in the third week</span><span lang="ja">3週目に解決</span></dd></div>
               <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Backend engineer, with the infra engineer</span><span lang="ja">バックエンドエンジニア（インフラエンジニアと連携）</span></dd></div>
           </dl>
         </div>
         <div class="lead">
-          <p class="what">Datamaxi+ · Pipeline latency</p>
+          <p class="what">Datamaxi+ · <span lang="en">Pipeline latency</span><span lang="ja">パイプライン遅延の改善</span></p>
           <p class="nums"><span class="was"><span lang="en">5–10 min</span><span lang="ja">5〜10分</span></span> <span class="now"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span></p>
           <p class="unit"><span lang="en">Pipeline latency</span><span lang="ja">パイプラインの遅延</span></p>
         </div>
         <figure class="play">
             <div class="stage"><canvas data-draw="limit" aria-hidden="true"></canvas></div>
             <div class="ends" aria-hidden="true">
-              <span><span lang="en">Sending server</span><span lang="ja">送る側のサーバー</span></span>
-              <span><span lang="en">Transfer limit</span><span lang="ja">転送量の上限</span></span>
-              <span><span lang="en">Receiving server</span><span lang="ja">受ける側のサーバー</span></span>
+              <span><span lang="en">Sending server</span><span lang="ja">送信側サーバー</span></span>
+              <span><span lang="en">Bandwidth limit</span><span lang="ja">帯域幅の上限</span></span>
+              <span><span lang="en">Receiving server</span><span lang="ja">受信側サーバー</span></span>
             </div>
             <figcaption>
-              <span class="was"><span lang="en">Before: data waits at a limit on the transfer between the servers.</span><span lang="ja">改善前：サーバー間の転送量の上限で、データが待たされる。</span></span>
-              <span class="now"><span lang="en">After: application changes plus the corrected setting cut the wait to seconds.</span><span lang="ja">改善後：アプリケーション側の改善と設定の修正を合わせて、待ち時間は数秒に。</span></span>
+              <span class="was"><span lang="en">Before: data waits at a bandwidth limit between the servers.</span><span lang="ja">改善前：サーバー間の帯域幅の上限により、データが滞留する。</span></span>
+              <span class="now"><span lang="en">After: application changes plus the corrected setting cut the delay to 5–10 seconds.</span><span lang="ja">改善後：アプリケーション側の改善と設定の修正により、遅延は5〜10秒に。</span></span>
               <span class="note" lang="en">Illustration, not measured data.</span><span class="note" lang="ja">イメージ図。実測値ではありません。</span>
             </figcaption>
         </figure>
@@ -550,13 +568,13 @@
         <h3><span lang="en">Narrowing it down</span><span lang="ja">切り分け</span></h3>
         <div class="part-body">
           <p lang="en">I added timing logs at each stage. Neither the sending server nor the receiving server was slow inside. The time was being lost in the transfer between them.</p>
-          <p lang="ja">各段階にログを入れて時間を測りました。送る側と受ける側のサーバー内では遅れておらず、サーバー間の転送で時間がかかっていました。</p>
+          <p lang="ja">各段階にログを入れて時間を測りました。送信側と受信側のサーバー内では遅れておらず、サーバー間の転送で時間がかかっていました。</p>
           <figure>
             <figcaption><span lang="en">Where the delay was</span><span lang="ja">遅延が起きていた場所</span></figcaption>
             <ol class="flow f3">
-              <li><strong><span lang="en">Sending server</span><span lang="ja">送る側のサーバー</span></strong><span class="d"><span lang="en">Collect, process: no delay</span><span lang="ja">収集・加工：遅れなし</span></span></li>
+              <li><strong><span lang="en">Sending server</span><span lang="ja">送信側サーバー</span></strong><span class="d"><span lang="en">Collect, process: no delay</span><span lang="ja">収集・加工：遅れなし</span></span></li>
               <li class="on"><strong><span lang="en">Transfer between servers</span><span lang="ja">サーバー間の転送</span></strong><span class="d"><span lang="en">The time was lost here</span><span lang="ja">ここで時間がかかっていた</span></span></li>
-              <li><strong><span lang="en">Receiving server</span><span lang="ja">受ける側のサーバー</span></strong><span class="d"><span lang="en">Processing: no delay</span><span lang="ja">処理：遅れなし</span></span></li>
+              <li><strong><span lang="en">Receiving server</span><span lang="ja">受信側サーバー</span></strong><span class="d"><span lang="en">Processing: no delay</span><span lang="ja">処理：遅れなし</span></span></li>
             </ol>
           </figure>
         </div>
@@ -571,11 +589,11 @@
       <div class="part">
         <h3><span lang="en">The turning point</span><span lang="ja">転機</span></h3>
         <div class="part-body">
-          <p lang="en">When I widened the search and looked at the infrastructure graphs, throughput was flat at a fixed level. I took this to our infrastructure engineer, who found and fixed the cause a few days later: a setting that limited transfer between the servers.</p>
-          <p lang="ja">視野を広げてインフラの監視グラフを見ると、転送量が一定の値で頭打ちになっていました。インフラエンジニアに相談したところ、数日後に、サーバー間の転送量の上限に関する設定の問題を見つけて、直してくれました。</p>
+          <p lang="en">When I widened the search and looked at the infrastructure graphs, throughput was flat at a fixed level. I took this to our infrastructure engineer, who found and fixed the cause a few days later: a setting that capped the bandwidth between the servers.</p>
+          <p lang="ja">視野を広げてインフラの監視グラフを見ると、スループットが一定の値で頭打ちになっていました。インフラエンジニアに相談したところ、数日後に、サーバー間の帯域幅の上限に関する設定の問題を見つけて、直してくれました。</p>
           <figure>
-            <figcaption><span lang="en">The throughput plateau (illustration, not measured data)</span><span lang="ja">転送量の頭打ち（イメージ図。実測値ではありません）</span></figcaption>
-            <svg class="dg narrow" viewBox="0 0 340 190" role="img" aria-label="Illustration: the data to send keeps rising while the actual throughput stays flat at a limit" data-aria-ja="イメージ図：送りたい量は増え続けるが、実際の転送量は上限で横ばいになる"><path d="M30 14V160H326" class="axis"/><path d="M30 138C80 128 110 100 140 84C190 58 240 38 290 24" class="want"/><path d="M30 138C80 128 110 100 132 88C140 84 150 84 160 84H290" class="got"/><text x="176" y="34" class="s r" lang="en">Data to send</text><text x="176" y="34" class="s r" lang="ja">送りたい量</text><text x="290" y="106" class="s r" lang="en">Actual throughput</text><text x="290" y="106" class="s r" lang="ja">実際の転送量</text><text x="326" y="180" class="s r" lang="en">Time</text><text x="326" y="180" class="s r" lang="ja">時間</text></svg>
+            <figcaption><span lang="en">The throughput plateau (illustration, not measured data)</span><span lang="ja">スループットの頭打ち（イメージ図。実測値ではありません）</span></figcaption>
+            <svg class="dg narrow" viewBox="0 0 340 190" role="img" aria-label="Illustration: the data to send keeps rising while the actual throughput stays flat at a limit" data-aria-ja="イメージ図：送りたい量は増え続けるが、実際のスループットは上限で横ばいになる"><path d="M30 14V160H326" class="axis"/><path d="M30 138C80 128 110 100 140 84C190 58 240 38 290 24" class="want"/><path d="M30 138C80 128 110 100 132 88C140 84 150 84 160 84H290" class="got"/><text x="176" y="34" class="s r" lang="en">Data to send</text><text x="176" y="34" class="s r" lang="ja">送りたい量</text><text x="290" y="106" class="s r" lang="en">Actual throughput</text><text x="290" y="106" class="s r" lang="ja">実際のスループット</text><text x="326" y="180" class="s r" lang="en">Time</text><text x="326" y="180" class="s r" lang="ja">時間</text></svg>
           </figure>
           <figure>
             <figcaption><span lang="en">About three weeks to the fix (approximate)</span><span lang="ja">解決までの約3週間（おおよその流れ）</span></figcaption>
@@ -591,7 +609,7 @@
         <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
         <div class="part-body">
           <p lang="en">With the application changes and the corrected setting together, the delay came down to 5–10 seconds. I don't have separate figures for each part. The infrastructure engineer wrote up the case and the setting and shared them with the team.</p>
-          <p lang="ja">アプリケーション側の改善と設定の修正を合わせて、遅延は5〜10秒になりました。それぞれの効果を分けた数値は残っていません。インフラエンジニアが調査の内容と設定を文書にまとめ、チームに共有しました。</p>
+          <p lang="ja">アプリケーション側の改善と設定の修正により、遅延は5〜10秒になりました。それぞれの効果を分けた数値は残っていません。インフラエンジニアが調査の内容と設定を文書にまとめ、チームに共有しました。</p>
         </div>
       </div>
       <div class="part">
@@ -632,7 +650,10 @@
   }
   setLang(root.lang === 'ja' ? 'ja' : 'en', false);
   $$('[data-set-lang]').forEach(function (b) {
-    b.addEventListener('click', function () { setLang(b.dataset.setLang, true); resize(); });
+    b.addEventListener('click', function () {
+      setLang(b.dataset.setLang, true); resize();
+      if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // the link's language no longer applies
+    });
   });
 
   // ----- Theme: only the reading parts change -----
@@ -665,7 +686,17 @@
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function mix(a, b, k) { return a + (b - a) * k; }
   function ease(a, b, v) { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }
-  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  // Motion stops for the OS setting "reduce motion" and for the pause button
+  var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = false, motionBtn = document.getElementById('motion');
+  try { paused = localStorage.getItem('motion') === 'off'; } catch (e) {}
+  var still = { get matches() { return calm.matches || paused; } };
+  motionBtn.setAttribute('aria-pressed', String(paused));
+  motionBtn.addEventListener('click', function () {
+    paused = !paused;
+    motionBtn.setAttribute('aria-pressed', String(paused));
+    try { localStorage.setItem('motion', paused ? 'off' : 'on'); } catch (e) {}
+    redraw();
+  });
   // Fixed random numbers, so the picture is the same on every visit
   var N = 760, R = new Float32Array(N * 3), seed = 7;
   for (var i = 0; i < R.length; i++) { seed = seed * 16807 % 2147483647; R[i] = seed / 2147483647; }
@@ -753,6 +784,7 @@
       c.g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); c.g.clearRect(0, 0, c.w, c.h);
       c.draw(c, c.k, still.matches ? 0 : dt);
     });
+    motionBtn.classList.toggle('off', !busy);
     if (busy && !still.matches) redraw();
   }
   function resize() {
@@ -773,7 +805,7 @@
 
   addEventListener('scroll', function () { updateNav(); redraw(); }, { passive: true });
   addEventListener('resize', resize);
-  still.addEventListener('change', redraw);
+  calm.addEventListener('change', redraw);
   resize();
   if (document.fonts) document.fonts.ready.then(resize);
 })();
