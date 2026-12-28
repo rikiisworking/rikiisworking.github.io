@@ -69,7 +69,7 @@
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-  /* --bg and --ink follow the scene on screen: the script sets them from PALETTE while you scroll (--bg only where it is used: see paint) */
+  /* --bg and --ink are the hero's ground and text; each scene sets its own (see Scenes) */
   :root { --bg: #1FB9DC; --ink: #03212B; --deep: #0A3340; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
 
   html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
@@ -95,7 +95,7 @@
   html[lang="ja"] :is(h2, h3, .lead, .open, .small, .title) { word-break: keep-all; overflow-wrap: anywhere; }
 
   /* ---------- Stage: the dots and their labels, behind the text ---------- */
-  #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }   /* above the grounds, below the text */
   .lb { position: absolute; left: 0; top: 0; font-size: 13px; line-height: 1.35; font-weight: 500; white-space: nowrap; opacity: 0; }
   .lb b { display: block; font-size: 17px; }
 
@@ -110,7 +110,7 @@
   .lang button[aria-pressed="true"] { background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); }
 
   /* Pause button for the moving dots. It sits in the nav only to share its colours */
-  .motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
+  .motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
   .motion svg { width: 18px; height: 18px; fill: currentColor; }
   .motion .tri, .motion[aria-pressed="true"] .bars, html:not(.js) .motion { display: none; }
   .motion[aria-pressed="true"] .tri { display: block; }
@@ -122,8 +122,13 @@
   @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
 
   /* ---------- Scenes ---------- */
-  main { position: relative; z-index: 1; }
-  .scene { position: relative; min-height: 140vh; }
+  /* Every scene has one solid ground. The next one slides over it with a hard edge: a blend of two such colours turns grey */
+  #impact, #after { --bg: #FF6A4D; --ink: #2A0903; }
+  #architecture, #interval, #ai { --bg: #0A3340; --ink: #EAFAFF; }
+  #career { --bg: #FFFFFF; }
+  .scene, footer { position: relative; color: var(--ink); }
+  .scene::before, footer::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg); }
+  .scene { min-height: 140vh; }
   .t { position: sticky; top: 0; min-height: 100vh; width: min(41vw, 620px); margin-left: var(--g); padding: 90px 0 60px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
   .t > p { margin-top: 22px; max-width: 36em; }
   .t > .alt { margin-top: 20px; font-weight: 500; }
@@ -139,7 +144,7 @@
   .btns a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1.5px solid; border-radius: 99px; text-decoration: none; font-weight: 500; transition: background .2s, color .2s; }
   .btns a.primary, .btns a:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .btns a.primary:hover { background: var(--white); border-color: var(--white); color: #03212B; }
-  /* Two nodes: buttons that stop one or cut the link. Hidden when there are no dots to act on */
+  /* Two nodes: buttons that stop the leader and bring it back. Hidden when there are no dots to act on */
   html:not(.dots) .try { display: none; }
   .try { margin-top: 24px; width: 100%; }
   .try-btns { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -150,10 +155,6 @@
   .flow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   #architecture { min-height: 170vh; }
-
-  /* On phones, long text scrolls over the dots on a panel of its own colour */
-  #career { --panel: #FFFFFF; --panel-ink: #03212B; }
-  #architecture, #ai { --panel: #0A3340; --panel-ink: #EAFAFF; }
 
   /* Long scenes: the text scrolls while the dots hold their shape */
   .long { min-height: 0; padding-bottom: 26vh; }
@@ -252,7 +253,11 @@
     html[lang="ja"] h2 { font-size: clamp(22px, 6.6vw, 40px); }
     .long { padding-bottom: 0; } #architecture { min-height: 0; }
     :is(.long, #architecture) .t { position: relative; padding: var(--stage, 52vh) 0 0; }   /* --stage: where the dots end, set by the script */
-    :is(.long, #architecture) .p { width: calc(100% + 40px); margin: 0 -20px; padding: 26px 20px 60px; background: var(--panel); color: var(--panel-ink); }
+    :is(.long, #architecture) .p { width: calc(100% + 40px); margin: 0 -20px; padding: 26px 20px 60px; background: var(--bg); }   /* long text scrolls over the dots on a panel */
+    /* Short text: one panel from the first line down, so passing dots go under the text, not through it */
+    .dots .scene:not(.long, #architecture) .t { clip-path: inset(0 -20px); }
+    .dots .scene:not(.long, #architecture) .t > :first-child { position: relative; align-self: stretch; }
+    .dots .scene:not(.long, #architecture) .t > :first-child::before { content: ""; position: absolute; z-index: -1; inset: -8px -20px -100vh -40px; background: var(--bg); }
     .lb { font-size: 12px; } .lb b { font-size: 14px; }
     .band { padding-top: 124px; }
     .stack-row, .intro, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
@@ -268,6 +273,7 @@
     :root { --bg: #FFF !important; --ink: #03212B !important; --g: 0px; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { font-size: 9.5pt; line-height: 1.55 !important; background: #FFF !important; }
+    .scene, footer { --bg: #FFF !important; --ink: #03212B !important; } .scene::before, footer::before { display: none; }
     #dots, #labels, .nav, .hero .small, .hero .btns, .try, svg.i, .more, .off, .screen, .flow li > span { display: none !important; }
     .paper { display: block; } span.paper { display: inline; }
     .scene, .long, #architecture, #contact { min-height: 0; padding: 0 0 18px; }
@@ -392,11 +398,11 @@
     <div class="t"><div class="p">
       <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上の<wbr>サービスの<wbr><span class="nb">データを、</span><wbr><span class="nb">1本のストリームに。</span></span></h2>
       <p>
-        <span lang="en">Go collectors read external APIs, the platform processes the data, and NATS carries it to the delivery APIs. Order books peaked at <span class="num">~10 MB/s</span>.</span>
+        <span lang="en">Go collectors read external APIs, the platform processes the data, and NATS carries it to the delivery APIs. Order books peaked at <span class="num nb">~10 MB/s</span>.</span>
         <span lang="ja">Goのコレクターが外部APIからデータを受け取り、基盤側で加工して、NATS経由で配信APIへ送ります。オーダーブックの処理量は、ピーク時で<span class="num">約10MB/秒</span>です。</span>
       </p>
       <p>
-        <span lang="en">Pipeline latency fell from 5–10 minutes to 5–10 seconds, <span class="num">30–120×</span> faster. I batched and compressed messages, then worked with the infra engineer to fix a bandwidth-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
+        <span lang="en">Pipeline latency fell from <span class="nb">5–10 minutes</span> to <span class="nb">5–10 seconds</span>, <span class="num">30–120×</span> faster. I batched and compressed messages, then worked with the infra engineer to fix a bandwidth-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
         <span lang="ja">パイプラインの遅延を5〜10分から5〜10秒へ短縮し、<span class="num">30〜120倍</span>高速化しました。一括送信と圧縮に加え、インフラエンジニアと連携して帯域幅の上限設定を見直しました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
       </p>
       <ol class="flow">
@@ -426,7 +432,6 @@
         <div class="try-btns" role="group" aria-label="Try it on the two nodes" data-aria-ja="2つのノードで試す">
           <button type="button" data-try="ok" aria-pressed="true"><span lang="en">Normal</span><span lang="ja">通常</span></button>
           <button type="button" data-try="stop" aria-pressed="false"><span lang="en">Stop the leader</span><span lang="ja">リーダーを止める</span></button>
-          <button type="button" data-try="cut" aria-pressed="false"><span lang="en">Cut the link</span><span lang="ja">接続を切る</span></button>
         </div>
         <p class="say" role="status"></p>
       </div>
@@ -438,7 +443,7 @@
   <section class="scene long" id="career" data-scene>
     <div class="t"><div class="p">
       <h2>
-        <span lang="en">From web tools to real-time data platforms</span>
+        <span lang="en">From web tools to <span class="nb">real-time</span> data platforms</span>
         <span lang="ja">Webツールから<wbr><span class="nb">リアルタイム</span><wbr><span class="nb">データ基盤まで</span></span>
       </h2>
       <div class="jobs">
@@ -941,7 +946,7 @@
   });
   var scenes = $$('[data-scene]'), bands = $$('.band');
 
-  // One row per scene: ground, text, dot, highlighted dot
+  // One row per scene: ground, text, dot, highlighted dot. Ground and text are also in the CSS, as --bg and --ink
   var PALETTE = [
     ['#1FB9DC', '#03212B', '#03212B', '#FFFFFF'],   // hero
     ['#FF6A4D', '#2A0903', '#2A0903', '#2A0903'],   // ~5 s
@@ -981,8 +986,7 @@
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
   // The two nodes: what the visitor chose, and how far the dots have moved towards it (0-1)
-  var PAIR = { mode: 'ok', leader: 0, stopped: -1, off: [0, 0], lead: [1, 0], cut: 0 };
-  function leads(k) { return PAIR.mode === 'cut' || PAIR.leader === k; }
+  var PAIR = { mode: 'ok', leader: 0, stopped: -1, off: [0, 0], lead: [1, 0] };
   function nodes(B) {
     var x = [B.x + B.w * .25, B.x + B.w * .75], r = Math.min(B.w * .25, B.h * .3), y = [B.y + B.h * .35, B.y + B.h * .65];
     if (narrow) { r = Math.min(B.w * .22, (B.h - 22) * .46); y[0] = y[1] = B.y + B.h - r * 1.08; }   // side by side, names above
@@ -991,9 +995,8 @@
   function movePair(k) {
     [0, 1].forEach(function (n) {
       PAIR.off[n] = settle(PAIR.off[n], PAIR.stopped === n ? 1 : 0, k);
-      PAIR.lead[n] = settle(PAIR.lead[n], leads(n) ? 1 : 0, k);
+      PAIR.lead[n] = settle(PAIR.lead[n], PAIR.leader === n ? 1 : 0, k);
     });
-    PAIR.cut = settle(PAIR.cut, PAIR.mode === 'cut' ? 1 : 0, k);
   }
   function settle(v, goal, k) { v += (goal - v) * k; return Math.abs(goal - v) < .002 ? goal : v; }
 
@@ -1029,15 +1032,14 @@
       o[1] = B.y + B.h * u; o[2] = 0; o[3] = narrow ? 2.2 : 3.1;
       if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); o[1] = B.y + B.h * (.75 + (b - .5) * .012); o[2] = 1; }
     },
-    // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader or cut the link
+    // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader and bring it back
     function (i, t) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], k = i % 2, n = pair;
       if (i % 6 === 0) {   // the exchange between them
         var back = i % 12 === 0, u = (a + t * .32) % 1; if (back) u = 1 - u;
-        var side = back ? 1 : 0, turn = 1 - Math.abs(2 * u - 1), reach = side ? 1 - turn * .4 : turn * .4;   // link cut: each side turns back before the middle
-        var v = mix(u, reach, PAIR.cut), bow = (back ? 1 : -1) * B.h * .17 * Math.sin(v * Math.PI);
-        o[0] = mix(n.x[0], n.x[1], v) + (b - .5) * 7;
-        o[1] = mix(n.y[0], n.y[1], v) + bow + (c - .5) * 7;
+        var bow = (back ? 1 : -1) * B.h * .17 * Math.sin(u * Math.PI);
+        o[0] = mix(n.x[0], n.x[1], u) + (b - .5) * 7;
+        o[1] = mix(n.y[0], n.y[1], u) + bow + (c - .5) * 7;
         o[2] = 1; o[3] = 2.8;
         var gone = Math.max(PAIR.off[0], PAIR.off[1]);
         if (gone > 0) {   // one node stopped: the other keeps sending prices out
@@ -1048,7 +1050,7 @@
         }
         return;
       }
-      var off = PAIR.off[k], ring = c < .42;   // cut off from each other, they no longer beat together
+      var off = PAIR.off[k], ring = c < .42;
       var angle = a * 6.283 + t * (.12 + .1 * b) * (k ? 1 : -1), radius = n.r * beat[k] * (ring ? 1 + (b - .5) * .05 : Math.sqrt(b) * .8);
       var x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
       if (off > 0 && !ring) {   // a stopped node: its dots sink to the bottom of the circle
@@ -1107,8 +1109,7 @@
   });
   var SAY = {
     ok: ['Both nodes are up. The leader takes the median.', '2つとも動いています。リーダーが中央値を算出します。'],
-    stop: ['The leader stopped. The other node takes over and keeps serving prices.', 'リーダーが停止。もう片方が引き継ぎ、価格の配信を続けます。'],
-    cut: ['The link is down, so both may lead. A risk I accepted to keep prices flowing.', '接続が切れ、両方がリーダーになりえます。配信を止めないために、許容したリスクです。']
+    stop: ['The leader stopped. The other node takes over and keeps serving prices.', 'リーダーが停止。もう片方が引き継ぎ、価格の配信を続けます。']
   };
   function both(t) { return '<span lang="en">' + t[0] + '</span><span lang="ja">' + t[1] + '</span>'; }
   function setPair(mode) {
@@ -1118,7 +1119,7 @@
     $$('[data-try]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.try === mode)); });
     document.querySelector('.say').innerHTML = both(SAY[mode]);
     nodeLabels.forEach(function (el, k) {
-      var role = PAIR.stopped === k ? ['stopped', '停止中'] : leads(k) ? ['leader', 'リーダー'] : null;
+      var role = PAIR.stopped === k ? ['stopped', '停止中'] : PAIR.leader === k ? ['leader', 'リーダー'] : null;
       el.innerHTML = both(['Node ' + 'AB'[k] + (role ? ' · ' + role[0] : ''), 'ノード' + 'AB'[k] + (role ? '・' + role[1] : '')]);
     });
     redraw();
@@ -1143,10 +1144,10 @@
     if (!gl) return;
     var p = gl.createProgram();
     [[gl.VERTEX_SHADER, 'attribute vec4 a;uniform vec2 r;uniform float d;varying float h;void main(){h=a.z;gl_Position=vec4(a.x/r.x*2.-1.,1.-a.y/r.y*2.,0.,1.);gl_PointSize=max(1.5,a.w*d);}'],
-     [gl.FRAGMENT_SHADER, 'precision mediump float;varying float h;uniform vec3 c,e;void main(){float a=1.-smoothstep(.36,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(mix(c,e,h)*a,a);}']
+     [gl.FRAGMENT_SHADER, 'precision mediump float;varying float h;uniform vec3 c,e,C,E;uniform float q;void main(){float a=1.-smoothstep(.36,.5,length(gl_PointCoord-.5));gl_FragColor=vec4((gl_FragCoord.y>q?mix(c,e,h):mix(C,E,h))*a,a);}']
     ].forEach(function (s) { var x = gl.createShader(s[0]); gl.shaderSource(x, s[1]); gl.compileShader(x); gl.attachShader(p, x); });
     gl.linkProgram(p); gl.useProgram(p);
-    ['r', 'd', 'c', 'e'].forEach(function (u) { uniform[u] = gl.getUniformLocation(p, u); });
+    ['r', 'd', 'c', 'e', 'C', 'E', 'q'].forEach(function (u) { uniform[u] = gl.getUniformLocation(p, u); });
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
     var at = gl.getAttribLocation(p, 'a');
@@ -1196,34 +1197,24 @@
     return scenes.length - 1;
   }
   function css(c) { return 'rgb(' + c.map(function (v) { return Math.round(v * 255); }) + ')'; }
-  function mix3(a, b, k) { return a.map(function (v, i) { return mix(v, b[i], k); }); }
-
-  // Changing a variable on the root restyles the whole page, so while the ground fades only its users get the new colour
-  var grounded = [document.getElementById('nav')].concat($$('.btns')), bgNow = '', inkNow = '';
-  function paint(bg, ink) {
-    if (bg !== bgNow) { bgNow = document.body.style.backgroundColor = bg; grounded.forEach(function (el) { el.style.setProperty('--bg', bg); }); }
-    if (ink !== inkNow) { inkNow = ink; root.style.setProperty('--ink', ink); }
-  }
-
   // ----- Nav: active link, and a background that matches what is under it -----
-  var nav = document.getElementById('nav'), links = $$('.nav-links a'), themeMeta = document.querySelector('meta[name="theme-color"]'), shown = '', wasUnder = null;
+  var nav = document.getElementById('nav'), links = $$('.nav-links a'), themeMeta = document.querySelector('meta[name="theme-color"]'), wasUnder = null, grounds = $$('.scene, .band');
   var targets = $$('main [id]').filter(function (el) { return el.matches('section'); });
   var NAV_FOR = { impact: 'impact', after: 'impact', architecture: 'architecture', interval: 'architecture', career: 'career', ai: 'ai', stack: 'stack', about: 'about', languages: 'about', contact: 'contact' };
-  function updateNav(ground) {
+  function updateNav() {
     var here = '', under = null;
     targets.forEach(function (el) { if (el.getBoundingClientRect().top <= H * .45) here = NAV_FOR[el.id]; });
     links.forEach(function (a) {
       var on = a.getAttribute('href') === '#' + here;
       if (on !== a.classList.contains('active')) { a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
     });
-    bands.forEach(function (b) { var r = b.getBoundingClientRect(); if (r.top <= 24 && r.bottom > 24) under = b; });
+    grounds.forEach(function (g) { if (!under || g.getBoundingClientRect().top <= 24) under = g; });
     if (under !== wasUnder) {
       wasUnder = under;
-      if (under) { var s = getComputedStyle(under); nav.style.setProperty('--nav-bg', s.backgroundColor); nav.style.setProperty('--nav-ink', s.color); }
-      else { nav.style.removeProperty('--nav-bg'); nav.style.removeProperty('--nav-ink'); }
+      var s = getComputedStyle(under), ground = under.matches('.band') ? s.backgroundColor : s.getPropertyValue('--bg').trim();
+      nav.style.setProperty('--nav-bg', ground); nav.style.setProperty('--nav-ink', s.color);
+      if (themeMeta) themeMeta.setAttribute('content', ground);
     }
-    if (under) ground = nav.style.getPropertyValue('--nav-bg');
-    if (ground !== shown && themeMeta) { shown = ground; themeMeta.setAttribute('content', ground); }
   }
 
   // ----- Frame -----
@@ -1251,13 +1242,15 @@
       JOBS.forEach(function (j, k) { j.el.classList.toggle('on', k === activeJob); });
     }
 
-    var k = ease(.25, .75, f), p = PALETTE[a].map(function (c, i) { return mix3(c, PALETTE[b][i], k); });
-    updateNav(css(p[0]));   // reads the layout, so it comes before the style changes
-    paint(css(p[0]), css(PALETTE[f < .5 ? a : b][1]));
+    // Colours belong to the ground under a dot: above the edge of the next scene, or below it
+    var tops = scenes.map(function (s) { return s.getBoundingClientRect().top; }), up = 0;
+    tops.forEach(function (y, i) { if (y <= 0) up = i; });
+    var down = Math.min(scenes.length - 1, up + 1), edge = down > up ? tops[down] : H;
+    updateNav();
 
     movePair(calmNow ? 1 : Math.min(1, dt * 6));
     if (gl && !hidden) {
-      [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-((time + k * .2 * PAIR.cut) % .4) * 10) * (1 - PAIR.off[k]); });
+      [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-(time % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
         var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
         if (m < 1) { B = BOXES[a]; SCENES[a](i, time); } else { B = BOXES[b]; SCENES[b](i, time); }
@@ -1279,7 +1272,8 @@
         buf[n] = x; buf[n + 1] = y; buf[n + 2] = h; buf[n + 3] = s;
       }
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform2f(uniform.r, W, H); gl.uniform1f(uniform.d, dpr); gl.uniform3fv(uniform.c, p[2]); gl.uniform3fv(uniform.e, p[3]);
+      gl.uniform2f(uniform.r, W, H); gl.uniform1f(uniform.d, dpr); gl.uniform1f(uniform.q, (H - edge) * dpr);
+      gl.uniform3fv(uniform.c, PALETTE[up][2]); gl.uniform3fv(uniform.e, PALETTE[up][3]); gl.uniform3fv(uniform.C, PALETTE[down][2]); gl.uniform3fv(uniform.E, PALETTE[down][3]);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf); gl.drawArrays(gl.POINTS, 0, N);
     }
     LABELS.forEach(function (l) {
@@ -1287,6 +1281,7 @@
       l.el.style.opacity = v;
       if (!v) return;
       var at = l.at ? l.at() : [B.x + l.x * B.w, B.y + l.y * B.h];
+      l.el.style.color = css(PALETTE[at[1] < edge ? up : down][1]);
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + (l.at ? '-50%' : '0') + ',' + l.dy + ')';
     });
     if (stirred && !pushing && most < .05) { aside.fill(0); stirred = false; }   // everyone is back in place
