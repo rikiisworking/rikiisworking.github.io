@@ -75,7 +75,8 @@
   html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
   *, *::before, *::after { box-sizing: border-box; min-width: 0; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 Onest, "Site Sans JP", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  /* The one size that grows on large screens: the em sizes and the column width below follow it */
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 clamp(16px, min(.9vw, 1.9vh), 22px)/1.7 Onest, "Site Sans JP", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
   html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English visitors the Japanese font files */
   html[lang="ja"] body { line-height: 1.85; line-break: strict; }
   h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
@@ -86,9 +87,9 @@
   main :is(a, summary), footer a { scroll-margin-top: 120px; }   /* tabbing backwards must not stop under the fixed nav */
   .num { font-weight: 700; }
 
-  h1 { font-weight: 800; font-size: clamp(58px, min(9.6vw, 18vh), 156px); line-height: .88; letter-spacing: -.055em; margin-left: -.05em; }
-  h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 54px); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
-  h3 { font-weight: 700; font-size: 20px; line-height: 1.45; letter-spacing: -.01em; }
+  h1 { font-weight: 800; font-size: clamp(58px, min(9.6vw, 18vh), 9.75em); line-height: .88; letter-spacing: -.055em; margin-left: -.05em; }
+  h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 3.375em); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
+  h3 { font-weight: 700; font-size: 1.25em; line-height: 1.45; letter-spacing: -.01em; }
   html[lang="ja"] h2 { line-height: 1.26; letter-spacing: -.02em; }
   html[lang="ja"] :is(summary, .lvl, .fact, .points b) { word-break: auto-phrase; }
   /* Japanese headings break only at a <wbr> or a comma: Safari has no auto-phrase */
@@ -96,8 +97,8 @@
 
   /* ---------- Stage: the dots and their labels, behind the text ---------- */
   #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }   /* above the grounds, below the text */
-  .lb { position: absolute; left: 0; top: 0; font-size: 13px; line-height: 1.35; font-weight: 500; white-space: nowrap; opacity: 0; }
-  .lb b { display: block; font-size: 17px; }
+  .lb { position: absolute; left: 0; top: 0; font-size: .8125em; line-height: 1.35; font-weight: 500; white-space: nowrap; opacity: 0; }
+  .lb b { display: block; font-size: 1.3em; }
 
   /* ---------- Nav ---------- */
   .nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; padding: 9px var(--g); background: var(--nav-bg, var(--bg)); color: var(--nav-ink, var(--ink)); font-weight: 500; }
@@ -106,7 +107,7 @@
   .nav-links { display: flex; gap: clamp(14px, 1.9vw, 26px); margin-left: auto; }
   .nav-links a:hover, .nav-links a.active { text-decoration: underline; text-decoration-thickness: 2px; }
   .lang { display: flex; border: 1.5px solid; border-radius: 99px; padding: 3px; }
-  .lang button { font: inherit; font-size: 14px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
+  .lang button { font: inherit; font-size: .875em; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
   .lang button[aria-pressed="true"] { background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); }
 
   /* Pause button for the moving dots. It sits in the nav only to share its colours */
@@ -129,16 +130,16 @@
   .scene, footer { position: relative; color: var(--ink); }
   .scene::before, footer::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg); }
   .scene { min-height: 140vh; }
-  .t { position: sticky; top: 0; min-height: 100vh; width: min(41vw, 620px); margin-left: var(--g); padding: 90px 0 60px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .t { position: sticky; top: 0; min-height: 100vh; width: min(41vw, 38.75em); margin-left: var(--g); padding: 90px 0 60px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
   .t > p { margin-top: 22px; max-width: 36em; }
   .t > .alt { margin-top: 20px; font-weight: 500; }
-  .t > .lead { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.6; font-weight: 500; margin-top: 14px; }
+  .t > .lead { font-size: clamp(18px, 1.5vw, 1.4375em); line-height: 1.6; font-weight: 500; margin-top: 14px; }
   .p > p { margin-top: 22px; }
-  .t .small { font-size: 14px; }
+  .t .small { font-size: .875em; }
   .nb { white-space: nowrap; }
   .t > .open { font-weight: 700; margin-top: 12px; }
   .paper { display: none; }   /* print wording, for sentences that point at the dots */
-  .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 210px); line-height: .88; letter-spacing: -.07em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 13.125em); line-height: .88; letter-spacing: -.07em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .t > .big { margin-top: 0; max-width: none; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
   .btns a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1.5px solid; border-radius: 99px; text-decoration: none; font-weight: 500; transition: background .2s, color .2s; }
@@ -148,7 +149,7 @@
   html:not(.dots) .try { display: none; }
   .try { margin-top: 24px; width: 100%; }
   .try-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .try button { font: inherit; font-size: 15px; font-weight: 500; line-height: 1.2; min-height: 44px; padding: 0 16px; border: 1.5px solid; border-radius: 99px; background: none; color: inherit; cursor: pointer; }
+  .try button { font: inherit; font-size: .9375em; font-weight: 500; line-height: 1.2; min-height: 44px; padding: 0 16px; border: 1.5px solid; border-radius: 99px; background: none; color: inherit; cursor: pointer; }
   .try button[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: #03212B; }
   .say { margin-top: 12px; min-height: 3.7em; max-width: 32em; font-weight: 500; }   /* room for two lines, so the text above does not jump */
   /* Pipeline stages: the script draws them beside the dots; screen readers and print use this list */
@@ -167,14 +168,14 @@
   .js .jobs .job { opacity: .62; transition: opacity .35s; }
   .js .jobs .job:is(.on, :focus-within) { opacity: 1; }
   .job-head { display: flex; flex-direction: column-reverse; }
-  .job-head h3 { font-size: clamp(25px, 2.3vw, 36px); line-height: 1.25; letter-spacing: -.025em; }
+  .job-head h3 { font-size: clamp(25px, 2.3vw, 2.25em); line-height: 1.25; letter-spacing: -.025em; }
   .period { font-weight: 500; font-variant-numeric: tabular-nums; }
   .dur::before { content: " · "; }
   .job .title { font-weight: 700; margin-top: 6px; }
-  .job .about, .note { font-size: 14px; margin-top: 4px; }
+  .job .about, .note { font-size: .875em; margin-top: 4px; }
   .job .lede { margin-top: 14px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-  .tags li { font-size: 14px; font-weight: 500; line-height: 1.4; padding: 4px 11px; border-radius: 99px; background: #DDF2F8; }
+  .tags li { font-size: .875em; font-weight: 500; line-height: 1.4; padding: 4px 11px; border-radius: 99px; background: #DDF2F8; }
   .list { margin-top: 16px; }
   .list li { position: relative; padding-left: 20px; margin-top: 8px; }
   .list li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: #0089AB; }
@@ -183,12 +184,14 @@
   details { margin-top: 14px; border: 1.5px solid; border-radius: 14px; }
   summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 18px; font-weight: 700; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary .meta { font-weight: 400; font-size: 14px; margin-left: 8px; }
+  summary .meta { font-weight: 400; font-size: .875em; margin-left: 8px; }
   summary svg.i { width: 20px; height: 20px; transition: transform .2s; }
   details[open] summary svg.i { transform: rotate(180deg); }
   .points { padding: 0 18px 12px; }
-  .points li { padding: 14px 0; border-top: 1px solid #B9DCE6; font-size: 15px; }
-  .points b { display: block; font-size: 16px; }
+  .points li { padding: 14px 0; border-top: 1px solid #B9DCE6; font-size: .9375em; }
+  .points b { display: block; font-size: 1.067em; }
+  .more-job { padding: 0 18px 18px; }
+  .job .more-job .lede { margin-top: 0; }
   .note { margin-top: 16px; }
   .sub-label { font-weight: 700; margin: 26px 0 14px; }
 
@@ -206,25 +209,24 @@
   .white { background: var(--white); }
   .stack { margin-top: 44px; }
   .stack-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 6px 30px; padding: 20px 0 24px; border-top: 2px solid; }
-  .stack-row h3 { font-size: 17px; }
-  .chips { display: flex; flex-wrap: wrap; gap: .1em .62em; font-weight: 500; font-size: clamp(22px, 2.75vw, 42px); line-height: 1.22; letter-spacing: -.035em; }
+  .stack-row h3 { font-size: 1.0625em; }
+  .chips { display: flex; flex-wrap: wrap; gap: .1em .62em; font-weight: 500; font-size: clamp(22px, 2.75vw, 2.625em); line-height: 1.22; letter-spacing: -.035em; }
   .chips .main { font-weight: 800; }
   .chips .tag { font-weight: 500; font-size: 15px; letter-spacing: 0; }
   .also { display: flex; flex-wrap: wrap; gap: 2px 18px; align-self: center; }
   .intro { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 36px 6vw; margin-top: 36px; align-items: start; }
-  .summary { font-size: clamp(17px, 1.35vw, 20px); }
-  .facts { display: grid; gap: 0; }
+  .summary { font-size: clamp(17px, 1.35vw, 1.25em); }
   .fact { padding: 10px 0; border-top: 1px solid #9CCBD8; font-weight: 500; }
-  .strengths, .trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 5vw; margin-top: 70px; }
+  .strengths, .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 5vw; margin-top: 70px; }
   .strength { border-top: 2px solid; padding-top: 18px; }
-  .strength h3 { font-size: clamp(21px, 1.9vw, 29px); line-height: 1.35; }
+  .strength h3 { font-size: clamp(21px, 1.9vw, 1.8125em); line-height: 1.35; }
   .strength p { margin-top: 10px; }
-  .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; }
+  .trio { margin-top: 40px; }
   .lang-item { border-top: 2px solid; padding-top: 16px; }
-  .lang-item h3 { font-size: clamp(27px, 3vw, 46px); letter-spacing: -.03em; }
+  .lang-item h3 { font-size: clamp(27px, 3vw, 2.875em); letter-spacing: -.03em; }
   .lvl { display: block; margin-top: 4px; }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .badge { font-size: 14px; font-weight: 500; line-height: 1.4; padding: 5px 12px; border-radius: 99px; background: #03212B; color: #FFF; }
+  .badge { font-size: .875em; font-weight: 500; line-height: 1.4; padding: 5px 12px; border-radius: 99px; background: #03212B; color: #FFF; }
   .badge.soft { background: #DDF2F8; color: inherit; }
   div.off { margin-top: 90px; }   /* not the hidden pause button, .motion.off */
   .off .trio { margin-top: 26px; }
@@ -232,8 +234,8 @@
 
   /* ---------- Contact ---------- */
   #contact { min-height: 100vh; }
-  #contact h2 { font-size: clamp(38px, 5.4vw, 84px); line-height: 1.12; }
-  .foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 0 calc(var(--g) + 60px) 22px var(--g); font-size: 14px; }
+  #contact h2 { font-size: clamp(38px, 5.4vw, 5.25em); line-height: 1.12; }
+  .foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 0 calc(var(--g) + 60px) 22px var(--g); font-size: .875em; }
 
   @media screen and (max-width: 860px) {
     .nav { flex-wrap: wrap; column-gap: 10px; padding-bottom: 0; }
@@ -263,8 +265,8 @@
     .stack-row, .intro, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
     .strengths, .trio { gap: 28px; }
   }
-  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .small, .hero .extra, #contact .extra { display: none; } }   /* room for the dots; what is hidden in one scene is in the other */
-  @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + h2 + p { display: none; } }   /* the story has it */
+  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .small, #contact .extra { display: none; } }   /* room for the dots */
+  @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + h2 + p, #contact a[href*="youtu.be"] { display: none; } }   /* the story has the first; the second would push the heading under the nav */
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
   /* ---------- Print: a plain A4 document without the dots ---------- */
@@ -293,7 +295,7 @@
     .practices { margin-top: 14px; } .practice, .stack-row { padding: 8px 0; }
     .band { background: none; padding: 0 0 18px; }
     .stack, .intro, .strengths, .trio { margin-top: 12px; gap: 12px 24px; }
-    .stack-row { grid-template-columns: 1fr 4fr; } .intro { grid-template-columns: 1.6fr 1fr; } .strengths { grid-template-columns: 1fr 1fr; } .trio { grid-template-columns: repeat(3, 1fr); }
+    .stack-row { grid-template-columns: 1fr 4fr; } .intro { grid-template-columns: 1.6fr 1fr; } .strengths, .trio { grid-template-columns: repeat(3, 1fr); }
     .chips { font-size: 11pt; letter-spacing: 0; } .summary, .points li { font-size: 9.5pt; }
     .fact { padding: 3px 0; }
     .points li { padding: 8px 0; } .list li { margin-top: 4px; } .tags, .list { margin-top: 9px; }
@@ -361,10 +363,6 @@
         <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
         <a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
         <a href="stories.html"><span lang="en">Engineering stories</span><span lang="ja">開発ストーリー</span></a>
-        <a lang="en" href="https://youtu.be/DqZnwZTHypI" target="_blank" rel="noopener">74-second video</a>
-        <a lang="ja" href="https://youtu.be/pw2y9HHfPeM" target="_blank" rel="noopener">74秒の紹介動画</a>
-        <a class="extra" href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
-        <a class="extra" href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
   </section>
@@ -591,16 +589,23 @@
               <span class="period" data-from="2022.03" data-to="2023.06"><span lang="en">Mar 2022 – Jun 2023</span><span lang="ja">2022.03 – 2023.06</span></span>
             </div>
             <p class="title"><span lang="en">Software Engineer · NAMU</span><span lang="ja">ソフトウェアエンジニア・NAMU</span></p>
-            <p class="lede">
-              <span lang="en">Designed and developed Solidity smart contracts for DeFi products.</span>
-              <span lang="ja">DeFiプロダクト向けのスマートコントラクトをSolidityで設計・開発。</span>
-            </p>
-            <ul class="tags"><li>Solidity</li><li>EVM</li></ul>
-            <ul class="list">
-                <li><span lang="en">Smart contracts for decentralized trading and bridging.</span><span lang="ja">分散型取引・ブリッジ向けスマートコントラクト開発。</span></li>
-                <li><span lang="en">Smart contracts for a lending service.</span><span lang="ja">レンディングサービス向けスマートコントラクト開発。</span></li>
-              </ul>
-              <p class="note"><span lang="en">The project ended before release when the company ceased operations.</span><span lang="ja">※ リリース準備中に、会社の事業停止に伴い中止となりました。</span></p>
+            <details>
+              <summary>
+                <span><span lang="en">Highlights</span><span lang="ja">主な業務</span> <span class="meta">Solidity, EVM</span></span>
+                <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+              </summary>
+              <div class="more-job">
+                <p class="lede">
+                  <span lang="en">Designed and developed Solidity smart contracts for DeFi products.</span>
+                  <span lang="ja">DeFiプロダクト向けのスマートコントラクトをSolidityで設計・開発。</span>
+                </p>
+                <ul class="list">
+                  <li><span lang="en">Smart contracts for decentralized trading and bridging.</span><span lang="ja">分散型取引・ブリッジ向けスマートコントラクト開発。</span></li>
+                  <li><span lang="en">Smart contracts for a lending service.</span><span lang="ja">レンディングサービス向けスマートコントラクト開発。</span></li>
+                </ul>
+              </div>
+            </details>
+            <p class="note"><span lang="en">The project ended before release when the company ceased operations.</span><span lang="ja">※ リリース準備中に、会社の事業停止に伴い中止となりました。</span></p>
           </div>
         </article>
 
@@ -613,23 +618,24 @@
             </div>
             <p class="title"><span lang="en">Data Engineer / Software Engineer</span><span lang="ja">データエンジニア／ソフトウェアエンジニア</span></p>
             <p class="about"><span lang="en">Formerly Nowbusking</span><span lang="ja">旧Nowbusking</span></p>
-            <p class="lede">
-              <span lang="en">Built data infrastructure and CI/CD on AWS, and supported system migration after the company was acquired.</span>
-              <span lang="ja">AWS上のデータ基盤・CI/CD構築と、買収に伴うシステム移行支援を担当。</span>
-            </p>
-            <ul class="tags">
-              <li>Python</li>
-              <li>AWS Lambda</li>
-              <li>DynamoDB</li>
-              <li>Terraform</li>
-              <li>CircleCI</li>
-            </ul>
-            <ul class="list">
-                <li><span lang="en">Supported the data infrastructure migration: introduced Redash and organized documentation.</span><span lang="ja">データインフラ移行支援（Redash導入、ドキュメント整備）。</span></li>
-                <li><span lang="en">Built a Naver Maps scraper with Python and AWS Lambda.</span><span lang="ja">Naverマップスクレイパー開発（Python、AWS Lambda）。</span></li>
-                <li><span lang="en">Designed a user action-log API and its batch processing.</span><span lang="ja">ユーザー行動ログAPI設計・バッチ処理開発。</span></li>
-                <li><span lang="en">Set up CI/CD with CircleCI and Terraform.</span><span lang="ja">CI/CD環境構築（CircleCI、Terraform）。</span></li>
-              </ul>
+            <details>
+              <summary>
+                <span><span lang="en">Highlights</span><span lang="ja">主な業務</span> <span class="meta">Python, AWS Lambda, DynamoDB, Terraform, CircleCI</span></span>
+                <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+              </summary>
+              <div class="more-job">
+                <p class="lede">
+                  <span lang="en">Built data infrastructure and CI/CD on AWS, and supported system migration after the company was acquired.</span>
+                  <span lang="ja">AWS上のデータ基盤・CI/CD構築と、買収に伴うシステム移行支援を担当。</span>
+                </p>
+                <ul class="list">
+                  <li><span lang="en">Supported the data infrastructure migration: introduced Redash and organized documentation.</span><span lang="ja">データインフラ移行支援（Redash導入、ドキュメント整備）。</span></li>
+                  <li><span lang="en">Built a Naver Maps scraper with Python and AWS Lambda.</span><span lang="ja">Naverマップスクレイパー開発（Python、AWS Lambda）。</span></li>
+                  <li><span lang="en">Designed a user action-log API and its batch processing.</span><span lang="ja">ユーザー行動ログAPI設計・バッチ処理開発。</span></li>
+                  <li><span lang="en">Set up CI/CD with CircleCI and Terraform.</span><span lang="ja">CI/CD環境構築（CircleCI、Terraform）。</span></li>
+                </ul>
+              </div>
+            </details>
           </div>
         </article>
 
@@ -641,21 +647,23 @@
               <span class="period" data-from="2018.12" data-to="2021.06"><span lang="en">Dec 2018 – Jun 2021</span><span lang="ja">2018.12 – 2021.06</span></span>
             </div>
             <p class="title"><span lang="en">Software Engineer</span><span lang="ja">ソフトウェアエンジニア</span></p>
-            <p class="lede">
-              <span lang="en">Where I learned the fundamentals of professional development: web and internal systems, data-collection automation, and NLP.</span>
-              <span lang="ja">Web・社内システム、データ収集の自動化、NLPを通じて、エンジニアとしての基礎を築きました。</span>
-            </p>
-            <ul class="tags">
-              <li>.NET Core</li>
-              <li>React</li>
-              <li>Airflow</li>
-              <li>Python</li>
-            </ul>
-            <ul class="list">
-                <li><span lang="en">Built internal marketing tools with .NET Core and React.</span><span lang="ja">社内マーケティングツール開発（.NET Core、React）。</span></li>
-                <li><span lang="en">Automated data scraping with Airflow.</span><span lang="ja">データスクレイピング自動化（Airflow）。</span></li>
-                <li><span lang="en">Developed NLP modules with Python and KoNLPy.</span><span lang="ja">NLPモジュール開発（Python、KoNLPy）。</span></li>
-              </ul>
+            <details>
+              <summary>
+                <span><span lang="en">Highlights</span><span lang="ja">主な業務</span> <span class="meta">.NET Core, React, Airflow, Python</span></span>
+                <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+              </summary>
+              <div class="more-job">
+                <p class="lede">
+                  <span lang="en">Where I learned the fundamentals of professional development: web and internal systems, data-collection automation, and NLP.</span>
+                  <span lang="ja">Web・社内システム、データ収集の自動化、NLPを通じて、エンジニアとしての基礎を築きました。</span>
+                </p>
+                <ul class="list">
+                  <li><span lang="en">Built internal marketing tools with .NET Core and React.</span><span lang="ja">社内マーケティングツール開発（.NET Core、React）。</span></li>
+                  <li><span lang="en">Automated data scraping with Airflow.</span><span lang="ja">データスクレイピング自動化（Airflow）。</span></li>
+                  <li><span lang="en">Developed NLP modules with Python and KoNLPy.</span><span lang="ja">NLPモジュール開発（Python、KoNLPy）。</span></li>
+                </ul>
+              </div>
+            </details>
           </div>
         </article>
 
@@ -690,6 +698,11 @@
         <article class="practice">
           <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の<wbr>学習ハーネスで<wbr>CCAR-Fに<wbr>合格</span></h3>
           <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project's rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
+        </article>
+        <article class="practice">
+          <h3><span lang="en">This site: built with Claude Code, corrected in the open</span><span lang="ja">このサイト：<wbr>Claude Codeで<wbr>作り、<wbr>修正の<wbr>記録も<wbr>公開</span></h3>
+          <p><span lang="en">I built it with Claude Code in plain HTML, CSS and JavaScript, with no framework or build step. The dots stand for real numbers, and drawings that are not measured data say so. The full commit history is public, including the fixes where the wording did not match my resume or the actual code.</span><span lang="ja">Claude Codeを使い、フレームワークもビルドも使わず、HTML・CSS・JavaScriptだけで作りました。点は実際の数字を表し、実測値ではない図は、イメージ図だと示しています。職務経歴書や実際のコードと合わない表現を直したものも含めて、コミットの記録をすべて公開しています。</span></p>
+          <a href="https://github.com/rikiisworking/rikiisworking.github.io" target="_blank" rel="noopener"><span lang="en">View source</span><span lang="ja">ソースを見る</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
         </article>
         <article class="practice">
           <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：<wbr>AIエージェントとの<wbr>スプリント開発で<wbr>作った<wbr>Go製CLI</span></h3>
@@ -790,15 +803,7 @@
         <span lang="en">I've been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and several AI agents and models review every change before I check the final code myself and ship it.</span>
         <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIの応答時間を約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、テックリードとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
       </p>
-      <div class="facts">
-        <span class="fact"><span lang="en">Software Engineer · Ubicom Holdings</span><span lang="ja">ソフトウェアエンジニア・Ubicomホールディングス</span></span>
-        <span class="fact"><span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元テックリード・Orakl Network</span></span>
-        <span class="fact"><span lang="en">Engineering since 2018</span><span lang="ja">2018年からエンジニア</span></span>
-        <span class="fact"><span lang="en">Tokyo, Japan</span><span lang="ja">東京都</span></span>
-        <a class="fact" href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Claude Certified Architect – Foundations</span><span lang="ja">Claude Certified Architect – Foundations 取得</span></a>
-        <span class="fact"><span lang="en">Japanese · English · Korean</span><span lang="ja">日本語・英語・韓国語</span></span>
-        <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><span lang="en">Japan work visa · valid until 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
-      </div>
+      <p class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><span lang="en">Japan work visa · valid until 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></p>
     </div>
     <div class="strengths">
       <article class="strength">
@@ -813,10 +818,6 @@
         <h3><span lang="en">I get up to speed quickly in new areas</span><span lang="ja">新しい<wbr>領域にも<wbr>すぐ<wbr>適応する</span></h3>
         <p><span lang="en">Each role brought a new stack: .NET and React, AWS and Python, Solidity, Go, and now PySpark on SAP cost data. I passed CCAR-F after <span class="num">24 days</span> of part-time study, and moved my career to Japan.</span><span lang="ja">職場ごとに新しい技術を習得してきました。.NETとReact、AWSとPython、Solidity、Go、そして現在はSAPの原価データを扱うPySpark。CCAR-Fも仕事と並行した<span class="num">24日間</span>の学習で合格し、キャリアの拠点を日本へ移しました。</span></p>
       </article>
-      <article class="strength">
-        <h3><span lang="en">I work in Japanese and English</span><span lang="ja">日本語・英語で<wbr>働ける</span></h3>
-        <p><span lang="en">My day-to-day work in Tokyo is in Japanese, and at Bisonai I worked in an English-first team with a Singapore HQ.</span><span lang="ja">東京での日常業務は日本語で行っており、シンガポールに本社を置くBisonaiでは、英語を社内公用語とするチームで働いていました。</span></p>
-      </article>
     </div>
   </section>
 
@@ -829,7 +830,7 @@
         <div class="badges"><span class="badge">JLPT N2</span><span class="badge soft"><span lang="en">Studying for N1</span><span lang="ja">N1勉強中</span></span></div>
       </div>
       <div class="lang-item">
-        <div class="top"><h3><span lang="en">English</span><span lang="ja">英語</span></h3><span class="lvl"><span lang="en">Business</span><span lang="ja">ビジネスレベル</span></span></div>
+        <div class="top"><h3><span lang="en">English</span><span lang="ja">英語</span></h3><span class="lvl"><span lang="en">Business · my work language at Bisonai</span><span lang="ja">ビジネスレベル（Bisonaiでの社内公用語）</span></span></div>
         <div class="badges"><span class="badge">IELTS 7.5</span></div>
       </div>
       <div class="lang-item">
@@ -855,8 +856,8 @@
         <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
         <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
         <a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
-        <a class="extra" lang="en" href="https://youtu.be/DqZnwZTHypI" target="_blank" rel="noopener">74-second video</a>
-        <a class="extra" lang="ja" href="https://youtu.be/pw2y9HHfPeM" target="_blank" rel="noopener">74秒の紹介動画</a>
+        <a lang="en" href="https://youtu.be/DqZnwZTHypI" target="_blank" rel="noopener">74-second video</a>
+        <a lang="ja" href="https://youtu.be/pw2y9HHfPeM" target="_blank" rel="noopener">74秒の紹介動画</a>
         <a href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
       </div>

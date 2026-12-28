@@ -46,7 +46,7 @@ git commit -am "Update …" && git push
 **Review when your role changes, or every ~6 months:**
 
 - Career: current role; set `data-to="YYYY.MM"` on a finished job's `.period`; add new jobs
-- Hero line, and the summary and facts in About
+- Hero line, and the summary and visa line in About
 - Languages: "Studying for N1" badge
 - AI section: certifications and the "Next: studying for CCAR-P" line
 - Tech stack
