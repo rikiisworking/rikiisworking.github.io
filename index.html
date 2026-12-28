@@ -981,7 +981,7 @@
   var firstYear = JOBS[JOBS.length - 1].from - .2, span = Math.max.apply(null, JOBS.map(function (j) { return j.to; })) + .15 - firstYear;
   var activeJob = 0;
 
-  var W, H, dpr, narrow, B, BOXES, grid,   // B: the box the current scene draws in
+  var W, H, dpr, narrow, B, BOXES, cells = [], cell = 0,   // cells: where the 5,000 milliseconds go, cell: their spacing; B: the box the current scene draws in
      glyph = [], time = 0,
      beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and still.matches: looked up once, not once per dot
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
@@ -1015,9 +1015,8 @@
     },
     // One dot per millisecond
     function (i) {
-      o[0] = B.x + (i % grid.cols + .5) * grid.step;
-      o[1] = B.y + (Math.floor(i / grid.cols) + .5) * grid.step;
-      o[2] = 0; o[3] = grid.step * .62;
+      var c = cells[i] || [0, 0];
+      o[0] = c[0]; o[1] = c[1]; o[2] = 0; o[3] = cell * .62;
     },
     // 750 stay, the rest fall out of the page
     function (i, t) { SCENES[1](i, t); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; },
@@ -1163,6 +1162,22 @@
     var t = scene.querySelector('.t'), foot = scene.id === 'contact' ? document.querySelector('footer').offsetHeight : 0;
     return S - 30 - foot - (t.lastElementChild.getBoundingClientRect().bottom - t.firstElementChild.getBoundingClientRect().top);
   }
+  // Where the text of a scene is now
+  function textBox(scene) { var r = document.createRange(); r.selectNodeContents(scene.firstElementChild); return r.getBoundingClientRect(); }
+  function outside(r, x, y) { return Math.max(r.left - x, x - r.right, r.top - y, y - r.bottom); }   // distance to a box, negative inside it
+  var CLEAR = 26;   // empty space kept around the text, in px
+  // Fill box B with one cell per dot, row by row and as large as fits, leaving the holes empty
+  function layCells(B, holes) {
+    for (cell = Math.sqrt(B.w * B.h / N); cell > .5; cell *= .995) {
+      var cols = Math.floor(B.w / cell), x0 = B.x + (B.w - cols * cell) / 2;
+      cells = [];
+      for (var y = B.y + cell / 2; y + cell / 2 <= B.y + B.h; y += cell) for (var c = 0; c < cols; c++) {
+        var x = x0 + (c + .5) * cell;
+        if (holes.every(function (h) { return outside(h, x, y) >= CLEAR; })) cells.push([x, y]);
+      }
+      if (cells.length >= N) return;
+    }
+  }
   function resize() {
     W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = W <= 860;
     canvas.width = W * dpr; canvas.height = H * dpr;
@@ -1179,10 +1194,16 @@
       root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
     }
     pair = nodes(BOXES[4]);
-    B = BOXES[1];   // the grid belongs to scenes 1 and 2
-    var cols = Math.ceil(Math.sqrt(N * B.w / B.h)), step = B.w / cols;
-    while (Math.ceil(N / cols) * step > B.h) step = B.w / ++cols;
-    grid = { cols: cols, step: step };
+    var holes = [];
+    if (!narrow) {   // ~5 s fills the whole window around its text, so the fall to -85% empties it
+      var under = document.getElementById('nav').offsetHeight;
+      BOXES[1] = BOXES[2] = { x: 0, y: under, w: W, h: H - under };
+      holes = [scenes[1], scenes[2]].map(function (s) {   // both texts, as they stand when pinned, out to the left edge
+        var r = textBox(s), top = s.firstElementChild.getBoundingClientRect().top;
+        return { left: 0, right: r.right, top: r.top - top, bottom: r.bottom - top };
+      }).concat(motionBtn.getBoundingClientRect());
+    }
+    layCells(BOXES[1], holes);
     redraw();
   }
 
@@ -1251,6 +1272,7 @@
 
     movePair(calmNow ? 1 : Math.min(1, dt * 6));
     if (gl && !hidden) {
+      var texts = !narrow && a < 3 ? [textBox(scenes[a]), textBox(scenes[b])] : [];   // around the full-window scenes, dots shrink away where text passes
       [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-(time % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
         var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
@@ -1270,6 +1292,8 @@
           y += aside[i * 2 + 1] += (dy * away - aside[i * 2 + 1]) * follow;
           most = Math.max(most, Math.abs(aside[i * 2]), Math.abs(aside[i * 2 + 1]));
         }
+        for (var k = 0; k < texts.length; k++) s *= 1 - (1 - ease(4, CLEAR, outside(texts[k], x, y))) * (a ? 1 : Math.min(1, m * 6));   // the hero's own streams may touch the name
+        if (texts.length && s < 1) x = -99;   // the shader draws nothing smaller than 1.5 px
         buf[n] = x; buf[n + 1] = y; buf[n + 2] = h; buf[n + 3] = s;
       }
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
