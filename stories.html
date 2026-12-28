@@ -32,6 +32,11 @@
     try { t = localStorage.getItem('theme'); } catch (e) {}
     if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
     document.documentElement.classList.add('js');
+    if (l === 'ja') [400, 500, 700].forEach(function (w) {   // fetch the Japanese fonts now, not after the page is laid out
+      var f = document.createElement('link');
+      f.rel = 'preload'; f.as = 'font'; f.type = 'font/woff2'; f.crossOrigin = ''; f.href = 'fonts/jp-' + w + '.woff2';
+      document.head.appendChild(f);
+    });
   })();
 </script>
 <style>
@@ -717,6 +722,19 @@
     for (var i = 0; i < list.length; i += 3) { var r = list[i + 2] * 16 / 15; g.drawImage(s, list[i] - r, list[i + 1] - r, r * 2, r * 2); }
   }
 
+  // A full column of the memory picture, drawn once at twice its size and then stamped: one stamp instead of ~20 per column
+  function column(c, colour, step, rows) {
+    var key = [colour, step, rows, c.dpr].join(), all = c.columns = c.columns || {};
+    if (!all[key]) {
+      var s = all[key] = document.createElement('canvas'), q = s.getContext('2d'), z = 2 * c.dpr, list = [];
+      s.width = Math.ceil(step * z); s.height = Math.ceil(rows * step * z);
+      q.scale(s.width / step, s.height / (rows * step));
+      for (var r = 0; r < rows; r++) list.push(step / 2, (r + .5) * step, step * .36);
+      dots(q, colour, list);
+    }
+    return all[key];
+  }
+
   // Each picture gets its canvas context and size, k = 0 (before) to 1 (after), and the seconds since the last frame
   var DRAW = {
     // Memory over time. The leak climbs until a restart clears it; the Go version moves in from the right, flat at 30%
@@ -728,7 +746,9 @@
       var first = Math.floor(c.t), off = c.t - first, edge = mix(cols + 7, -9, k), dark = [], light = [];
       for (var j = 0; j <= cols; j++) {
         var go = ease(0, 7, j - off - edge), leak = LOW + (1 - LOW) * ((first + j) % period) / (period - 1), top = mix(leak, LOW * .3, go) * rows;
-        for (var r = 0; r < top; r++) (go > .5 ? light : dark).push((j - off + .5) * step, c.h - (r + .5) * step, step * .36 * Math.min(1, top - r));
+        var full = Math.floor(top), whole = Math.ceil(rows), s = column(c, go > .5 ? '#FFFFFF' : '#2A0903', step, whole);
+        if (full) g.drawImage(s, 0, s.height * (1 - full / whole), s.width, s.height * full / whole, (j - off) * step, c.h - full * step, step, full * step);
+        if (top > full) (go > .5 ? light : dark).push((j - off + .5) * step, c.h - (full + .5) * step, step * .36 * (top - full));   // the top dot is still growing
       }
       dots(g, '#2A0903', dark); dots(g, '#FFFFFF', light);
       g.font = '700 17px Onest, sans-serif'; g.fillStyle = '#2A0903';
@@ -799,6 +819,7 @@
       c.pinH = c.pin.offsetHeight;
       c.el.style.setProperty('--pin-h', c.pinH + 'px');
       c.dpr = Math.min(devicePixelRatio || 1, 2); c.w = c.canvas.clientWidth; c.h = c.canvas.clientHeight;
+      c.columns = null;
       c.canvas.width = c.w * c.dpr; c.canvas.height = c.h * c.dpr;
     });
     updateNav(); redraw();

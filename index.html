@@ -56,6 +56,11 @@
     if (l !== 'en' && l !== 'ja') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
     document.documentElement.lang = l;
     document.documentElement.classList.add('js');
+    if (l === 'ja') [400, 500, 700].forEach(function (w) {   // fetch the Japanese fonts now, not after the page is laid out
+      var f = document.createElement('link');
+      f.rel = 'preload'; f.as = 'font'; f.type = 'font/woff2'; f.crossOrigin = ''; f.href = 'fonts/jp-' + w + '.woff2';
+      document.head.appendChild(f);
+    });
   })();
 </script>
 <style>
@@ -64,7 +69,7 @@
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-  /* --bg and --ink follow the scene on screen: the script sets them from PALETTE while you scroll */
+  /* --bg and --ink follow the scene on screen: the script sets them from PALETTE while you scroll (--bg only where it is used: see paint) */
   :root { --bg: #1FB9DC; --ink: #03212B; --deep: #0A3340; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
 
   html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
@@ -262,7 +267,7 @@
     @page { size: A4; margin: 14mm; }
     :root { --bg: #FFF !important; --ink: #03212B !important; --g: 0px; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { font-size: 9.5pt; line-height: 1.55 !important; }
+    body { font-size: 9.5pt; line-height: 1.55 !important; background: #FFF !important; }
     #dots, #labels, .nav, .hero .small, .hero .btns, .try, svg.i, .more, .off, .screen, .flow li > span { display: none !important; }
     .paper { display: block; } span.paper { display: inline; }
     .scene, .long, #architecture, #contact { min-height: 0; padding: 0 0 18px; }
@@ -953,6 +958,9 @@
   var R = new Float32Array(N * 4), seed = 7;
   for (var i = 0; i < R.length; i++) { seed = seed * 16807 % 2147483647; R[i] = seed / 2147483647; }
 
+  var BEND = new Float32Array(N * 2);
+  for (i = 0; i < N; i++) { BEND[i * 2] = Math.cos(R[i * 4] * 6.2832); BEND[i * 2 + 1] = Math.sin(R[i * 4] * 6.2832); }
+
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function mix(a, b, k) { return a + (b - a) * k; }
   function ease(a, b, v) { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }
@@ -967,7 +975,8 @@
   var activeJob = 0;
 
   var W, H, dpr, narrow, B, BOXES, grid,   // B: the box the current scene draws in
-     glyph = [], time = 0;
+     glyph = [], time = 0,
+     beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and still.matches: looked up once, not once per dot
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
   // The two nodes: what the visitor chose, and how far the dots have moved towards it (0-1)
@@ -1021,7 +1030,7 @@
     },
     // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader or cut the link
     function (i, t) {
-      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], k = i % 2, n = nodes(B);
+      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], k = i % 2, n = pair;
       if (i % 6 === 0) {   // the exchange between them
         var back = i % 12 === 0, u = (a + t * .32) % 1; if (back) u = 1 - u;
         var side = back ? 1 : 0, turn = 1 - Math.abs(2 * u - 1), reach = side ? 1 - turn * .4 : turn * .4;   // link cut: each side turns back before the middle
@@ -1038,9 +1047,8 @@
         }
         return;
       }
-      var off = PAIR.off[k], ring = c < .42, late = k * .2 * PAIR.cut;   // cut off from each other, they no longer beat together
-      var beat = still.matches ? 1 : 1 + .075 * Math.exp(-((t + late) % .4) * 10) * (1 - off);
-      var angle = a * 6.283 + t * (.12 + .1 * b) * (k ? 1 : -1), radius = n.r * beat * (ring ? 1 + (b - .5) * .05 : Math.sqrt(b) * .8);
+      var off = PAIR.off[k], ring = c < .42;   // cut off from each other, they no longer beat together
+      var angle = a * 6.283 + t * (.12 + .1 * b) * (k ? 1 : -1), radius = n.r * beat[k] * (ring ? 1 + (b - .5) * .05 : Math.sqrt(b) * .8);
       var x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
       if (off > 0 && !ring) {   // a stopped node: its dots sink to the bottom of the circle
         var low = n.r * (.5 + .42 * Math.sqrt(b)), half = Math.sqrt(Math.max(0, n.r * n.r * .85 - low * low));
@@ -1073,6 +1081,9 @@
     }
   ];
 
+  // Which scenes keep moving on their own. In the others nothing is drawn until the visitor scrolls or points
+  var MOVES = [true, false, false, true, true, false, false, true];
+
   // Labels beside the dots; x and y are fractions of the stage box
   var LABELS = [];
   function label(scene, x, y, html, centre) {
@@ -1090,7 +1101,7 @@
     label(4, 0, 0, '', true);
     var l = LABELS[LABELS.length - 1];
     l.el.style.textAlign = 'center';
-    l.at = function (B) { var n = nodes(B); return [n.x[k], n.y[k] + (k && !narrow ? 1 : -1) * (n.r * 1.08 + (narrow ? 11 : 20))]; };
+    l.at = function () { var n = pair; return [n.x[k], n.y[k] + (k && !narrow ? 1 : -1) * (n.r * 1.08 + (narrow ? 11 : 20))]; };
     return l.el;
   });
   var SAY = {
@@ -1126,7 +1137,7 @@
   }
 
   // ----- WebGL: draws the points, nothing else. Without it the page is simply text on colour -----
-  var gl = canvas.getContext('webgl', { antialias: false }), uniform = {}, buf = new Float32Array(N * 4);
+  var gl = canvas.getContext('webgl', { antialias: false, depth: false }), uniform = {}, buf = new Float32Array(N * 4);
   function setupGL() {
     if (!gl) return;
     var p = gl.createProgram();
@@ -1164,6 +1175,7 @@
       BOXES[1].h = BOXES[2].h = Math.min(BOXES[1].h, BOXES[2].h);   // the same dots stay in place from ~5 s to -85%
       root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
     }
+    pair = nodes(BOXES[4]);
     B = BOXES[1];   // the grid belongs to scenes 1 and 2
     var cols = Math.ceil(Math.sqrt(N * B.w / B.h)), step = B.w / cols;
     while (Math.ceil(N / cols) * step > B.h) step = B.w / ++cols;
@@ -1185,8 +1197,15 @@
   function css(c) { return 'rgb(' + c.map(function (v) { return Math.round(v * 255); }) + ')'; }
   function mix3(a, b, k) { return a.map(function (v, i) { return mix(v, b[i], k); }); }
 
+  // Changing a variable on the root restyles the whole page, so while the ground fades only its users get the new colour
+  var grounded = [document.getElementById('nav')].concat($$('.btns')), bgNow = '', inkNow = '';
+  function paint(bg, ink) {
+    if (bg !== bgNow) { bgNow = document.body.style.backgroundColor = bg; grounded.forEach(function (el) { el.style.setProperty('--bg', bg); }); }
+    if (ink !== inkNow) { inkNow = ink; root.style.setProperty('--ink', ink); }
+  }
+
   // ----- Nav: active link, and a background that matches what is under it -----
-  var nav = document.getElementById('nav'), links = $$('.nav-links a'), themeMeta = document.querySelector('meta[name="theme-color"]'), shown = '';
+  var nav = document.getElementById('nav'), links = $$('.nav-links a'), themeMeta = document.querySelector('meta[name="theme-color"]'), shown = '', wasUnder = null;
   var targets = $$('main [id]').filter(function (el) { return el.matches('section'); });
   var NAV_FOR = { impact: 'impact', after: 'impact', architecture: 'architecture', interval: 'architecture', career: 'career', ai: 'ai', stack: 'stack', about: 'about', languages: 'about', contact: 'contact' };
   function updateNav(ground) {
@@ -1197,23 +1216,31 @@
       if (on !== a.classList.contains('active')) { a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
     });
     bands.forEach(function (b) { var r = b.getBoundingClientRect(); if (r.top <= 24 && r.bottom > 24) under = b; });
-    if (under) { var s = getComputedStyle(under); nav.style.setProperty('--nav-bg', s.backgroundColor); nav.style.setProperty('--nav-ink', s.color); ground = s.backgroundColor; }
-    else { nav.style.removeProperty('--nav-bg'); nav.style.removeProperty('--nav-ink'); }
+    if (under !== wasUnder) {
+      wasUnder = under;
+      if (under) { var s = getComputedStyle(under); nav.style.setProperty('--nav-bg', s.backgroundColor); nav.style.setProperty('--nav-ink', s.color); }
+      else { nav.style.removeProperty('--nav-bg'); nav.style.removeProperty('--nav-ink'); }
+    }
+    if (under) ground = nav.style.getPropertyValue('--nav-bg');
     if (ground !== shown && themeMeta) { shown = ground; themeMeta.setAttribute('content', ground); }
   }
 
   // ----- Frame -----
-  var cur = 0, last = 0, mouse = [-999, -999], push = 0, queued = false;
+  var cur = 0, last = 0, mouse = [-999, -999], push = 0, queued = false, resting = false;
+  // The pointer pushes dots aside. Each dot eases towards its pushed place, so a lower SOFT is a gentler push
+  var SOFT = 4, aside = new Float32Array(N * 2), stirred = false;
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function covered() {   // the solid bands hide the whole stage
     return bands.length && bands[0].getBoundingClientRect().top <= 0 && bands[bands.length - 1].getBoundingClientRect().bottom >= H;
   }
   function frame(now) {
-    queued = false;
-    var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position();
+    queued = false; calmNow = still.matches;
+    if (resting) last = now;   // waking up: the time spent resting does not count
+    var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position(), hidden = covered(), pushing = push > .01 && !calmNow, follow = 1 - Math.exp(-dt * SOFT), most = 0;
+    if (hidden || calmNow) { if (stirred) aside.fill(0); stirred = false; } else if (pushing && gl) stirred = true;
     last = now;
-    if (!still.matches) time += dt;
-    cur = still.matches || Math.abs(goal - cur) > 1.6 ? goal : cur + (goal - cur) * Math.min(1, dt * 7);
+    if (!calmNow) time += dt;
+    cur = calmNow || Math.abs(goal - cur) > 1.6 ? goal : cur + (goal - cur) * Math.min(1, dt * 7);
     if (Math.abs(goal - cur) < .001) cur = goal;
     var a = Math.min(scenes.length - 1, Math.floor(cur)), b = Math.min(scenes.length - 1, a + 1), f = cur - a;
 
@@ -1224,24 +1251,30 @@
     }
 
     var k = ease(.25, .75, f), p = PALETTE[a].map(function (c, i) { return mix3(c, PALETTE[b][i], k); });
-    root.style.setProperty('--bg', css(p[0]));
-    root.style.setProperty('--ink', css(PALETTE[f < .5 ? a : b][1]));
-    updateNav(css(p[0]));
+    updateNav(css(p[0]));   // reads the layout, so it comes before the style changes
+    paint(css(p[0]), css(PALETTE[f < .5 ? a : b][1]));
 
-    movePair(still.matches ? 1 : Math.min(1, dt * 6));
-    if (gl && !covered()) {
+    movePair(calmNow ? 1 : Math.min(1, dt * 6));
+    if (gl && !hidden) {
+      [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-((time + k * .2 * PAIR.cut) % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
-        B = BOXES[a]; SCENES[a](i, time);
-        var x = o[0], y = o[1], h = o[2], s = o[3], n = i * 4;
-        if (f > 0) {   // every dot leaves at its own moment, on a slightly bent path
-          var m = ease(0, 1, clamp(f * 1.6 - R[n + 3] * .6)), bend = Math.sin(m * Math.PI) * (a === 1 ? 6 : 46);
+        var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
+        if (m < 1) { B = BOXES[a]; SCENES[a](i, time); } else { B = BOXES[b]; SCENES[b](i, time); }
+        var x = o[0], y = o[1], h = o[2], s = o[3];
+        if (m > 0 && m < 1) {
+          var bend = Math.sin(m * Math.PI) * (a === 1 ? 6 : 46);
           B = BOXES[b]; SCENES[b](i, time);
-          x = mix(x, o[0], m) + Math.cos(R[n] * 6.2832) * bend;
-          y = mix(y, o[1], a === 1 ? m * m : m) + Math.sin(R[n] * 6.2832) * bend;
+          x = mix(x, o[0], m) + BEND[i * 2] * bend;
+          y = mix(y, o[1], a === 1 ? m * m : m) + BEND[i * 2 + 1] * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
         }
-        var dx = x - mouse[0], dy = y - mouse[1], q = dx * dx + dy * dy;
-        if (push > .01 && q < 12100) { var l = Math.sqrt(q) || 1, away = (1 - l / 110) * (1 - l / 110) * 70 * push; x += dx / l * away; y += dy / l * away; }
+        if (stirred) {
+          var dx = x - mouse[0], dy = y - mouse[1], q = dx * dx + dy * dy, away = 0;
+          if (pushing && q < 12100) { var l = Math.sqrt(q) || 1; away = (1 - l / 110) * (1 - l / 110) * 70 * push / l; }
+          x += aside[i * 2] += (dx * away - aside[i * 2]) * follow;
+          y += aside[i * 2 + 1] += (dy * away - aside[i * 2 + 1]) * follow;
+          most = Math.max(most, Math.abs(aside[i * 2]), Math.abs(aside[i * 2 + 1]));
+        }
         buf[n] = x; buf[n + 1] = y; buf[n + 2] = h; buf[n + 3] = s;
       }
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1252,17 +1285,20 @@
       var v = gl ? clamp(1 - Math.abs(cur - l.scene) * 2.6) : 0, B = BOXES[l.scene];
       l.el.style.opacity = v;
       if (!v) return;
-      var at = l.at ? l.at(B) : [B.x + l.x * B.w, B.y + l.y * B.h];
+      var at = l.at ? l.at() : [B.x + l.x * B.w, B.y + l.y * B.h];
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + (l.at ? '-50%' : '0') + ',' + l.dy + ')';
     });
-    push *= .94;
-    motionBtn.classList.toggle('off', !!covered());
-    if (!still.matches) redraw();
+    if (stirred && !pushing && most < .05) { aside.fill(0); stirred = false; }   // everyone is back in place
+    push = hidden ? 0 : push * .94;
+    motionBtn.classList.toggle('off', !!hidden);
+    resting = calmNow || cur === goal && (hidden || !MOVES[a] && !(f > 0 && MOVES[b]) && !stirred);   // nothing left to move: stop until redraw() is called
+    if (!resting) redraw();
   }
 
-  addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') push = Math.min(1, push + .14); }, { passive: true });
+  addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') { push = Math.min(1, push + .14); if (!still.matches) redraw(); } }, { passive: true });
   addEventListener('scroll', redraw, { passive: true });
   addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(redraw).observe(document.body);   // opening a list moves the scenes without a scroll
   calm.addEventListener('change', redraw);
   if (gl) root.classList.add('dots');
   setPair('ok');
