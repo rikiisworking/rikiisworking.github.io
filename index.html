@@ -43,570 +43,224 @@
 }
 </script>
 <link rel="canonical" href="https://rikiisworking.github.io/">
-<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1216" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300749C'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3ECP%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1FB9DC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231FB9DC'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%2303212B'%3ECP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
-  // Pick language and theme before first paint (saved choice → browser setting)
+  // Pick the language before first paint (saved choice → browser setting)
   (function () {
     var l = null;
     try { l = localStorage.getItem('lang'); } catch (e) {}
     if (l !== 'en' && l !== 'ja') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
     document.documentElement.lang = l;
-    // Theme: saved manual choice, otherwise follow the OS setting
-    var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
     document.documentElement.classList.add('js');
   })();
 </script>
 <style>
-  :root {
-    /* Neutrals: warm paper + near-black ink. One accent: Go's cyan, deepened for contrast. */
-    --bg: #F7F6F2;
-    --surface: #FFFFFF;
-    --ink: #15181D;
-    --muted: #4A505A;
-    --faint: #6B717A;
-    --line: #E4E2DB;
-    --line-strong: #CFCCC2;
-    --fill: #E0DDD3;
-    --fill-strong: #A9CBDA;
-    --accent: #00749C;
-    --accent-fill: #00749C;
-    --accent-soft: #E3F0F5;
-    --on-accent: #FFFFFF;
-    --nav-bg: rgba(247, 246, 242, .86);
-    --ok: #2E9D5B;
-    --ok-soft: rgba(46, 157, 91, .16);
+  /* ---------- Fonts and colours ---------- */
+  @font-face { font-family: Onest; src: url(fonts/onest.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+  /* --bg and --ink follow the scene on screen: the script sets them from PALETTE while you scroll */
+  :root { --bg: #1FB9DC; --ink: #03212B; --deep: #0A3340; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
 
-    --text: var(--ink);
-    --panel: var(--surface);
-    --radius: 14px;
-    --wrap: 960px;
-    /* Label column shared by Stack, AI tools, Career timeline and job entries */
-    --rail: clamp(160px, 17vw, 200px);
-    --rail-gap: 24px;
-    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans JP", monospace;
-    color-scheme: light;
-  }
-
-  /* Dark theme: follows the OS unless the visitor picked a theme with the toggle */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0E1216;
-      --surface: #151A20;
-      --ink: #E9ECEF;
-      --muted: #AAB1BA;
-      --faint: #868E98;
-      --line: #232A32;
-      --line-strong: #34404B;
-      --fill: #29313A;
-      --fill-strong: #2C5466;
-      --accent: #5CC8E8;
-      --accent-fill: #3FA9CC;
-      --accent-soft: rgba(92, 200, 232, .12);
-      --on-accent: #0E1216;
-      --nav-bg: rgba(14, 18, 22, .86);
-      --ok: #4CC38A;
-      --ok-soft: rgba(76, 195, 138, .16);
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0E1216;
-    --surface: #151A20;
-    --ink: #E9ECEF;
-    --muted: #AAB1BA;
-    --faint: #868E98;
-    --line: #232A32;
-    --line-strong: #34404B;
-    --fill: #29313A;
-    --fill-strong: #2C5466;
-    --accent: #5CC8E8;
-    --accent-fill: #3FA9CC;
-    --accent-soft: rgba(92, 200, 232, .12);
-    --on-accent: #0E1216;
-    --nav-bg: rgba(14, 18, 22, .86);
-    --ok: #4CC38A;
-    --ok-soft: rgba(76, 195, 138, .16);
-    color-scheme: dark;
-  }
-
-  html[lang="en"] [lang="ja"],
-  html[lang="ja"] [lang="en"] { display: none !important; }
-
-  *, *::before, *::after { box-sizing: border-box; }
+  html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 Onest, "IBM Plex Sans JP", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  html[lang="ja"] body { line-height: 1.85; line-break: strict; }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  a { color: inherit; text-underline-offset: 4px; }
+  svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+  .num { font-weight: 700; }
 
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Noto Sans", "Noto Sans JP", system-ui, sans-serif;
-    font-weight: 400;
-    font-size: 16px;
-    line-height: 1.7;
-    -webkit-font-smoothing: antialiased;
-  }
-  html[lang="ja"] body { font-family: "Noto Sans JP", "Noto Sans", system-ui, sans-serif; line-height: 1.85; line-break: strict; }
-  /* Phrase-boundary breaks for headings and short labels only (Chromium). Paragraphs keep normal
-     Japanese breaking, which gives even line lengths. */
-  html[lang="ja"] :is(h1, h2, h3, summary, .role, .title, .lvl, .status, .fact, .g-legend, .node p, .cert-sub, .domains li, .points b) { word-break: auto-phrase; }
-  h2, .hero .role { text-wrap: balance; }
-  /* Monospace for numbers, dates and labels: the "engineer" voice. Body text stays in Noto Sans. */
-  .eyebrow, .bar-label, .node .step, .period, .g-axis span, .ops strong { font-family: var(--mono); }
+  h1 { font-weight: 800; font-size: clamp(58px, min(9.6vw, 18vh), 156px); line-height: .88; letter-spacing: -.055em; margin-left: -.05em; }
+  h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 54px); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
+  h3 { font-weight: 700; font-size: 20px; line-height: 1.45; letter-spacing: -.01em; }
+  html[lang="ja"] h2 { line-height: 1.26; letter-spacing: -.02em; }
+  html[lang="ja"] :is(h2, h3, summary, .title, .lvl, .fact, .domains li, .points b) { word-break: auto-phrase; }
 
-  ::selection { background: var(--accent-soft); color: var(--ink); }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-
-  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
-  @media (max-width: 600px) { .wrap { padding: 0 16px; } }
-
-  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  /* ---------- Stage: the dots and their labels, behind the text ---------- */
+  #dots, #labels { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lb { position: absolute; left: 0; top: 0; font-size: 13px; line-height: 1.35; font-weight: 500; white-space: nowrap; opacity: 0; }
+  .lb b { display: block; font-size: 17px; }
 
   /* ---------- Nav ---------- */
-  .nav {
-    position: sticky; top: 0; z-index: 10;
-    background: var(--nav-bg);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid transparent;
-    transition: border-color .2s;
-  }
-  .nav.scrolled { border-bottom-color: var(--line); }
-  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-  .brand { font-weight: 700; letter-spacing: .02em; color: var(--ink); }
-  .brand:hover { text-decoration: none; }
-  .nav-links { display: flex; gap: 28px; font-size: 14px; }
-  .nav-links a { color: var(--muted); }
-  .nav-links a:hover { color: var(--ink); text-decoration: none; }
-  .nav-links a { position: relative; transition: color .2s; }
-  .nav-links a::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 1px;
-    background: var(--accent); transform: scaleX(0); transition: transform .25s ease;
-  }
-  .nav-links a.active { color: var(--ink); }
-  .nav-links a.active::after { transform: scaleX(1); }
-  .controls { display: flex; align-items: center; gap: 10px; }
-  .theme-btn {
-    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-    background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer; padding: 0;
-  }
-  .theme-btn:hover { color: var(--ink); border-color: var(--line-strong); }
-  .theme-btn svg.i { width: 16px; height: 16px; }
-  .theme-btn .sun { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .theme-btn .sun { display: block; }
-    :root:not([data-theme="light"]) .theme-btn .moon { display: none; }
-  }
-  :root[data-theme="dark"] .theme-btn .sun { display: block; }
-  :root[data-theme="dark"] .theme-btn .moon { display: none; }
-  @media (max-width: 720px) {
-    /* The two-row mobile header is taller than the sections' top padding */
-    html { scroll-padding-top: 36px; }
-    .nav .wrap { flex-wrap: wrap; height: auto; padding-top: 6px; row-gap: 0; }
-    .nav-links {
-      order: 3; flex: 1 0 100%; gap: 10px; font-size: 13px;
-      overflow-x: auto; scrollbar-width: none; padding: 0 6px; margin: 0 -6px;
-    }
-    .nav-links::-webkit-scrollbar { display: none; }
-    .nav-links a { white-space: nowrap; padding: 10px 6px; }
-    .nav-links a::after { bottom: 4px; left: 6px; right: 6px; }
-    .nav-links a:focus-visible { outline-offset: -2px; }
-    .theme-btn { width: 40px; height: 40px; }
-    .controls .lang button { padding: 8px 12px; }
-  }
+  .nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; padding: 9px var(--g); background: var(--nav-bg, var(--bg)); color: var(--nav-ink, var(--ink)); font-weight: 500; }
+  .nav a { text-decoration: none; padding: 10px 0; white-space: nowrap; }
+  .brand { font-weight: 700; }
+  .nav-links { display: flex; gap: 26px; margin-left: auto; }
+  .nav-links a:hover, .nav-links a.active { text-decoration: underline; text-decoration-thickness: 2px; }
+  .lang { display: flex; border: 1.5px solid; border-radius: 99px; padding: 3px; }
+  .lang button { font: inherit; font-size: 14px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); }
 
-  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-  .lang button {
-    font: inherit; font-size: 13px; color: var(--muted);
-    background: none; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer;
-  }
-  .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 500; }
+  /* ---------- Scenes ---------- */
+  main { position: relative; z-index: 1; }
+  .scene { position: relative; min-height: 185vh; }
+  .t { position: sticky; top: 0; min-height: 100vh; width: min(41vw, 620px); margin-left: var(--g); padding: 90px 0 60px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .t > p { margin-top: 22px; max-width: 36em; }
+  .t > .alt { margin-top: 20px; font-weight: 500; }
+  .t > .lead { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.6; font-weight: 500; margin-top: 14px; }
+  .p > p { margin-top: 22px; }
+  .t .small { font-size: 14px; }
+  .paper { display: none; }   /* print wording, for sentences that point at the dots */
+  .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 210px); line-height: .88; letter-spacing: -.07em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .t > .big { margin-top: 0; max-width: none; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .btns a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1.5px solid; border-radius: 99px; text-decoration: none; font-weight: 500; transition: background .2s, color .2s; }
+  .btns a.primary, .btns a:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .btns a.primary:hover { background: var(--white); border-color: var(--white); color: #03212B; }
+  /* Pipeline stages: the script draws them beside the dots; screen readers and print use this list */
+  .flow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  /* ---------- Sections ---------- */
-  section { padding: 96px 0 0; }
-  @media (max-width: 600px) { section { padding-top: 80px; } }
-  .eyebrow {
-    font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--accent); margin: 0 0 12px;
-  }
-  .eyebrow .jp { font-style: normal; font-family: "Noto Sans JP", sans-serif; letter-spacing: .04em; }
-  h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 500; line-height: 1.35; margin: 0 0 40px; letter-spacing: -.005em; }
-  h3 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.5; }
-  p { margin: 0; }
+  #architecture { min-height: 230vh; }
 
-  /* ---------- Hero ---------- */
-  .hero { padding: 72px 0 24px; }
-  @media (max-width: 600px) { .hero { padding-top: 48px; } }
-  .status {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-size: 13px; color: var(--muted);
-    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 12px;
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); flex: none; }
-  a.status { color: var(--ink); transition: border-color .15s; }
-  a.status:hover { text-decoration: none; border-color: var(--line-strong); }
-  .hero h1 {
-    font-size: clamp(40px, 7vw, 68px); font-weight: 700; line-height: 1.1;
-    letter-spacing: -.02em; margin: 24px 0 8px;
-  }
-  .hero .alt { font-size: 15px; color: var(--faint); letter-spacing: .04em; }
-  .hero .role { font-size: clamp(18px, 2.4vw, 22px); color: var(--ink); font-weight: 500; margin: 20px 0 0; }
-  .hero .summary { max-width: 640px; color: var(--muted); margin-top: 20px; font-weight: 400; font-size: 17px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 11px 20px; border-radius: 999px; font-size: 15px; font-weight: 500;
-    border: 1px solid var(--accent); transition: background .15s, color .15s;
-  }
-  .btn:hover { text-decoration: none; }
-  .btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
-  .btn.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .btn.ghost { color: var(--ink); border-color: var(--line-strong); background: transparent; }
-  .btn.ghost:hover { background: var(--surface); border-color: var(--ink); }
-  .btn svg.i { width: 18px; height: 18px; }
-  .btn .ic { width: 17px; height: 17px; }
-  .downloads { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 18px; }
-  .downloads a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line-strong); padding-bottom: 2px; transition: color .15s, border-color .15s; }
-  .downloads a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
-  .downloads svg.i { width: 16px; height: 16px; }
+  /* On phones, long text scrolls over the dots on a panel of its own colour */
+  #career { --panel: #FFFFFF; --panel-ink: #03212B; }
+  #architecture, #ai { --panel: #0A3340; --panel-ink: #EAFAFF; }
 
-  .facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
-  .fact { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
-  .fact svg.i { color: var(--faint); width: 18px; height: 18px; }
-  a.fact { transition: color .15s; }
-  a.fact:hover { color: var(--accent); }
-  a.fact:hover svg.i { color: var(--accent); }
-  @media (max-width: 600px) {
-    .hero .cta .btn { flex: 1 1 0; justify-content: center; }
-    .hero .cta .btn.primary { flex-basis: 100%; }
-    .status { font-size: 12px; padding: 5px 12px 5px 10px; border-radius: 14px; }
-  }
-  /* Wide screens: a wider page, and the hero facts move into a column on the right */
-  @media (min-width: 1200px) {
-    :root { --wrap: 1120px; }
-    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 64px; }
-    .hero .wrap > * { grid-column: 1; }
-    .hero .status { justify-self: start; }
-    .hero .facts {
-      grid-column: 2; grid-row: 4 / span 3; align-self: start;
-      flex-direction: column; flex-wrap: nowrap; gap: 16px;
-      margin: 6px 0 0; padding: 4px 0 4px 28px; border-top: 0; border-left: 1px solid var(--line);
-    }
-    .hero .fact { align-items: flex-start; line-height: 1.5; }
-  }
-
-  /* ---------- Impact ---------- */
-  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  @media (max-width: 860px) { .metrics { grid-template-columns: 1fr; } }
-  .metric { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 28px 30px; display: flex; flex-direction: column; }
-  .metric .big { font-size: 44px; font-weight: 700; line-height: 1; color: var(--ink); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .metric .big small { font-size: 22px; font-weight: 600; margin-left: 2px; color: var(--accent); letter-spacing: 0; }
-  .metric h3 { margin-top: 14px; }
-  .metric .desc { font-size: 15px; color: var(--muted); margin-top: 6px; font-weight: 400; }
-  .bars { margin-top: auto; padding-top: 28px; display: grid; gap: 12px; }
-  .bar-row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 12px; font-size: 13px; color: var(--faint); }
-  .bar-track { position: relative; height: 16px; }
-  .bar {
-    height: 100%; border-radius: 4px; width: 0; min-width: 6px;
-    transition: width 1.1s cubic-bezier(.2, .7, .2, 1);
-    display: flex; align-items: center;
-  }
-  .bar.before { background: var(--fill); }
-  .bar.after { background: var(--accent-fill); }
-  .bar-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 500; white-space: nowrap; }
-  .bar-label.in { left: 10px; color: var(--muted); }
-  .bar-label.out { color: var(--ink); }
-  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
-  /* Tablet: one card per row, so put the chart beside the text instead of under it */
-  @media screen and (min-width: 601px) and (max-width: 860px) {
-    .metric { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: center; padding: 24px 28px; }
-    .metric > * { grid-column: 1; }
-    .metric .bars, .metric .tiles { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0; }
-  }
-
-  .tiles { margin-top: auto; padding-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .tile { border-left: 2px solid var(--line); padding: 2px 0 2px 12px; }
-  .tile b { display: block; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .tile span { font-size: 13px; color: var(--muted); line-height: 1.4; display: block; }
-
-  /* ---------- AI ---------- */
-  .ai { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; align-items: start; }
-  @media (max-width: 860px) { .ai { grid-template-columns: 1fr; gap: 32px; } }
-  .cert { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
-  .cert-top { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--faint); }
-  .cert-top svg.i { color: var(--accent); }
-  .cert h3 { font-size: 20px; margin-top: 12px; line-height: 1.35; }
-  .score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 18px; font-family: var(--mono); }
-  .score b { font-family: "Noto Sans", sans-serif; font-size: 44px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .score span { font-size: 15px; color: var(--muted); }
-  .score em { font-style: normal; font-size: 13px; color: var(--accent); margin-left: auto; }
-  .cert-sub { font-size: 12px; color: var(--faint); margin-top: 24px; letter-spacing: .04em; }
-  .domains { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
-  .domains li { font-size: 13px; color: var(--muted); }
-  .domains .d-top { display: flex; justify-content: space-between; gap: 12px; }
-  .domains .d-top > span:last-child { font-family: var(--mono); color: var(--faint); }
-  .domains i { display: block; height: 3px; border-radius: 2px; background: var(--fill-strong); margin-top: 5px; }
-  .cert-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; }
-  .cert-foot a { display: inline-flex; align-items: center; gap: 6px; }
-  .cert-foot a svg.i { width: 14px; height: 14px; }
-  .cert-foot span { color: var(--faint); }
-  .practices { display: grid; gap: 0; }
-  .practice { padding: 22px 0; border-top: 1px solid var(--line); }
-  .practice:first-child { padding-top: 0; border-top: 0; }
-  .practice p { font-size: 15px; color: var(--muted); margin-top: 6px; }
-  .practice a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 8px; font-family: var(--mono); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
-  .practice a svg.i { width: 14px; height: 14px; }
-  .practice .aside { font-size: 13px; color: var(--muted); margin-top: 8px; }
-  .ai-tools { display: grid; grid-template-columns: var(--rail) 1fr; gap: var(--rail-gap); margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
-  .ai-tools h3 { font-size: 14px; color: var(--muted); font-weight: 400; padding-top: 6px; }
-  @media (max-width: 720px) { .ai-tools { grid-template-columns: 1fr; gap: 12px; } }
-
-  /* ---------- Architecture ---------- */
-  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; align-items: stretch; }
-  .node {
-    position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 20px 16px; text-align: left;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-  }
-  .node:not(:last-child)::after {
-    content: ""; position: absolute; right: -22px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%);
-    background: var(--faint);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
-  }
-  .node .glyph { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-  .node .glyph .ic { width: 22px; height: 22px; }
-  .node .glyph svg.i { width: 22px; height: 22px; }
-  .node .glyph [data-si="go"] { width: 30px; }
-  .node .glyph [data-si="natsdotio"] { width: 18px; height: 18px; }
-  .node .step { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-  .node h3 { font-size: 15px; }
-  .node p { font-size: 14px; color: var(--muted); line-height: 1.6; }
-  @media (max-width: 860px) {
-    .flow { grid-template-columns: 1fr; gap: 24px; }
-    .node { flex-direction: row; align-items: center; gap: 16px; padding: 14px 16px; }
-    .node .glyph { width: 40px; height: 40px; }
-    .node > div { display: flex; flex-direction: column; gap: 2px; }
-    .node:not(:last-child)::after { right: auto; left: 28px; top: auto; bottom: -21px; transform: rotate(90deg); }
-  }
-  .ops {
-    margin-top: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
-    padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-size: 13px; color: var(--muted);
-  }
-  .ops strong { font-weight: 500; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
-  .ops span { display: inline-flex; align-items: center; gap: 8px; }
-  .caption { margin-top: 16px; font-size: 13px; color: var(--muted); }
-
-  /* ---------- Stack ---------- */
-  .ic {
-    display: inline-block; width: 16px; height: 16px; flex: none;
-    background: currentColor;
-    -webkit-mask: var(--i) center / contain no-repeat;
-            mask: var(--i) center / contain no-repeat;
-  }
-  .stack { display: grid; gap: 0; }
-  .stack-row { display: grid; grid-template-columns: var(--rail) 1fr; gap: var(--rail-gap); padding: 22px 0; border-top: 1px solid var(--line); }
-  .stack-row:last-child { border-bottom: 1px solid var(--line); }
-  .stack-row h3 { font-size: 14px; color: var(--muted); font-weight: 400; padding-top: 6px; }
-  @media (max-width: 720px) { .stack-row { grid-template-columns: 1fr; gap: 12px; } }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 14px; border-radius: 999px; font-size: 14px;
-    border: 1px solid var(--line); color: var(--ink); background: var(--panel);
-  }
-  .chip .ic { color: var(--muted); }
-  .chip.main { border-color: var(--accent); background: var(--accent-soft); font-weight: 500; }
-  .chip.main .ic { color: var(--accent); }
-  .chip .tag { font-size: 12px; color: var(--on-accent); background: var(--accent-fill); border-radius: 999px; padding: 1px 8px; font-weight: 500; }
-
-  .also { margin: 0; padding-top: 6px; font-size: 14px; color: var(--muted); }
-  .also span + span::before { content: "·"; margin: 0 10px; color: var(--line-strong); }
+  /* Long scenes: the text scrolls while the dots hold their shape */
+  .long { min-height: 0; padding-bottom: 26vh; }
+  .long .t { position: relative; justify-content: flex-start; padding-top: 24vh; }
+  .long .p { width: 100%; }
 
   /* ---------- Career ---------- */
-  .gantt { margin-bottom: 56px; }
-  .g-row { display: grid; grid-template-columns: var(--rail) 1fr; gap: var(--rail-gap); align-items: center; height: 34px; }
-  .g-name { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .g-track { position: relative; height: 100%; }
-  .g-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line); }
-  .g-bar { position: absolute; top: 9px; height: 16px; border-radius: 4px; background: var(--fill); }
-  .g-bar.lead { background: var(--accent-fill); }
-  .g-bar.now { min-width: 20px; background: repeating-linear-gradient(135deg, var(--accent-fill) 0 3px, color-mix(in srgb, var(--accent-fill) 35%, var(--bg)) 3px 6px); box-shadow: inset 0 0 0 1px var(--accent-fill); }
-  .g-axis { position: relative; height: 24px; margin-left: calc(var(--rail) + var(--rail-gap)); border-top: 1px solid var(--line); margin-top: 6px; }
-  .g-axis span { position: absolute; top: 6px; transform: translateX(-50%); font-size: 12px; color: var(--faint); }
-  .g-legend { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 18px 0 0 calc(var(--rail) + var(--rail-gap)); font-size: 13px; color: var(--muted); }
-  .g-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; background: var(--accent-fill); margin-right: 8px; vertical-align: middle; }
-  .g-legend i.now { background: repeating-linear-gradient(135deg, var(--accent-fill) 0 3px, color-mix(in srgb, var(--accent-fill) 35%, var(--bg)) 3px 6px); box-shadow: inset 0 0 0 1px var(--accent-fill); }
-  @media (max-width: 600px) {
-    :root { --rail: 86px; --rail-gap: 10px; }
-    .g-name { font-size: 12px; white-space: normal; line-height: 1.25; }
-    /* Too short for stripes on a phone: a lighter solid fill with an outline instead */
-    .g-bar.now, .g-legend i.now { background: color-mix(in srgb, var(--accent-fill) 40%, var(--bg)); }
-    .g-axis span:nth-child(even) { display: none; }
-  }
-
-  .jobs { display: grid; gap: 0; }
-  .job { padding: 32px 0; border-top: 1px solid var(--line); }
-  .job:last-child { border-bottom: 1px solid var(--line); }
-  .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; max-width: 720px; }
-  .job-head h3 { font-size: 20px; }
-  .period { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .dur { color: var(--faint); font-size: 12px; }
+  .jobs { margin-top: 5vh; }
+  .job { padding: 30px 0 56px; border-top: 1.5px solid; }
+  .js .jobs .job { opacity: .62; transition: opacity .35s; }
+  .js .jobs .job:is(.on, :focus-within) { opacity: 1; }
+  .job-head { display: flex; flex-direction: column-reverse; }
+  .job-head h3 { font-size: clamp(25px, 2.3vw, 36px); line-height: 1.25; letter-spacing: -.025em; }
+  .period { font-weight: 500; font-variant-numeric: tabular-nums; }
   .dur::before { content: " · "; }
-  @media (max-width: 600px) {
-    .job-head { flex-direction: column; gap: 0; }
-    .job-head .period { margin-top: 2px; }
-  }
-  .job .title { color: var(--muted); font-weight: 500; font-size: 15px; margin-top: 2px; }
-  .job .about { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .job .lede { color: var(--muted); font-weight: 400; margin-top: 14px; max-width: 720px; }
-  /* Wide screens: the period sits in the left rail, next to the company name, like the Stack labels */
-  @media screen and (min-width: 861px) {
-    .job > div { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--rail-gap); }
-    .job > div > * { grid-column: 2; }
-    .job-head { display: contents; }
-    .job-head h3 { grid-column: 2; grid-row: 1; align-self: baseline; }
-    /* Spans several rows so the tenure line under the date never makes the heading row taller */
-    .job-head .period { grid-column: 1; grid-row: 1 / span 4; align-self: baseline; }
-    .dur { display: block; margin-top: 2px; }
-    .dur::before { content: none; }
-  }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; list-style: none; padding: 0; }
-  .tags li { font-size: 13px; color: var(--muted); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; }
-
-  details { max-width: 720px; margin-top: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; transition: border-color .15s; }
-  details:hover { border-color: var(--ink); }
-  details + details { margin-top: 10px; }
-  summary {
-    list-style: none; cursor: pointer; padding: 14px 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    font-size: 14px; font-weight: 500;
-  }
+  .job .title { font-weight: 700; margin-top: 6px; }
+  .job .about, .note { font-size: 14px; margin-top: 4px; }
+  .job .lede { margin-top: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .tags li { font-size: 14px; font-weight: 500; line-height: 1.4; padding: 4px 11px; border-radius: 99px; background: #DDF2F8; }
+  .list { margin-top: 16px; }
+  .list li { position: relative; padding-left: 20px; margin-top: 8px; }
+  .list li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: #0089AB; }
+  .job-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 16px; font-weight: 500; }
+  .job-links a, .points .more { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; }
+  details { margin-top: 14px; border: 1.5px solid; border-radius: 14px; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 18px; font-weight: 700; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary .meta { font-weight: 400; color: var(--faint); font-size: 13px; margin-left: 8px; }
-  summary svg.i { color: var(--faint); transition: transform .2s; width: 18px; height: 18px; }
+  summary .meta { font-weight: 400; font-size: 14px; margin-left: 8px; }
+  summary svg.i { width: 20px; height: 20px; transition: transform .2s; }
   details[open] summary svg.i { transform: rotate(180deg); }
-  details[open] summary { border-bottom: 1px solid var(--line); }
-  .points { list-style: none; margin: 0; padding: 6px 18px 10px; }
-  .points li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); font-weight: 400; }
-  .points li:last-child { border-bottom: 0; }
-  .points b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
-  .num { color: var(--ink); font-weight: 600; }
-  .points li > span[lang] { display: block; max-width: 680px; }
-  .points .more { display: inline-block; margin-top: 4px; padding: 4px 0; font-size: 14px; }
-  .list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; max-width: 720px; }
-  .list li { position: relative; padding-left: 18px; font-size: 15px; color: var(--muted); font-weight: 400; }
-  .list li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
-  .note { font-size: 13px; color: var(--faint); margin-top: 12px; max-width: 720px; }
-  .job-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 14px; }
-  .job-links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
-  .job-links svg.i { width: 14px; height: 14px; }
-  .sub-label { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 56px 0 0; padding-bottom: 12px; font-family: var(--mono); }
+  .points { padding: 0 18px 12px; }
+  .points li { padding: 14px 0; border-top: 1px solid #B9DCE6; font-size: 15px; }
+  .points b { display: block; font-size: 16px; }
+  .note { margin-top: 16px; }
+  .sub-label { font-weight: 700; margin: 26px 0 14px; }
 
-  /* ---------- Strengths ---------- */
-  .strengths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 56px; }
-  @media (max-width: 860px) { .strengths { grid-template-columns: 1fr; gap: 28px; } }
-  .strength { border-top: 1px solid var(--line); padding-top: 20px; }
-  .strength p { font-size: 15px; color: var(--muted); font-weight: 400; margin-top: 6px; }
+  /* ---------- AI ---------- */
+  .cert-line { margin-top: 20px; }
+  .domains { margin-top: 22px; }
+  .domains li { margin-top: 10px; }
+  .d-top { display: flex; justify-content: space-between; gap: 16px; font-weight: 500; }
+  .domains i { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--sun); }
+  .practices { margin-top: 44px; }
+  .practice { padding: 20px 0 24px; border-top: 1.5px solid; }
+  .practice p { margin-top: 8px; }
+  .practice a { display: inline-flex; align-items: center; gap: 6px; padding: 10px 0 0; overflow-wrap: anywhere; }
+  .tools { border-top: 1.5px solid; padding-top: 20px; }
 
-  /* ---------- Languages + hobbies ---------- */
-  .split { display: grid; grid-template-columns: 3fr 2fr; gap: 64px; }
-  @media (max-width: 860px) { .split { grid-template-columns: 1fr; gap: 0; } }
-  .lang-list { display: grid; gap: 0; }
-  .lang-item { padding: 18px 0; border-top: 1px solid var(--line); }
-  .lang-item:last-child { border-bottom: 1px solid var(--line); }
-  .lang-item .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .lang-item .lvl { font-size: 13px; color: var(--faint); }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .badge { font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 2px 10px; }
-  .badge.soft { background: transparent; color: var(--faint); }
+  /* ---------- Solid bands, in front of the dots ---------- */
+  .band { position: relative; z-index: 2; padding: clamp(80px, 12vh, 140px) var(--g); color: #03212B; }
+  .yellow { background: var(--sun); }
+  .white { background: var(--white); }
+  .stack { margin-top: 44px; }
+  .stack-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 6px 30px; padding: 20px 0 24px; border-top: 2px solid; }
+  .stack-row h3 { font-size: 17px; }
+  .chips { display: flex; flex-wrap: wrap; gap: .1em .62em; font-weight: 500; font-size: clamp(22px, 2.75vw, 42px); line-height: 1.22; letter-spacing: -.035em; }
+  .chips .main { font-weight: 800; }
+  .chips .tag { font-weight: 500; font-size: 15px; letter-spacing: 0; }
+  .also { display: flex; flex-wrap: wrap; gap: 2px 18px; align-self: center; }
+  .intro { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 36px 6vw; margin-top: 36px; align-items: start; }
+  .summary { font-size: clamp(17px, 1.35vw, 20px); }
+  .facts { display: grid; gap: 0; }
+  .fact { padding: 10px 0; border-top: 1px solid #9CCBD8; font-weight: 500; }
+  .strengths, .trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 5vw; margin-top: 70px; }
+  .strength { border-top: 2px solid; padding-top: 18px; }
+  .strength h3 { font-size: clamp(21px, 1.9vw, 29px); line-height: 1.35; }
+  .strength p { margin-top: 10px; }
+  .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; }
+  .lang-item { border-top: 2px solid; padding-top: 16px; }
+  .lang-item h3 { font-size: clamp(27px, 3vw, 46px); letter-spacing: -.03em; }
+  .lvl { display: block; margin-top: 4px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .badge { font-size: 14px; font-weight: 500; line-height: 1.4; padding: 5px 12px; border-radius: 99px; background: #03212B; color: #FFF; }
+  .badge.soft { background: #DDF2F8; color: inherit; }
+  .off { margin-top: 90px; }
+  .off .trio { margin-top: 26px; }
+  .hobbies li { border-top: 1px solid #9CCBD8; padding-top: 14px; }
 
-  .hobbies { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-  .hobbies li { display: flex; gap: 16px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
-  .hobbies li:last-child { border-bottom: 1px solid var(--line); }
-  .hobbies svg.i { color: var(--accent); width: 22px; height: 22px; }
-  .hobbies p { font-size: 13px; color: var(--muted); }
-  .hobbies h3 { font-size: 15px; }
-  @media (max-width: 860px) { .hobbies-col { margin-top: 80px; } }
+  /* ---------- Contact ---------- */
+  #contact { min-height: 100vh; }
+  #contact h2 { font-size: clamp(38px, 5.4vw, 84px); line-height: 1.12; }
+  .foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 0 var(--g) 22px; font-size: 14px; }
 
-  /* ---------- Footer ---------- */
-  footer { padding: 112px 0 48px; }
-  .contact { text-align: center; }
-  .contact h2 { margin-bottom: 16px; }
-  .contact > p:not(.eyebrow) { color: var(--muted); max-width: 560px; margin-inline: auto; }
-  .contact .cta { justify-content: center; }
-  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); }
-
-  /* ---------- Fade-in on scroll (skipped when the visitor prefers reduced motion) ---------- */
-  @media (prefers-reduced-motion: no-preference) {
-    html.js .reveal {
-      opacity: 0; transform: translateY(14px);
-      transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
-      transition-delay: var(--d, 0s);
-    }
-    html.js .reveal.in { opacity: 1; transform: none; }
+  @media screen and (max-width: 860px) {
+    .nav { flex-wrap: wrap; padding-bottom: 0; }
+    .nav a { padding: 8px 0; }
+    .nav-links { order: 3; flex: 1 0 100%; gap: 9px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links a { padding: 9px 0 11px; }
+    .t { width: auto; margin: 0 20px; justify-content: flex-end; padding: 0 0 30px; }
+    .t > p { margin-top: 12px; }
+    .t > .lead { font-size: 17px; margin-top: 10px; }
+    .big { margin-bottom: 12px; }
+    .btns { margin-top: 20px; gap: 8px; } .btns a { padding: 0 17px; }
+    html[lang="ja"] h2 { font-size: clamp(22px, 6.6vw, 40px); }
+    .long { padding-bottom: 0; } #architecture { min-height: 0; }
+    :is(.long, #architecture) .t { position: relative; padding: 52vh 0 0; }
+    :is(.long, #architecture) .p { width: calc(100% + 40px); margin: 0 -20px; padding: 26px 20px 60px; background: var(--panel); color: var(--panel-ink); }
+    .lb { font-size: 12px; } .lb b { font-size: 14px; }
+    .band { padding-top: 124px; }
+    .stack-row, .intro, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
+    .strengths, .trio { gap: 28px; }
   }
+  @media screen and (max-width: 860px) and (max-height: 700px) { .hero .small { display: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
-  /* ---------- Print / Save as PDF: light theme, A4, everything expanded ---------- */
+  /* ---------- Print: a plain A4 document without the dots ---------- */
   @media print {
     @page { size: A4; margin: 14mm; }
-    :root:not([data-theme="light"]), :root[data-theme] {
-      --bg: #FFFFFF; --surface: #FFFFFF; --ink: #15181D; --muted: #4A505A; --faint: #6B717A;
-      --line: #E4E2DB; --line-strong: #CFCCC2; --fill: #E0DDD3; --fill-strong: #A9CBDA;
-      --accent: #00749C; --accent-fill: #00749C; --accent-soft: #E3F0F5; --on-accent: #FFFFFF;
-      color-scheme: light;
-    }
+    :root { --bg: #FFF !important; --ink: #03212B !important; --g: 0px; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { font-size: 10pt; line-height: 1.55; }
-    .nav, .hero .cta, .downloads, .theme-btn, summary svg.i, .points .more { display: none !important; }
-    .reveal { opacity: 1 !important; transform: none !important; }
-    .hero { padding: 0 0 4px; }
-    .hero h1 { margin-top: 14px; font-size: 32pt; }
-    .hero .role { margin-top: 10px; }
-    .facts { margin-top: 18px; padding-top: 12px; }
-    section { padding-top: 26px; }
-    h2 { font-size: 16pt; margin-bottom: 16px; }
-    .eyebrow, h2 { break-after: avoid; }
-    .metrics { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .metric { padding: 16px; }
-    .metric .big { font-size: 26pt; }
-    .flow { grid-template-columns: repeat(5, 1fr); gap: 16px; }
-    .node { padding: 12px 8px; flex-direction: column; align-items: flex-start; gap: 6px; }
-    .node .step { font-size: 7pt; letter-spacing: .04em; }
-    .node > div { display: block; }
-    .node:not(:last-child)::after { left: auto; right: -14px; top: 50%; bottom: auto; width: 12px; height: 12px; transform: translateY(-50%); }
-    .node p { font-size: 8pt; }
-    .stack-row { grid-template-columns: var(--rail) 1fr; gap: 16px; padding: 10px 0; }
-    .chip { padding: 3px 10px; font-size: 9pt; }
-    .gantt { margin-bottom: 24px; }
-    :root { --rail: 150px; --rail-gap: 16px; }
-    .also, .list li, .points li, .practice p, .strength p, .metric .desc { font-size: 9.5pt; }
-    .job { padding: 16px 0; }
-    .strengths { grid-template-columns: repeat(2, 1fr); gap: 16px 28px; }
-    .ai { grid-template-columns: 5fr 7fr; gap: 20px; }
-    .cert { padding: 16px; }
-    .score b { font-size: 26pt; }
-    .ai-tools { grid-template-columns: var(--rail) 1fr; margin-top: 16px; }
-    .ops, .caption, .hobbies-col { display: none; }
-    .split { grid-template-columns: 1fr; }
-    .metric, .node, .stack-row, .job, .strength, .lang-item, .hobbies li, details > ul > li, .gantt, .cert, .practice { break-inside: avoid; }
-    footer { padding: 28px 0 0; }
-    .contact .btn { background: none; border: 0; color: var(--ink); padding: 0; }
-    .contact .btn svg.i, .contact .btn .ic { display: none; }
-    .contact .btn.ghost::after { content: " " attr(href); font-size: 8pt; font-weight: 400; color: var(--faint); }
-    .cert-foot { display: block; }
-    .cert-foot a { display: block; }
-    .cert-foot a::after { content: " " attr(href); display: block; font-size: 7pt; color: var(--faint); word-break: break-all; }
-    .cert-foot a svg.i { display: none; }
-    .foot { margin-top: 20px; }
+    body { font-size: 9.5pt; line-height: 1.55 !important; }
+    #dots, #labels, .nav, .hero .small, .hero .btns, svg.i, .more, .off, .screen, .flow li > span { display: none !important; }
+    .paper { display: block; } span.paper { display: inline; }
+    .scene, .long, #architecture, #contact { min-height: 0; padding: 0 0 18px; }
+    .t, .long .t, #architecture .t { position: static; min-height: 0; width: auto; margin: 0; padding: 0; display: block; }
+    .p { width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; }
+    .small, .about, .note, .tags li, .meta, .badge, .foot, .period, .job .title { font-size: 9pt !important; } .points b { font-size: 10pt; }
+    .sub-label { break-after: avoid; } #languages, .intro { break-inside: avoid; } .job-head, .job .title { break-after: avoid; }
+    .js .jobs .job { opacity: 1; }
+    h1 { font-size: 34pt; margin: 0; } h1 br { display: none; }
+    h2, #contact h2 { font-size: 16pt; break-after: avoid; }
+    h3, .stack-row h3, .job-head h3, .strength h3, .lang-item h3 { font-size: 11.5pt; }
+    .big { font-size: 24pt; margin: 0 0 4px; }
+    .t > p, .p > p { margin-top: 5px; max-width: none; }
+    .flow { position: static; width: auto; height: auto; clip-path: none; margin-top: 8px; }
+    .flow em { font-style: normal; }
+    .jobs { margin-top: 12px; } .job { padding: 12px 0; }
+    .practices { margin-top: 14px; } .practice, .stack-row { padding: 8px 0; }
+    .band { background: none; padding: 0 0 18px; }
+    .stack, .intro, .strengths, .trio { margin-top: 12px; gap: 12px 24px; }
+    .stack-row { grid-template-columns: 1fr 4fr; } .intro { grid-template-columns: 1.6fr 1fr; } .strengths { grid-template-columns: 1fr 1fr; } .trio { grid-template-columns: repeat(3, 1fr); }
+    .chips { font-size: 11pt; letter-spacing: 0; } .summary, .points li { font-size: 9.5pt; }
+    .fact { padding: 3px 0; }
+    .points li { padding: 8px 0; } .list li { margin-top: 4px; } .tags, .list { margin-top: 9px; }
+    .points li, .practice, .strength, .lang-item, .stack-row, .domains li, .job-head { break-inside: avoid; }
+    .btns { margin-top: 10px; }
+    .btns a { border: 0; padding: 0 20px 0 0; min-height: 0; background: none !important; color: inherit !important; }
+    .btns a[href^="http"]::after { content: attr(href); margin-left: 6px; font-size: 8pt; font-weight: 400; }
   }
 </style>
 </head>
@@ -614,317 +268,125 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
-    <symbol id="i-brief" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
-    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
-    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
-    <symbol id="i-radio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></symbol>
-    <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/></symbol>
-    <symbol id="i-run" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
-    <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.48 12.89 1.51 8.53a.5.5 0 0 1-.81.47l-3.58-2.69a1 1 0 0 0-1.2 0l-3.59 2.69a.5.5 0 0 1-.81-.47l1.51-8.53"/><circle cx="12" cy="8" r="6"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
-    <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
   </defs>
 </svg>
 
 <header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top">
-      <span lang="en">Changho Park</span><span lang="ja">パク ジャンホ</span>
-    </a>
-    <nav class="nav-links" aria-label="Sections" data-aria-ja="セクション">
-      <a href="#impact"><span lang="en">Impact</span><span lang="ja">実績</span></a>
-      <a href="#ai"><span lang="en">AI</span><span lang="ja">AI活用</span></a>
-      <a href="#career"><span lang="en">Career</span><span lang="ja">経歴</span></a>
-      <a href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
-      <a href="#about"><span lang="en">About</span><span lang="ja">人物</span></a>
-    </nav>
-    <div class="controls">
-      <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark theme" title="Light / dark" data-aria-ja="ライト／ダークテーマを切り替え" data-title-ja="ライト／ダーク">
-        <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
-        <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
-      </button>
-      <div class="lang" role="group" aria-label="Language" data-aria-ja="言語">
-        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
-      </div>
-    </div>
+  <a class="brand" href="#top">Changho Park</a>
+  <nav class="nav-links" aria-label="Sections" data-aria-ja="セクション">
+    <a href="#impact"><span lang="en">Impact</span><span lang="ja">実績</span></a>
+    <a href="#architecture"><span lang="en">Systems</span><span lang="ja">設計</span></a>
+    <a href="#career"><span lang="en">Career</span><span lang="ja">経歴</span></a>
+    <a href="#ai"><span lang="en">AI</span><span lang="ja">AI活用</span></a>
+    <a href="#stack"><span lang="en">Stack</span><span lang="ja">技術</span></a>
+    <a href="#about"><span lang="en">About</span><span lang="ja">人物</span></a>
+    <a href="#contact"><span lang="en">Contact</span><span lang="ja">連絡先</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language" data-aria-ja="言語">
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
   </div>
 </header>
 
-<main id="top">
+<canvas id="dots" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
 
-  <!-- ================= HERO ================= -->
-  <div class="hero">
-    <div class="wrap">
-      <h1>
-        <span lang="en">Changho Park</span>
-        <span lang="ja">パク ジャンホ</span>
-      </h1>
-      <div class="alt">
-        <span lang="en">パク ジャンホ</span>
-        <span lang="ja">Changho Park</span>
-      </div>
+<main>
 
-      <p class="role">
-        <span lang="en">Backend engineer for high-throughput, low-latency data systems</span>
-        <span lang="ja">高負荷・低レイテンシなデータ処理を得意とするバックエンドエンジニア</span>
+  <!-- ================= HERO: 15 streams become one ================= -->
+  <section class="scene hero" id="top" data-scene>
+    <div class="t">
+      <h1>Changho<br> Park</h1>
+      <p class="alt" lang="ja-Kana">パク ジャンホ</p>
+      <p class="lead">
+        <span lang="en">Backend engineer for high-throughput, low-latency data systems, based in Tokyo.</span>
+        <span lang="ja">高負荷・低レイテンシなデータ処理を得意とする、東京のバックエンドエンジニア。</span>
       </p>
-      <p class="summary">
-        <span lang="en">I've been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and every change I ship goes through review by several AI agents and models.</span>
-        <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIのレスポンスを約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、Tech Leadとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを経てからリリースする、AIファーストな開発を実践しています。</span>
+      <p class="small">
+        <span lang="en">These 5,000 dots stand for the 5,000+ pairs I tracked in real time at Bisonai. Scroll, and the same dots turn into the numbers.</span>
+        <span lang="ja">流れている5,000個の点は、Bisonaiでリアルタイムに追跡していた5,000超のペアを表しています。スクロールすると、同じ点がそのまま数字になります。</span>
       </p>
-
-      <div class="cta">
-        <a class="btn primary" href="mailto:riki.is.working@gmail.com">
-          <svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>
-          <span lang="en">Get in touch</span><span lang="ja">お問い合わせ</span>
-        </a>
-        <a class="btn ghost" href="https://github.com/rikiisworking" target="_blank" rel="noopener">
-          <i class="ic" data-si="github"></i>GitHub
-        </a>
-        <a class="btn ghost" href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">
-          <i class="ic" data-si="linkedin"></i>LinkedIn
-        </a>
-      </div>
-
-      <div class="downloads">
-        <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">
-          <svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>
-          Resume (PDF)
-        </a>
-        <a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">
-          <svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>
-          職務経歴書（PDF）
-        </a>
-      </div>
-
-      <div class="facts">
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-brief"/></svg>
-          <span lang="en">Software Engineer · Ubicom Holdings</span><span lang="ja">ソフトウェアエンジニア・Ubicomホールディングス</span></span>
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>
-          <span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元 Tech Lead・Orakl Network</span></span>
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>
-          <span lang="en">Engineering since 2018</span><span lang="ja">2018年からエンジニア</span></span>
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
-          <span lang="en">Tokyo, Japan</span><span lang="ja">東京都</span></span>
-        <a class="fact" href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg>
-          <span lang="en">Claude Certified Architect – Foundations</span><span lang="ja">Claude Certified Architect – Foundations 取得</span></a>
-        <span class="fact"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>
-          <span lang="en">Japanese · English · Korean</span><span lang="ja">日本語・英語・韓国語</span></span>
-        <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><svg class="i" aria-hidden="true"><use href="#i-id"/></svg>
-          <span lang="en">Japan work visa · valid to 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
+      <div class="btns">
+        <a class="primary" href="mailto:riki.is.working@gmail.com"><span lang="en">Get in touch</span><span lang="ja">お問い合わせ</span></a>
+        <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
+        <a href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ================= IMPACT ================= -->
-  <section id="impact">
-    <div class="wrap">
-      <p class="eyebrow"><span lang="en">Impact</span><span lang="ja">Impact<i class="jp"> ・ 実績</i></span></p>
-      <h2>
-        <span lang="en">Measured results in production</span>
-        <span lang="ja">本番環境での定量的な成果</span>
-      </h2>
-
-      <div class="metrics">
-        <article class="metric">
-          <div class="big">−85<small>%</small></div>
-          <h3><span lang="en">API response time</span><span lang="ja">APIレスポンスタイム</span></h3>
-          <p class="desc">
-            <span lang="en">Reworked data structures, caching and logic, and moved some REST endpoints to SSE.</span>
-            <span lang="ja">データ構造・キャッシュ戦略・ロジックを見直し、一部REST APIをSSEへ移行。</span>
-          </p>
-          <div class="bars" role="img" aria-label="Before about 5 seconds, after 700 to 800 milliseconds" data-aria-ja="改善前 約5秒、改善後 700〜800ミリ秒">
-            <div class="bar-row"><span lang="en">Before</span><span lang="ja">改善前</span>
-              <div class="bar-track"><div class="bar before" data-w="100"></div><span class="bar-label in">~5 s</span></div></div>
-            <div class="bar-row"><span lang="en">After</span><span lang="ja">改善後</span>
-              <div class="bar-track"><div class="bar after" data-w="15"></div><span class="bar-label out" style="left:calc(15% + 10px)">700–800 ms</span></div></div>
-          </div>
-        </article>
-
-        <article class="metric">
-          <div class="big">30–120<small>×</small></div>
-          <h3><span lang="en">Faster data pipeline</span><span lang="ja">データパイプラインの高速化</span></h3>
-          <p class="desc">
-            <span lang="en">Batched and compressed messages, then worked with the infra engineer to fix a transfer-limit setting.</span>
-            <span lang="ja">データの一括送信・圧縮に加え、インフラエンジニアと連携して転送量の上限設定を見直し。</span>
-          </p>
-          <div class="bars" role="img" aria-label="Before 5 to 10 minutes, after 5 to 10 seconds" data-aria-ja="改善前 5〜10分、改善後 5〜10秒">
-            <div class="bar-row"><span lang="en">Before</span><span lang="ja">改善前</span>
-              <div class="bar-track"><div class="bar before" data-w="100"></div><span class="bar-label in"><span lang="en">5–10 min</span><span lang="ja">5〜10分</span></span></div></div>
-            <div class="bar-row"><span lang="en">After</span><span lang="ja">改善後</span>
-              <div class="bar-track"><div class="bar after" data-w="1.7"></div><span class="bar-label out" style="left:16px"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span></div></div>
-          </div>
-        </article>
-
-        <article class="metric">
-          <div class="big">~10<small>MB/s</small></div>
-          <h3><span lang="en">Peak order-book ingestion</span><span lang="ja">ピーク時のオーダーブック処理量</span></h3>
-          <p class="desc">
-            <span lang="en">Stable real-time collection, using Protobuf and NATS.</span>
-            <span lang="ja">ProtobufとNATSを活用し、安定したリアルタイム収集を実現。</span>
-          </p>
-          <div class="tiles">
-            <div class="tile"><b>15+</b><span lang="en">external sources</span><span lang="ja">外部サービス</span></div>
-            <div class="tile"><b>5,000+</b><span lang="en">pairs tracked</span><span lang="ja">対象ペア</span></div>
-          </div>
-        </article>
-      </div>
+  <!-- ================= IMPACT: 1 dot = 1 ms ================= -->
+  <section class="scene" id="impact" data-scene>
+    <div class="t">
+      <p class="big">~5 s</p>
+      <h2 class="screen"><span lang="en">Each dot is one millisecond.</span><span lang="ja">1つの点が、1ミリ秒。</span></h2>
+      <h2 class="paper"><span lang="en">API response time, before</span><span lang="ja">APIレスポンスタイム（改善前）</span></h2>
+      <p>
+        <span lang="en">This high-load API used to take about 5 seconds to respond.<span class="screen"> That is 5,000 dots of waiting.</span></span>
+        <span lang="ja">改善前の高負荷APIは、応答までに約5秒かかっていました。<span class="screen">点5,000個ぶんの待ち時間です。</span></span>
+      </p>
+    </div>
+  </section>
+  <section class="scene" id="after" data-scene>
+    <div class="t">
+      <p class="big">−85%</p>
+      <h2 class="screen"><span lang="en">700–800 of them are left.</span><span lang="ja">残ったのは、700〜800個。</span></h2>
+      <h2 class="paper"><span lang="en">API response time, after</span><span lang="ja">APIレスポンスタイム（改善後）</span></h2>
+      <p>
+        <span lang="en">I reworked data structures, caching and logic, and moved some REST endpoints to SSE. The same API then responded in 700–800 ms.</span>
+        <span lang="ja">データ構造、キャッシュ戦略、ロジックを見直し、一部のREST APIをSSEへ移行。同じAPIが700〜800msで返るようになりました。</span>
+      </p>
     </div>
   </section>
 
   <!-- ================= ARCHITECTURE ================= -->
-  <section id="architecture">
-    <div class="wrap">
-      <p class="eyebrow"><span lang="en">Architecture</span><span lang="ja">Architecture<i class="jp"> ・ 設計</i></span></p>
-      <h2>
-        <span lang="en">How a real-time data platform I built fits together</span>
-        <span lang="ja">リアルタイムデータ基盤の全体像</span>
-      </h2>
-
-      <div class="flow">
-        <div class="node">
-          <span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span>
-          <div>
-            <span class="step">01 · <span lang="en">Sources</span><span lang="ja">ソース</span></span>
-            <h3><span lang="en">External APIs</span><span lang="ja">外部API</span></h3>
-            <p><span lang="en">15+ services · 5,000+ pairs · RPC nodes</span><span lang="ja">15以上のサービス・5,000超のペア・RPCノード</span></p>
-          </div>
-        </div>
-        <div class="node">
-          <span class="glyph"><i class="ic" data-si="go"></i></span>
-          <div>
-            <span class="step">02 · <span lang="en">Collect</span><span lang="ja">収集</span></span>
-            <h3><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span></h3>
-            <p><span lang="en">WebSocket / REST fetchers, batched RPC</span><span lang="ja">WebSocket / RESTフェッチャー、RPCバッチ化</span></p>
-          </div>
-        </div>
-        <div class="node">
-          <span class="glyph"><i class="ic" data-si="natsdotio"></i></span>
-          <div>
-            <span class="step">03 · <span lang="en">Transport</span><span lang="ja">伝送</span></span>
-            <h3>NATS Pub/Sub</h3>
-            <p><span lang="en">Protobuf payloads (migrated from Redis / JSON)</span><span lang="ja">Protobufペイロード（Redis / JSONから移行）</span></p>
-          </div>
-        </div>
-        <div class="node">
-          <span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg></span>
-          <div>
-            <span class="step">04 · <span lang="en">Process</span><span lang="ja">処理</span></span>
-            <h3><span lang="en">Aggregation</span><span lang="ja">集約</span></h3>
-            <p><span lang="en">VWAP, distributed aggregation, balance tracking</span><span lang="ja">VWAP・分散集約・残高監視</span></p>
-          </div>
-        </div>
-        <div class="node">
-          <span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-radio"/></svg></span>
-          <div>
-            <span class="step">05 · <span lang="en">Serve</span><span lang="ja">配信</span></span>
-            <h3><span lang="en">Delivery API</span><span lang="ja">配信API</span></h3>
-            <p><span lang="en">REST + Server-Sent Events, pull-based feeds</span><span lang="ja">REST + SSE、プル型データフィード</span></p>
-          </div>
-        </div>
-      </div>
-
-      <div class="ops">
-        <strong><span lang="en">Ops</span><span lang="ja">運用</span></strong>
-        <span><i class="ic" data-si="freebsd"></i><span lang="en">FreeBSD jails</span><span lang="ja">FreeBSD jail</span></span>
-        <span><i class="ic" data-si="prometheus"></i>Prometheus</span>
-        <span><i class="ic" data-si="grafana"></i>Grafana</span>
-        <span><i class="ic" data-si="nginx"></i><span lang="en">nginx Blue-Green deploys</span><span lang="ja">nginx Blue-Greenデプロイ</span></span>
-      </div>
-      <p class="caption">
-        <span lang="en">Simplified view of the platform behind Orakl Network and Datamaxi+ at Bisonai.</span>
-        <span lang="ja">Bisonai（Orakl Network / Datamaxi+）のデータ基盤を簡略化した構成図です。</span>
+  <section class="scene" id="architecture" data-scene>
+    <div class="t"><div class="p">
+      <h2><span lang="en">15+ services in, one stream out.</span><span lang="ja">15以上のサービスから集め、1本にまとめて配る。</span></h2>
+      <p>
+        <span lang="en">Go collectors read external APIs, NATS carries the data, and the platform aggregates and delivers it. Order books peaked at <span class="num">~10 MB/s</span>.</span>
+        <span lang="ja">Goのコレクターが外部APIから受け取り、NATSで伝送し、集約して配信します。オーダーブックはピーク時に<span class="num">約10MB/秒</span>です。</span>
       </p>
+      <p>
+        <span lang="en">Pipeline latency fell from 5–10 minutes to 5–10 seconds, <span class="num">30–120×</span> faster. I batched and compressed messages, then worked with the infra engineer to fix a transfer-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
+        <span lang="ja">データの遅延は5〜10分から5〜10秒へ、<span class="num">30〜120倍</span>速くなりました。一括送信と圧縮に加え、インフラエンジニアと連携して転送量の上限設定を見直しました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
+      </p>
+      <ol class="flow">
+        <li><b><span lang="en">Sources</span><span lang="ja">ソース</span></b> <span aria-hidden="true"><span lang="en">15+ services</span><span lang="ja">15以上のサービス</span></span> <em><span lang="en">External APIs</span><span lang="ja">外部API</span>: <span lang="en">15+ services · 5,000+ pairs · RPC nodes</span><span lang="ja">15以上のサービス・5,000超のペア・RPCノード</span></em></li>
+        <li><b><span lang="en">Collect</span><span lang="ja">収集</span></b> <span aria-hidden="true"><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span></span> <em><span lang="en">Go collectors</span><span lang="ja">Go コレクター</span>: <span lang="en">WebSocket / REST fetchers, batched RPC</span><span lang="ja">WebSocket / RESTフェッチャー、RPCバッチ化</span></em></li>
+        <li><b><span lang="en">Transport</span><span lang="ja">伝送</span></b> <span aria-hidden="true">NATS Pub/Sub</span> <em>NATS Pub/Sub: <span lang="en">Protobuf payloads (migrated from Redis / JSON)</span><span lang="ja">Protobufペイロード（Redis / JSONから移行）</span></em></li>
+        <li><b><span lang="en">Process</span><span lang="ja">処理</span></b> <span aria-hidden="true"><span lang="en">VWAP, two nodes</span><span lang="ja">VWAP・分散集約</span></span> <em><span lang="en">Aggregation</span><span lang="ja">集約</span>: <span lang="en">VWAP, distributed aggregation, balance tracking</span><span lang="ja">VWAP・分散集約・残高監視</span></em></li>
+        <li><b><span lang="en">Serve</span><span lang="ja">配信</span></b> <span aria-hidden="true">REST + SSE</span> <em><span lang="en">Delivery API</span><span lang="ja">配信API</span>: <span lang="en">REST + Server-Sent Events, pull-based feeds</span><span lang="ja">REST + SSE、プル型データフィード</span></em></li>
+      </ol>
+      <p class="small">
+        <span lang="en">Run on FreeBSD jails with Prometheus, Grafana and nginx Blue-Green deploys. A simplified view of the platform behind Orakl Network and Datamaxi+ at Bisonai.</span>
+        <span lang="ja">運用はFreeBSD jail、Prometheus、Grafana、nginxのBlue-Greenデプロイ。Bisonai（Orakl Network / Datamaxi+）のデータ基盤を簡略化した図です。</span>
+      </p>
+    </div></div>
+  </section>
+  <section class="scene" id="interval" data-scene>
+    <div class="t">
+      <p class="big">400 ms</p>
+      <h2 class="screen"><span lang="en">This pulse is the price update interval.</span><span lang="ja">この鼓動が、価格の更新間隔です。</span></h2>
+      <h2 class="paper"><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
+      <p>
+        <span lang="en">It used to be 15 seconds. Moving aggregation off the blockchain let two nodes talk to each other directly and agree on the price. If one stops, the other keeps serving.</span>
+        <span lang="ja">以前は15秒でした。集約をブロックチェーンの外へ移し、2つのノードが直接通信して価格を決めます。片方が止まっても、もう片方が配信を続けます。</span>
+      </p>
+      <p><a href="stories.html#off-chain"><span lang="en">Read the off-chain story</span><span lang="ja">オフチェーン化の話を読む</span></a></p>
     </div>
   </section>
 
-  <!-- ================= AI ================= -->
-  <section id="ai">
-    <div class="wrap">
-      <p class="eyebrow"><span lang="en">AI-assisted engineering</span><span lang="ja">AI<i class="jp"> ・ 開発への活用</i></span></p>
-      <h2>
-        <span lang="en">Building with AI agents, and verifying what they produce</span>
-        <span lang="ja">AIエージェントで開発し、その成果を検証する</span>
-      </h2>
-
-      <div class="ai">
-        <article class="cert">
-          <div class="cert-top"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg>Anthropic · CCAR-F · <span lang="en">Dec 2026</span><span lang="ja">2026年12月</span></div>
-          <h3>Claude Certified Architect – Foundations</h3>
-          <div class="score"><b>832</b><span>/ 1000</span><em><span lang="en">pass mark 720</span><span lang="ja">合格ライン 720</span></em></div>
-          <p class="cert-sub"><span lang="en">Exam domains and their weights</span><span lang="ja">出題領域と配点比率</span></p>
-          <ul class="domains">
-            <li><div class="d-top"><span><span lang="en">Agentic architecture</span><span lang="ja">エージェント設計</span></span><span>27%</span></div><i style="width:100%"></i></li>
-            <li><div class="d-top"><span><span lang="en">Claude Code configuration</span><span lang="ja">Claude Code の設定</span></span><span>20%</span></div><i style="width:74%"></i></li>
-            <li><div class="d-top"><span><span lang="en">Prompts &amp; structured output</span><span lang="ja">プロンプト・構造化出力</span></span><span>20%</span></div><i style="width:74%"></i></li>
-            <li><div class="d-top"><span><span lang="en">Tool design &amp; MCP</span><span lang="ja">ツール設計・MCP</span></span><span>18%</span></div><i style="width:67%"></i></li>
-            <li><div class="d-top"><span><span lang="en">Context &amp; reliability</span><span lang="ja">コンテキスト管理・信頼性</span></span><span>15%</span></div><i style="width:56%"></i></li>
-          </ul>
-          <div class="cert-foot">
-            <a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-            <span><span lang="en">Next: studying for CCAR-P</span><span lang="ja">次の目標：CCAR-P</span></span>
-          </div>
-        </article>
-
-        <div class="practices">
-          <article class="practice">
-            <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の学習ハーネスでCCAR-Fに合格</span></h3>
-            <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project's rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
-          </article>
-          <article class="practice">
-            <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：AIエージェントとのスプリント開発で作ったGo製CLI</span></h3>
-            <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新のコンテキストとして保ち、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
-            <a href="https://github.com/rikiisworking/fsearch" target="_blank" rel="noopener">github.com/rikiisworking/fsearch<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-          </article>
-          <article class="practice">
-            <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に複数モデルでレビュー</span></h3>
-            <p><span lang="en">Before a change ships, I review it in separate sessions with different agents and models. I also wrote a code-review skill that turns a project's coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更はリリース前に、別セッションで異なるエージェント・モデルによるレビューを重ねます。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
-          </article>
-        </div>
-      </div>
-
-      <div class="ai-tools">
-        <h3><span lang="en">Tools I use</span><span lang="ja">使用ツール</span></h3>
-        <ul class="chips">
-          <li class="chip"><i class="ic" data-si="claude"></i>Claude Code</li>
-          <li class="chip"><i class="ic" data-lh="codex"></i>Codex</li>
-          <li class="chip"><i class="ic" data-lh="cursor"></i>Cursor</li>
-          <li class="chip"><i class="ic" data-lh="xai"></i>Grok Build</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= CAREER ================= -->
-  <section id="career">
-    <div class="wrap">
-      <p class="eyebrow"><span lang="en">Career</span><span lang="ja">Career<i class="jp"> ・ 経歴</i></span></p>
+  <!-- ================= CAREER: dots per job follow data-from / data-to ================= -->
+  <section class="scene long" id="career" data-scene>
+    <div class="t"><div class="p">
       <h2>
         <span lang="en">From web tools to real-time data platforms</span>
         <span lang="ja">Webツールからリアルタイムデータ基盤まで</span>
       </h2>
-
-      <div class="gantt" aria-hidden="true">
-        <div class="g-row"><span class="g-name">Ubicom</span><div class="g-track"><span class="g-bar now" data-from="2026.07"></span></div></div>
-        <div class="g-row"><span class="g-name">Bisonai</span><div class="g-track"><span class="g-bar lead" data-from="2023.10" data-to="2026.01"></span></div></div>
-        <div class="g-row"><span class="g-name"><span lang="en">Block Crafters</span><span lang="ja">ブロッククラフターズ</span></span><div class="g-track"><span class="g-bar" data-from="2022.03" data-to="2023.06"></span></div></div>
-        <div class="g-row"><span class="g-name"><span lang="en">Yanolja F&amp;B</span><span lang="ja">ヤノルジャ</span></span><div class="g-track"><span class="g-bar" data-from="2021.06" data-to="2022.02"></span></div></div>
-        <div class="g-row"><span class="g-name"><span lang="en">Tenping</span><span lang="ja">テンピング</span></span><div class="g-track"><span class="g-bar" data-from="2018.12" data-to="2021.06"></span></div></div>
-        <div class="g-axis" id="axis"></div>
-        <div class="g-legend"><span><i></i><span lang="en">Tech Lead</span><span lang="ja">Tech Lead期間</span></span><span><i class="now"></i><span lang="en">Current role</span><span lang="ja">現職</span></span></div>
-      </div>
-
       <div class="jobs">
 
         <!-- Ubicom -->
@@ -1136,7 +598,6 @@
         </article>
 
       </div>
-
       <p class="sub-label"><span lang="en">Education</span><span lang="ja">学歴</span></p>
       <article class="job">
         <div>
@@ -1148,178 +609,215 @@
         <p class="lede"><span lang="en">Engineering and design side by side: I care how software looks and reads, not only how it runs.</span><span lang="ja">エンジニアリングとデザインの両方を学び、動作だけでなく、見やすさ・伝わりやすさにもこだわっています。</span></p>
         </div>
       </article>
-    </div>
+    </div></div>
+  </section>
+
+  <!-- ================= AI: 832 of 1,000 dots ================= -->
+  <section class="scene long" id="ai" data-scene>
+    <div class="t"><div class="p">
+      <h2>
+        <span lang="en">Building with AI agents, and verifying what they produce</span>
+        <span lang="ja">AIエージェントで開発し、その成果を検証する</span>
+      </h2>
+      <p class="cert-line">
+        <span lang="en">I passed <b>Claude Certified Architect – Foundations</b> (Anthropic, CCAR-F) in December 2026 with <span class="num">832 / 1000</span>. The pass mark is 720. Next: studying for CCAR-P.</span>
+        <span lang="ja">2026年12月、<b>Claude Certified Architect – Foundations</b>（Anthropic、CCAR-F）に<span class="num">832 / 1000</span>で合格しました。合格ラインは720点です。次の目標はCCAR-Pです。</span>
+      </p>
+      <div class="btns"><a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span></a></div>
+      <h3 style="margin-top: 40px"><span lang="en">Exam domains and their weights</span><span lang="ja">出題領域と配点比率</span></h3>
+      <ul class="domains">
+        <li><div class="d-top"><span><span lang="en">Agentic architecture</span><span lang="ja">エージェント設計</span></span><span>27%</span></div><i style="width:100%"></i></li>
+        <li><div class="d-top"><span><span lang="en">Claude Code configuration</span><span lang="ja">Claude Code の設定</span></span><span>20%</span></div><i style="width:74%"></i></li>
+        <li><div class="d-top"><span><span lang="en">Prompts &amp; structured output</span><span lang="ja">プロンプト・構造化出力</span></span><span>20%</span></div><i style="width:74%"></i></li>
+        <li><div class="d-top"><span><span lang="en">Tool design &amp; MCP</span><span lang="ja">ツール設計・MCP</span></span><span>18%</span></div><i style="width:67%"></i></li>
+        <li><div class="d-top"><span><span lang="en">Context &amp; reliability</span><span lang="ja">コンテキスト管理・信頼性</span></span><span>15%</span></div><i style="width:56%"></i></li>
+      </ul>
+      <div class="practices">
+        <article class="practice">
+          <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の学習ハーネスでCCAR-Fに合格</span></h3>
+          <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project's rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
+        </article>
+        <article class="practice">
+          <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：AIエージェントとのスプリント開発で作ったGo製CLI</span></h3>
+          <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新のコンテキストとして保ち、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
+          <a href="https://github.com/rikiisworking/fsearch" target="_blank" rel="noopener">github.com/rikiisworking/fsearch<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+        </article>
+        <article class="practice">
+          <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に複数モデルでレビュー</span></h3>
+          <p><span lang="en">Before a change ships, I review it in separate sessions with different agents and models. I also wrote a code-review skill that turns a project's coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更はリリース前に、別セッションで異なるエージェント・モデルによるレビューを重ねます。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
+        </article>
+      </div>
+      <p class="tools"><b><span lang="en">Tools I use</span><span lang="ja">使用ツール</span></b><br>Claude Code, Codex, Cursor, Grok Build</p>
+    </div></div>
   </section>
 
   <!-- ================= STACK ================= -->
-  <section id="stack">
-    <div class="wrap">
-      <p class="eyebrow"><span lang="en">Tech stack</span><span lang="ja">Tech stack<i class="jp"> ・ 技術</i></span></p>
-      <h2>
-        <span lang="en">Go first, with the data and infrastructure around it</span>
-        <span lang="ja">Goを軸に、データ処理からインフラまで</span>
-      </h2>
-
-      <div class="stack">
-        <div class="stack-row">
-          <h3><span lang="en">Languages</span><span lang="ja">言語</span></h3>
-          <ul class="chips">
-            <li class="chip main"><i class="ic" data-si="go"></i>Go <span class="tag"><span lang="en">primary</span><span lang="ja">主軸</span></span></li>
-            <li class="chip"><i class="ic" data-si="python"></i>Python</li>
-            <li class="chip"><i class="ic" data-si="typescript"></i>TypeScript</li>
-            <li class="chip"><i class="ic" data-si="nodedotjs"></i>Node.js</li>
-            <li class="chip txt">SQL</li>
-            <li class="chip"><i class="ic" data-si="solidity"></i>Solidity</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Backend &amp; data</span><span lang="ja">バックエンド・データ処理</span></h3>
-          <ul class="chips">
-            <li class="chip txt">REST</li>
-            <li class="chip txt">WebSocket</li>
-            <li class="chip txt">SSE</li>
-            <li class="chip txt">Protobuf</li>
-            <li class="chip"><i class="ic" data-si="natsdotio"></i>NATS</li>
-            <li class="chip"><i class="ic" data-si="redis"></i>Redis Pub/Sub</li>
-            <li class="chip"><i class="ic" data-si="apachespark"></i>PySpark</li>
-            <li class="chip txt">AWS Glue</li>
-            <li class="chip"><i class="ic" data-si="apacheairflow"></i>Airflow</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Databases</span><span lang="ja">データベース</span></h3>
-          <ul class="chips">
-            <li class="chip"><i class="ic" data-si="postgresql"></i>PostgreSQL</li>
-            <li class="chip txt">MySQL</li>
-            <li class="chip"><i class="ic" data-si="clickhouse"></i>ClickHouse</li>
-            <li class="chip"><i class="ic" data-si="mongodb"></i>MongoDB</li>
-            <li class="chip"><i class="ic" data-si="amazondynamodb"></i>DynamoDB</li>
-            <li class="chip"><i class="ic" data-si="amazonrds"></i>Aurora</li>
-            <li class="chip"><i class="ic" data-si="amazonredshift"></i>Redshift</li>
-            <li class="chip"><i class="ic" data-si="redis"></i>Redis</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Infra &amp; DevOps</span><span lang="ja">インフラ・DevOps</span></h3>
-          <ul class="chips">
-            <li class="chip txt">AWS</li>
-            <li class="chip"><i class="ic" data-si="docker"></i>Docker</li>
-            <li class="chip"><i class="ic" data-si="freebsd"></i>FreeBSD</li>
-            <li class="chip"><i class="ic" data-si="linux"></i>Linux</li>
-            <li class="chip"><i class="ic" data-si="prometheus"></i>Prometheus</li>
-            <li class="chip"><i class="ic" data-si="grafana"></i>Grafana</li>
-            <li class="chip"><i class="ic" data-si="terraform"></i>Terraform</li>
-            <li class="chip"><i class="ic" data-si="nginx"></i>nginx</li>
-            <li class="chip"><i class="ic" data-si="githubactions"></i>GitHub Actions</li>
-            <li class="chip"><i class="ic" data-si="circleci"></i>CircleCI</li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Blockchain</span><span lang="ja">ブロックチェーン</span></h3>
-          <ul class="chips">
-            <li class="chip"><i class="ic" data-si="ethereum"></i><span lang="en">Ethereum data integration</span><span lang="ja">Ethereum データ連携</span></li>
-            <li class="chip"><i class="ic" data-si="solana"></i><span lang="en">Solana data integration</span><span lang="ja">Solana データ連携</span></li>
-          </ul>
-        </div>
-        <div class="stack-row">
-          <h3><span lang="en">Also used</span><span lang="ja">その他の経験</span></h3>
-          <p class="also"><span>C</span><span>C#</span><span>MSSQL</span><span>Jenkins</span><span>Supervisord</span></p>
-        </div>
+  <section class="band yellow" id="stack">
+    <h2>
+      <span lang="en">Go first, with the data and infrastructure around it</span>
+      <span lang="ja">Goを軸に、データ処理からインフラまで</span>
+    </h2>
+    <div class="stack">
+      <div class="stack-row">
+        <h3><span lang="en">Languages</span><span lang="ja">言語</span></h3>
+        <ul class="chips">
+          <li class="chip main">Go <span class="tag"><span lang="en">primary</span><span lang="ja">主軸</span></span></li>
+          <li class="chip">Python</li>
+          <li class="chip">TypeScript</li>
+          <li class="chip">Node.js</li>
+          <li class="chip txt">SQL</li>
+          <li class="chip">Solidity</li>
+        </ul>
+      </div>
+      <div class="stack-row">
+        <h3><span lang="en">Backend &amp; data</span><span lang="ja">バックエンド・データ処理</span></h3>
+        <ul class="chips">
+          <li class="chip txt">REST</li>
+          <li class="chip txt">WebSocket</li>
+          <li class="chip txt">SSE</li>
+          <li class="chip txt">Protobuf</li>
+          <li class="chip">NATS</li>
+          <li class="chip">Redis Pub/Sub</li>
+          <li class="chip">PySpark</li>
+          <li class="chip txt">AWS Glue</li>
+          <li class="chip">Airflow</li>
+        </ul>
+      </div>
+      <div class="stack-row">
+        <h3><span lang="en">Databases</span><span lang="ja">データベース</span></h3>
+        <ul class="chips">
+          <li class="chip">PostgreSQL</li>
+          <li class="chip txt">MySQL</li>
+          <li class="chip">ClickHouse</li>
+          <li class="chip">MongoDB</li>
+          <li class="chip">DynamoDB</li>
+          <li class="chip">Aurora</li>
+          <li class="chip">Redshift</li>
+          <li class="chip">Redis</li>
+        </ul>
+      </div>
+      <div class="stack-row">
+        <h3><span lang="en">Infra &amp; DevOps</span><span lang="ja">インフラ・DevOps</span></h3>
+        <ul class="chips">
+          <li class="chip txt">AWS</li>
+          <li class="chip">Docker</li>
+          <li class="chip">FreeBSD</li>
+          <li class="chip">Linux</li>
+          <li class="chip">Prometheus</li>
+          <li class="chip">Grafana</li>
+          <li class="chip">Terraform</li>
+          <li class="chip">nginx</li>
+          <li class="chip">GitHub Actions</li>
+          <li class="chip">CircleCI</li>
+        </ul>
+      </div>
+      <div class="stack-row">
+        <h3><span lang="en">Blockchain</span><span lang="ja">ブロックチェーン</span></h3>
+        <ul class="chips">
+          <li class="chip"><span lang="en">Ethereum data integration</span><span lang="ja">Ethereum データ連携</span></li>
+          <li class="chip"><span lang="en">Solana data integration</span><span lang="ja">Solana データ連携</span></li>
+        </ul>
+      </div>
+      <div class="stack-row">
+        <h3><span lang="en">Also used</span><span lang="ja">その他の経験</span></h3>
+        <p class="also"><span>C</span><span>C#</span><span>MSSQL</span><span>Jenkins</span><span>Supervisord</span></p>
       </div>
     </div>
   </section>
 
-  <!-- ================= STRENGTHS ================= -->
-  <section id="about">
-    <div class="wrap">
-      <p class="eyebrow"><span lang="en">Strengths</span><span lang="ja">Strengths<i class="jp"> ・ 強み</i></span></p>
-      <h2>
-        <span lang="en">What I bring to a team</span>
-        <span lang="ja">チームにもたらせること</span>
-      </h2>
-      <div class="strengths">
-        <article class="strength">
-          <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅いシステムを速くし、数字で示す</span></h3>
-          <p><span lang="en">An API cut from <span class="num">~5 s</span> to <span class="num">700–800 ms</span>, a data pipeline from minutes to seconds, and a Redis → NATS migration checked with internal benchmarks.</span><span lang="ja">APIを<span class="num">約5秒</span>から<span class="num">700〜800ms</span>へ、データパイプラインを分単位から秒単位へ短縮。Redis → NATS移行の効果も内部ベンチマークで確認しました。</span></p>
-        </article>
-        <article class="strength">
-          <h3><span lang="en">I make sure the data is right</span><span lang="ja">データの正しさにこだわる</span></h3>
-          <p><span lang="en">Most of my <span class="num">32+</span> Glue jobs at Ubicom were fixes to existing jobs with data defects: double-counted totals, joins to the wrong period, stale rows after refreshes. I back fixes with SQL regression cases.</span><span lang="ja">Ubicomで手がけた<span class="num">32本以上</span>のGlueジョブの多くは、既存ジョブのデータ不具合の修正です。合計の二重計上、期間のずれた結合、再計算後に残る古い行などを直し、SQL回帰テストで裏付けています。</span></p>
-        </article>
-        <article class="strength">
-          <h3><span lang="en">I get up to speed quickly in new areas</span><span lang="ja">新しい領域にもすぐ適応する</span></h3>
-          <p><span lang="en">Each role brought a new stack: .NET and React, AWS and Python, Solidity, Go, and now PySpark on SAP cost data. I passed CCAR-F after <span class="num">24 days</span> of part-time study, and moved my career to Japan.</span><span lang="ja">職場ごとに新しい技術を習得してきました。.NETとReact、AWSとPython、Solidity、Go、そして現在はSAPの原価データを扱うPySpark。CCAR-Fも仕事と並行した<span class="num">24日間</span>の学習で合格し、キャリアの拠点を日本へ移しました。</span></p>
-        </article>
-        <article class="strength">
-          <h3><span lang="en">I work in Japanese and English</span><span lang="ja">日本語・英語で働ける</span></h3>
-          <p><span lang="en">My day-to-day work in Tokyo is in Japanese, and at Bisonai I worked in an English-first team with a Singapore HQ.</span><span lang="ja">東京での日常業務は日本語で行っており、Bisonaiではシンガポール本社の英語環境で働いていました。</span></p>
-        </article>
+  <!-- ================= ABOUT: summary, facts, strengths ================= -->
+  <section class="band white" id="about">
+    <h2>
+      <span lang="en">What I bring to a team</span>
+      <span lang="ja">チームにもたらせること</span>
+    </h2>
+    <div class="intro">
+      <p class="summary">
+        <span lang="en">I've been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and every change I ship goes through review by several AI agents and models.</span>
+        <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIのレスポンスを約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、Tech Leadとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを経てからリリースする、AIファーストな開発を実践しています。</span>
+      </p>
+      <div class="facts">
+        <span class="fact"><span lang="en">Software Engineer · Ubicom Holdings</span><span lang="ja">ソフトウェアエンジニア・Ubicomホールディングス</span></span>
+        <span class="fact"><span lang="en">Former Tech Lead · Orakl Network</span><span lang="ja">元 Tech Lead・Orakl Network</span></span>
+        <span class="fact"><span lang="en">Engineering since 2018</span><span lang="ja">2018年からエンジニア</span></span>
+        <span class="fact"><span lang="en">Tokyo, Japan</span><span lang="ja">東京都</span></span>
+        <a class="fact" href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Claude Certified Architect – Foundations</span><span lang="ja">Claude Certified Architect – Foundations 取得</span></a>
+        <span class="fact"><span lang="en">Japanese · English · Korean</span><span lang="ja">日本語・英語・韓国語</span></span>
+        <span class="fact" title="Engineer/Specialist in Humanities/International Services" data-title-ja="在留資格：技術・人文知識・国際業務"><span lang="en">Japan work visa · valid to 2031</span><span lang="ja">就労ビザ（技術・人文知識・国際業務、2031年まで）</span></span>
       </div>
+    </div>
+    <div class="strengths">
+      <article class="strength">
+        <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅いシステムを速くし、数字で示す</span></h3>
+        <p><span lang="en">An API cut from <span class="num">~5 s</span> to <span class="num">700–800 ms</span>, a data pipeline from minutes to seconds, and a Redis → NATS migration checked with internal benchmarks.</span><span lang="ja">APIを<span class="num">約5秒</span>から<span class="num">700〜800ms</span>へ、データパイプラインを分単位から秒単位へ短縮。Redis → NATS移行の効果も内部ベンチマークで確認しました。</span></p>
+      </article>
+      <article class="strength">
+        <h3><span lang="en">I make sure the data is right</span><span lang="ja">データの正しさにこだわる</span></h3>
+        <p><span lang="en">Most of my <span class="num">32+</span> Glue jobs at Ubicom were fixes to existing jobs with data defects: double-counted totals, joins to the wrong period, stale rows after refreshes. I back fixes with SQL regression cases.</span><span lang="ja">Ubicomで手がけた<span class="num">32本以上</span>のGlueジョブの多くは、既存ジョブのデータ不具合の修正です。合計の二重計上、期間のずれた結合、再計算後に残る古い行などを直し、SQL回帰テストで裏付けています。</span></p>
+      </article>
+      <article class="strength">
+        <h3><span lang="en">I get up to speed quickly in new areas</span><span lang="ja">新しい領域にもすぐ適応する</span></h3>
+        <p><span lang="en">Each role brought a new stack: .NET and React, AWS and Python, Solidity, Go, and now PySpark on SAP cost data. I passed CCAR-F after <span class="num">24 days</span> of part-time study, and moved my career to Japan.</span><span lang="ja">職場ごとに新しい技術を習得してきました。.NETとReact、AWSとPython、Solidity、Go、そして現在はSAPの原価データを扱うPySpark。CCAR-Fも仕事と並行した<span class="num">24日間</span>の学習で合格し、キャリアの拠点を日本へ移しました。</span></p>
+      </article>
+      <article class="strength">
+        <h3><span lang="en">I work in Japanese and English</span><span lang="ja">日本語・英語で働ける</span></h3>
+        <p><span lang="en">My day-to-day work in Tokyo is in Japanese, and at Bisonai I worked in an English-first team with a Singapore HQ.</span><span lang="ja">東京での日常業務は日本語で行っており、Bisonaiではシンガポール本社の英語環境で働いていました。</span></p>
+      </article>
     </div>
   </section>
 
   <!-- ================= LANGUAGES + HOBBIES ================= -->
-  <section id="languages">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow"><span lang="en">Languages</span><span lang="ja">Languages<i class="jp"> ・ 語学</i></span></p>
-        <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で業務対応</span></h2>
-        <div class="lang-list">
-          <div class="lang-item">
-            <div class="top"><h3><span lang="en">Japanese</span><span lang="ja">日本語</span></h3><span class="lvl"><span lang="en">Business · my daily work language</span><span lang="ja">ビジネスレベル（日常業務で使用）</span></span></div>
-            <div class="badges"><span class="badge">JLPT N2</span><span class="badge soft"><span lang="en">Studying for N1</span><span lang="ja">N1 勉強中</span></span></div>
-          </div>
-          <div class="lang-item">
-            <div class="top"><h3><span lang="en">English</span><span lang="ja">英語</span></h3><span class="lvl"><span lang="en">Business</span><span lang="ja">ビジネスレベル</span></span></div>
-            <div class="badges"><span class="badge">IELTS 7.5</span><span class="badge">TOEIC 845</span></div>
-          </div>
-          <div class="lang-item">
-            <div class="top"><h3><span lang="en">Korean</span><span lang="ja">韓国語</span></h3><span class="lvl"><span lang="en">Native</span><span lang="ja">ネイティブ</span></span></div>
-          </div>
-        </div>
+  <section class="band white" id="languages" style="padding-top: 0">
+    <h2><span lang="en">Working in Japanese &amp; English</span><span lang="ja">日本語・英語で業務対応</span></h2>
+    <div class="trio">
+      <div class="lang-item">
+        <div class="top"><h3><span lang="en">Japanese</span><span lang="ja">日本語</span></h3><span class="lvl"><span lang="en">Business · my daily work language</span><span lang="ja">ビジネスレベル（日常業務で使用）</span></span></div>
+        <div class="badges"><span class="badge">JLPT N2</span><span class="badge soft"><span lang="en">Studying for N1</span><span lang="ja">N1 勉強中</span></span></div>
       </div>
-
-      <div class="hobbies-col">
-        <p class="eyebrow"><span lang="en">Off the clock</span><span lang="ja">Private<i class="jp"> ・ プライベート</i></span></p>
-        <h2><span lang="en">Outside work</span><span lang="ja">仕事以外では</span></h2>
-        <ul class="hobbies">
-          <li><svg class="i" aria-hidden="true"><use href="#i-game"/></svg>
-            <div><h3><span lang="en">Gaming</span><span lang="ja">ゲーム</span></h3><p><span lang="en">Mostly on Nintendo Switch</span><span lang="ja">Nintendo Switch を中心に</span></p></div></li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-run"/></svg>
-            <div><h3><span lang="en">Running</span><span lang="ja">ジョギング</span></h3><p><span lang="en">A regular habit that keeps me healthy</span><span lang="ja">体調管理のための習慣</span></p></div></li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>
-            <div><h3><span lang="en">Manga &amp; anime</span><span lang="ja">マンガ・アニメ</span></h3><p><span lang="en">I love good stories and worldbuilding</span><span lang="ja">ストーリーや世界観に触れるのが好き</span></p></div></li>
-        </ul>
+      <div class="lang-item">
+        <div class="top"><h3><span lang="en">English</span><span lang="ja">英語</span></h3><span class="lvl"><span lang="en">Business</span><span lang="ja">ビジネスレベル</span></span></div>
+        <div class="badges"><span class="badge">IELTS 7.5</span><span class="badge">TOEIC 845</span></div>
       </div>
+      <div class="lang-item">
+        <div class="top"><h3><span lang="en">Korean</span><span lang="ja">韓国語</span></h3><span class="lvl"><span lang="en">Native</span><span lang="ja">ネイティブ</span></span></div>
+      </div>
+    </div>
+    <div class="off">
+      <h3><span lang="en">Outside work</span><span lang="ja">仕事以外では</span></h3>
+      <ul class="trio hobbies">
+        <li><h3><span lang="en">Gaming</span><span lang="ja">ゲーム</span></h3><p><span lang="en">Mostly on Nintendo Switch</span><span lang="ja">Nintendo Switch を中心に</span></p></li>
+        <li><h3><span lang="en">Running</span><span lang="ja">ジョギング</span></h3><p><span lang="en">A regular habit that keeps me healthy</span><span lang="ja">体調管理のための習慣</span></p></li>
+        <li><h3><span lang="en">Manga &amp; anime</span><span lang="ja">マンガ・アニメ</span></h3><p><span lang="en">I love good stories and worldbuilding</span><span lang="ja">ストーリーや世界観に触れるのが好き</span></p></li>
+      </ul>
     </div>
   </section>
 
+  <!-- ================= CONTACT ================= -->
+  <section class="scene" id="contact" data-scene>
+    <div class="t">
+      <h2><span lang="en">Let's talk</span><span lang="ja">お気軽にご連絡ください</span></h2>
+      <p><span lang="en">I'm happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span><span lang="ja">バックエンド、データ基盤、AI活用開発、多言語チームでの開発といったテーマなら、喜んでお話しします。</span></p>
+      <div class="btns">
+        <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
+        <a href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <div class="contact">
-      <p class="eyebrow"><span lang="en">Contact</span><span lang="ja">Contact<i class="jp"> ・ 連絡先</i></span></p>
-      <h2><span lang="en">Let's talk</span><span lang="ja">お気軽にご連絡ください</span></h2>
-      <p><span lang="en">I'm happy to talk about backend, data platforms, AI-assisted development, or working across languages.</span><span lang="ja">バックエンド、データ基盤、AI活用開発、多言語チームでの開発といったテーマなら、喜んでお話しします。</span></p>
-      <div class="cta">
-        <a class="btn primary" href="mailto:riki.is.working@gmail.com">
-          <svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>riki.is.working@gmail.com
-        </a>
-        <a class="btn ghost" href="https://github.com/rikiisworking" target="_blank" rel="noopener"><i class="ic" data-si="github"></i>GitHub</a>
-        <a class="btn ghost" href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener"><i class="ic" data-si="linkedin"></i>LinkedIn</a>
-      </div>
-    </div>
-    <div class="foot">
-      <span>© <span id="year">2026</span> Changho Park</span>
-      <span><span lang="en">Built with Claude Code</span><span lang="ja">Claude Codeで制作</span> · <a href="https://github.com/rikiisworking/rikiisworking.github.io" target="_blank" rel="noopener"><span lang="en">source</span><span lang="ja">ソース</span></a> · <span lang="en">Tokyo, Japan</span><span lang="ja">東京</span></span>
-    </div>
+  <div class="foot">
+    <span>© <span id="year">2026</span> Changho Park</span>
+    <span><span lang="en">Built with Claude Code</span><span lang="ja">Claude Codeで制作</span> · <a href="https://github.com/rikiisworking/rikiisworking.github.io" target="_blank" rel="noopener"><span lang="en">source</span><span lang="ja">ソース</span></a> · <span lang="en">Tokyo, Japan</span><span lang="ja">東京</span></span>
   </div>
 </footer>
 
 <script>
 (function () {
+  'use strict';
   var root = document.documentElement;
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var TITLES = {
     en: 'Changho Park — Backend Engineer',
     ja: 'パク ジャンホ — バックエンドエンジニア'
@@ -1329,12 +827,10 @@
   function setLang(l, save) {
     root.lang = l;
     document.title = TITLES[l];
-    document.querySelectorAll('[data-set-lang]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.dataset.setLang === l));
-    });
+    $$('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
     // Accessible names and tooltips: English is the default attribute, Japanese comes from data-*-ja
-    [['aria-label', 'ariaJa', 'ariaEn'], ['title', 'titleJa', 'titleEn']].forEach(function (a) {
-      document.querySelectorAll('[data-' + (a[0] === 'title' ? 'title' : 'aria') + '-ja]').forEach(function (el) {
+    [['aria-label', 'ariaJa', 'ariaEn', 'aria'], ['title', 'titleJa', 'titleEn', 'title']].forEach(function (a) {
+      $$('[data-' + a[3] + '-ja]').forEach(function (el) {
         if (el.dataset[a[2]] === undefined) el.dataset[a[2]] = el.getAttribute(a[0]) || '';
         el.setAttribute(a[0], l === 'ja' ? el.dataset[a[1]] : el.dataset[a[2]]);
       });
@@ -1342,151 +838,302 @@
     if (save) { try { localStorage.setItem('lang', l); } catch (e) {} }
   }
   setLang(root.lang === 'ja' ? 'ja' : 'en', false);
-  document.querySelectorAll('[data-set-lang]').forEach(function (b) {
-    b.addEventListener('click', function () { setLang(b.dataset.setLang, true); });
+  $$('[data-set-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.setLang, true); resize(); });
   });
 
-  // ----- Theme toggle (overrides the OS setting once clicked) -----
-  var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
-  function effectiveTheme() { return root.dataset.theme || (darkMQ.matches ? 'dark' : 'light'); }
-  // Browser UI colour: once a theme is picked by hand, both theme-color tags use that theme's colour
-  function syncThemeColor() {
-    if (!root.dataset.theme) return;
-    var c = root.dataset.theme === 'dark' ? '#0E1216' : '#F7F6F2';
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', c); });
-  }
-  syncThemeColor();
-  document.getElementById('theme-btn').addEventListener('click', function () {
-    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    syncThemeColor();
-    try { localStorage.setItem('theme', next); } catch (e) {}
-  });
-
-  // ----- Logos (monochrome, tinted via CSS mask) -----
-  // Simple Icons for most tech; LobeHub for AI tools it lacks (Codex, Cursor, xAI);
-  // Devicon "plain" variants for the rest (C#, SQL Server)
-  var SOURCES = {
-    si: 'https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/',
-    lh: 'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.90.0/icons/',
-    dv: 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/'
-  };
-  Object.keys(SOURCES).forEach(function (key) {
-    document.querySelectorAll('[data-' + key + ']').forEach(function (el) {
-      el.style.setProperty('--i', 'url("' + SOURCES[key] + el.dataset[key] + '.svg")');
-      el.setAttribute('aria-hidden', 'true');
-    });
-  });
-
-  // ----- Career timeline -----
-  var START = 2018.5;
-  var d = new Date();
-  var now = d.getFullYear() + d.getMonth() / 12 + d.getDate() / 365;
-  var END = Math.max(2027, Math.floor(now) + 1);   // axis always reaches past today
-  function toYear(s) { var p = s.split('.'); return +p[0] + (+p[1] - 1) / 12; }
-  function pct(y) { return Math.max(0, Math.min(100, (y - START) / (END - START) * 100)); }
-  document.querySelectorAll('.g-bar').forEach(function (b) {
-    var from = toYear(b.dataset.from);
-    var to = b.dataset.to ? toYear(b.dataset.to) : Math.min(now, END);
-    if (b.dataset.to) b.style.left = pct(from) + '%';
-    else b.style.right = (100 - pct(to)) + '%';   // ends at today; min-width grows to the left
-    b.style.width = (pct(to) - pct(from)) + '%';
-  });
-  var axis = document.getElementById('axis');
-  for (var y = 2019; y < END; y++) {
-    var s = document.createElement('span');
-    s.textContent = y;
-    s.style.left = pct(y) + '%';
-    axis.appendChild(s);
-  }
-  document.getElementById('year').textContent = d.getFullYear();
-
-  // ----- Tenure under each job period (counted inclusively, like LinkedIn) -----
-  function monthIndex(s) { var p = s.split('.'); return +p[0] * 12 + (+p[1] - 1); }
-  document.querySelectorAll('.period[data-from]').forEach(function (el) {
-    var to = el.dataset.to ? monthIndex(el.dataset.to) : d.getFullYear() * 12 + d.getMonth();
-    var n = to - monthIndex(el.dataset.from) + 1, y = Math.floor(n / 12), m = n % 12;
+  // ----- Dates: footer year, and tenure under each job period (counted inclusively, like LinkedIn) -----
+  var today = new Date();
+  document.getElementById('year').textContent = today.getFullYear();
+  function months(s) { var p = s.split('.'); return +p[0] * 12 + (+p[1] - 1); }
+  var thisMonth = today.getFullYear() * 12 + today.getMonth();
+  var JOBS = $$('.jobs .job').map(function (el) {
+    var p = el.querySelector('.period'), from = months(p.dataset.from), to = p.dataset.to ? months(p.dataset.to) : thisMonth;
+    var n = to - from + 1, y = Math.floor(n / 12), m = n % 12, dur = document.createElement('span');
     var en = [y ? y + (y > 1 ? ' yrs' : ' yr') : '', m ? m + (m > 1 ? ' mos' : ' mo') : ''].filter(Boolean).join(' ');
-    var ja = (y ? y + '年' : '') + (m ? m + 'ヶ月' : '');
-    var dur = document.createElement('span');
     dur.className = 'dur';
-    dur.innerHTML = '<span lang="en">' + en + '</span><span lang="ja">' + ja + '</span>';
-    el.appendChild(dur);
+    dur.innerHTML = '<span lang="en">' + en + '</span><span lang="ja">' + (y ? y + '年' : '') + (m ? m + 'ヶ月' : '') + '</span>';
+    p.appendChild(dur);
+    return { el: el, from: from / 12, to: (to + 1) / 12, n: n };
   });
 
-  // ----- Animate metric bars when visible -----
-  var bars = document.querySelectorAll('.bar[data-w]');
-  function grow(el) { el.style.width = el.dataset.w + '%'; }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { grow(e.target); io.unobserve(e.target); }
-      });
-    }, { threshold: .4 });
-    bars.forEach(function (b) { io.observe(b); });
-  } else {
-    bars.forEach(grow);
-  }
-
-  // ----- Fade-in on scroll -----
-  var reveals = [];
-  document.querySelectorAll('.metric, .cert, .practice, .ai-tools, .node, .ops, .stack-row, .gantt, .job, .strength, .lang-item, .hobbies li, .contact').forEach(function (el) {
-    var i = Array.prototype.indexOf.call(el.parentNode.children, el);
-    el.classList.add('reveal');
-    el.style.setProperty('--d', Math.min(i, 4) * 70 + 'ms');
-    reveals.push(el);
+  // ----- Print: open every "highlights" list -----
+  var opened = [];
+  addEventListener('beforeprint', function () {
+    $$('details:not([open])').forEach(function (d) { d.open = true; opened.push(d); });
   });
-  function showAll() { reveals.forEach(function (el) { el.classList.add('in'); }); }
-  if ('IntersectionObserver' in window) {
-    var ro = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
-    reveals.forEach(function (el) { ro.observe(el); });
-  } else {
-    showAll();
+  addEventListener('afterprint', function () {
+    opened.forEach(function (d) { d.open = false; });
+    opened = [];
+  });
+
+  // ==================== The dots ====================
+  // 5,000 dots live through the whole page. Every scene is a function that says where dot i belongs;
+  // between two scenes each dot travels from one place to the other.
+  var N = 5000, AFTER = 750, SCORE = 832;
+  var canvas = document.getElementById('dots'), labels = document.getElementById('labels');
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var scenes = $$('[data-scene]'), bands = $$('.band');
+
+  // One row per scene: ground, text, dot, highlighted dot
+  var PALETTE = [
+    ['#1FB9DC', '#03212B', '#03212B', '#FFFFFF'],   // hero
+    ['#FF6A4D', '#2A0903', '#2A0903', '#2A0903'],   // ~5 s
+    ['#FF6A4D', '#2A0903', '#2A0903', '#2A0903'],   // -85%
+    ['#0A3340', '#EAFAFF', '#59D3EE', '#FFD93B'],   // pipeline
+    ['#0A3340', '#EAFAFF', '#59D3EE', '#FFD93B'],   // 400 ms
+    ['#FFFFFF', '#03212B', '#B4D9E3', '#0089AB'],   // career
+    ['#0A3340', '#EAFAFF', '#3C6B7A', '#FFD93B'],   // 832
+    ['#1FB9DC', '#03212B', '#03212B', '#FFFFFF']    // contact
+  ].map(function (row) {
+    return row.map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); });
+  });
+
+  // Four fixed random numbers per dot, from a seeded generator so the page looks the same on every visit
+  var R = new Float32Array(N * 4), seed = 7;
+  for (var i = 0; i < R.length; i++) { seed = seed * 16807 % 2147483647; R[i] = seed / 2147483647; }
+
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function ease(a, b, v) { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }
+
+  // Career: each job gets a share of the dots in proportion to its months
+  var jobOf = new Uint8Array(N), allMonths = JOBS.reduce(function (s, j) { return s + j.n; }, 0);
+  (function () {
+    var dot = 0, sum = 0;
+    JOBS.forEach(function (j, k) { sum += j.n / allMonths * N; for (; dot < Math.min(N, Math.round(sum)); dot++) jobOf[dot] = k; });
+  })();
+  var firstYear = JOBS[JOBS.length - 1].from - .2, span = Math.max.apply(null, JOBS.map(function (j) { return j.to; })) + .15 - firstYear;
+  var activeJob = 0;
+
+  var W, H, dpr, narrow, B, grid, glyph = [], time = 0;
+  var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
+
+  var SCENES = [
+    // 15 streams fall and merge into one
+    function (i, t) {
+      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], lane = i % 15, u = (a + t * (.035 + .03 * b)) % 1;
+      var from = narrow ? W * (lane + .5) / 15 : W * mix(.40, 1, lane / 14), k = ease(.16, .72, u);
+      var sway = Math.sin(u * 7 + lane * .8 + t * .5) * (narrow ? 9 : 22) * (1 - k);
+      var width = mix(narrow ? 9 : 17, narrow ? 22 : 48, k) * (1 + ease(.6, 1, u) * .9);
+      o[0] = mix(from, (narrow ? W * .6 : W * .74) + Math.sin(u * 5 + t * .35) * (narrow ? 12 : 46) * k, k) + sway + (b + c - 1) * width;
+      o[1] = narrow ? B.y - 14 + u * (B.h + 10) : H * 1.06 * u - H * .03;
+      o[2] = lane % 5 === 2 ? 1 : 0;
+      o[3] = mix(2.2, 4.6, c * c) * (narrow ? .8 * (1 - ease(.9, 1, u)) : 1);
+    },
+    // One dot per millisecond
+    function (i) {
+      o[0] = B.x + (i % grid.cols + .5) * grid.step;
+      o[1] = B.y + (Math.floor(i / grid.cols) + .5) * grid.step;
+      o[2] = 0; o[3] = grid.step * .62;
+    },
+    // 750 stay, the rest fall out of the page
+    function (i, t) { SCENES[1](i, t); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; },
+    // The pipeline: sources, collectors, one bus, aggregation, delivery
+    function (i, t) {
+      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], u = (a + t * (.03 + .012 * b)) % 1;
+      var x0 = narrow ? W * .38 : B.x + B.w * .29, w = B.x + B.w - x0, bus = x0 + w * c;
+      var collector = x0 + w * (i % 5 + .5) / 5 + (c - .5) * w * .045, merged = x0 + w / 2 + (c - .5) * w * .11, y = u * 4;
+      o[0] = y < 1 ? mix(x0 + w * (i % 15 + .5) / 15 + (c - .5) * 4, collector, ease(.15, .85, y))
+        : y < 2 ? mix(collector, bus, ease(.35, .95, y - 1))
+        : y < 3 ? mix(bus, merged, ease(.05, .8, y - 2))
+        : mix(merged, x0 + w * (i % 9 + .5) / 9 + (b - .5) * 5, ease(.2, .9, y - 3));
+      o[1] = B.y + B.h * u; o[2] = 0; o[3] = narrow ? 2.2 : 3.1;
+      if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); o[1] = B.y + B.h * (.5 + (b - .5) * .012); o[2] = 1; }
+    },
+    // Two nodes that beat every 400 ms and talk to each other
+    function (i, t) {
+      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], second = i % 2, r = Math.min(B.w * .25, B.h * .34);
+      var x1 = B.x + B.w * .25, x2 = B.x + B.w * .75, y1 = B.y + B.h * (narrow ? .42 : .33), y2 = B.y + B.h * (narrow ? .58 : .67);
+      if (i % 6 === 0) {
+        var u = (a + t * .32) % 1; if (i % 12 === 0) u = 1 - u;
+        o[0] = mix(x1, x2, u) + (b - .5) * 7;
+        o[1] = mix(y1, y2, u) + (i % 12 === 0 ? 1 : -1) * B.h * .17 * Math.sin(u * Math.PI) + (c - .5) * 7;
+        o[2] = 1; o[3] = 2.8; return;
+      }
+      var beat = still.matches ? 1 : 1 + .075 * Math.exp(-((t + second * .2) % .4) * 10);
+      var angle = a * 6.283 + t * (.12 + .1 * b) * (second ? 1 : -1);
+      var radius = r * beat * (c < .42 ? 1 + (b - .5) * .05 : Math.sqrt(b) * .8);
+      o[0] = (second ? x2 : x1) + Math.cos(angle) * radius;
+      o[1] = (second ? y2 : y1) + Math.sin(angle) * radius;
+      o[2] = 0; o[3] = narrow ? 2 : 3;
+    },
+    // Career timeline: one block per job, newest on top
+    function (i) {
+      var k = jobOf[i], j = JOBS[k], row = B.h / (JOBS.length + .6), g = narrow ? 4 : 6.5;
+      var x = B.x + B.w * (mix(j.from, j.to, R[i * 4]) - firstYear) / span;
+      o[0] = Math.floor(x / g) * g;
+      o[1] = B.y + row * k + Math.floor(R[i * 4 + 1] * row * .8 / g) * g;
+      o[2] = k === activeJob ? 1 : 0; o[3] = g * .66;
+    },
+    // Exam score: 1,000 cells, five dots on each
+    function (i) {
+      var n = i % 1000, d = Math.min(B.w / 25, B.h / 40);
+      o[0] = B.x + (B.w - d * 25) / 2 + (n % 25 + .5) * d;
+      o[1] = B.y + (Math.floor(n / 25) + .5) * d;
+      o[2] = n < SCORE ? 1 : 0; o[3] = d * .6;
+    },
+    // Contact: an @ sign
+    function (i, t) {
+      var p = glyph[i % glyph.length] || [.5, .5], s = Math.min(B.w, B.h * 1.05), w = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * s * .006;
+      o[0] = B.x + (B.w - s) / 2 + p[0] * s + (R[i * 4] - .5) * 4 + w;
+      o[1] = B.y + (B.h - s) / 2 + p[1] * s + (R[i * 4 + 1] - .5) * 4 + w;
+      o[2] = i % 11 === 0 ? 1 : 0; o[3] = narrow ? 2.4 : 4;
+    }
+  ];
+
+  // Labels beside the dots; x and y are fractions of the stage box
+  var LABELS = [];
+  function label(scene, x, y, html, centre) {
+    var el = document.createElement('div');
+    el.className = 'lb'; el.innerHTML = html; labels.appendChild(el);
+    LABELS.push({ scene: scene, x: x, y: y, el: el, dy: centre ? '-50%' : '0' });
+  }
+  $$('.flow li').forEach(function (li, k) { label(3, 0, k / 4, '<b>' + li.querySelector('b').innerHTML + '</b>' + li.querySelector('span:not([lang])').innerHTML, true); });
+  for (var year = Math.ceil(firstYear); year < firstYear + span - .4; year += 2) label(5, (year - firstYear) / span, .96, String(year));
+  label(6, .86, .72, '<span lang="en">Pass 720</span><span lang="ja">合格 720</span>', true);
+  label(6, .86, SCORE / 1000, '<b>' + SCORE + '</b>', true);
+
+  function readGlyph() {
+    var c = document.createElement('canvas'), n = 220, g = c.getContext('2d', { willReadFrequently: true });
+    c.width = c.height = n;
+    g.font = '800 215px Onest, sans-serif'; g.textAlign = 'center';
+    var m = g.measureText('@');
+    g.fillText('@', n / 2, n / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    var data = g.getImageData(0, 0, n, n).data, pts = [];
+    for (var i = 0; i < n * n; i++) if (data[i * 4 + 3] > 128) pts.push([(i % n) / n, Math.floor(i / n) / n]);
+    for (var k = pts.length - 1; k > 0; k--) { var j = Math.floor(R[k % R.length] * (k + 1)), s = pts[k]; pts[k] = pts[j]; pts[j] = s; }
+    glyph = pts;
   }
 
-  // ----- Highlight the nav link for the section in view -----
-  var NAV_FOR = { impact: 'impact', ai: 'ai', architecture: 'impact', stack: 'stack', career: 'career', about: 'about', languages: 'about' };
-  var navLinks = {};
-  document.querySelectorAll('.nav-links a').forEach(function (a) { navLinks[a.getAttribute('href').slice(1)] = a; });
-  function setActive(key) {
-    Object.keys(navLinks).forEach(function (k) {
-      var on = k === key;
-      navLinks[k].classList.toggle('active', on);
-      if (on) navLinks[k].setAttribute('aria-current', 'true'); else navLinks[k].removeAttribute('aria-current');
+  // ----- WebGL: draws the points, nothing else. Without it the page is simply text on colour -----
+  var gl = canvas.getContext('webgl', { antialias: false }), uniform = {}, buf = new Float32Array(N * 4);
+  function setupGL() {
+    if (!gl) return;
+    var p = gl.createProgram();
+    [[gl.VERTEX_SHADER, 'attribute vec4 a;uniform vec2 r;uniform float d;varying float h;void main(){h=a.z;gl_Position=vec4(a.x/r.x*2.-1.,1.-a.y/r.y*2.,0.,1.);gl_PointSize=max(1.5,a.w*d);}'],
+     [gl.FRAGMENT_SHADER, 'precision mediump float;varying float h;uniform vec3 c,e;void main(){float a=1.-smoothstep(.36,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(mix(c,e,h)*a,a);}']
+    ].forEach(function (s) { var x = gl.createShader(s[0]); gl.shaderSource(x, s[1]); gl.compileShader(x); gl.attachShader(p, x); });
+    gl.linkProgram(p); gl.useProgram(p);
+    ['r', 'd', 'c', 'e'].forEach(function (u) { uniform[u] = gl.getUniformLocation(p, u); });
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
+    var at = gl.getAttribLocation(p, 'a');
+    gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
+  canvas.addEventListener('webglcontextrestored', function () { setupGL(); resize(); });
+
+  // On phones the dots sit above the text: the tallest pinned text decides how much room they get
+  function textTop() {
+    return Math.min.apply(null, $$('.scene:not(.long):not(#architecture) .t').map(function (t) {
+      return H - 30 - (t.lastElementChild.getBoundingClientRect().bottom - t.firstElementChild.getBoundingClientRect().top);
+    }));
+  }
+  function resize() {
+    W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = W <= 860;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
+    B = narrow ? { x: 20, y: top, w: W - 40, h: Math.max(130, Math.min(H * .45, textTop() - 14) - top) } : { x: W * .5, y: top, w: W * .46, h: H * .76 };
+    var cols = Math.ceil(Math.sqrt(N * B.w / B.h)), step = B.w / cols;
+    while (Math.ceil(N / cols) * step > B.h) step = B.w / ++cols;
+    grid = { cols: cols, step: step };
+    redraw();
+  }
+
+  // Which scene is on screen: 2 = scene 2, 2.5 = halfway to scene 3. Changes happen around section edges.
+  function position() {
+    var mid = H * .5, half = H * .35;
+    if (bands.length && bands[0].getBoundingClientRect().top <= 0) return scenes.length - 1;   // switch to the last scene while the bands hide the stage
+    for (var i = 0; i < scenes.length - 1; i++) {
+      var edge = scenes[i + 1].getBoundingClientRect().top;
+      if (edge > mid + half) return i;
+      if (edge > mid - half) return i + (mid + half - edge) / (2 * half);
+    }
+    return scenes.length - 1;
+  }
+  function css(c) { return 'rgb(' + c.map(function (v) { return Math.round(v * 255); }) + ')'; }
+  function mix3(a, b, k) { return a.map(function (v, i) { return mix(v, b[i], k); }); }
+
+  // ----- Nav: active link, and a background that matches what is under it -----
+  var nav = document.getElementById('nav'), links = $$('.nav-links a'), themeMeta = document.querySelector('meta[name="theme-color"]'), shown = '';
+  var targets = $$('main [id]').filter(function (el) { return el.matches('section'); });
+  var NAV_FOR = { impact: 'impact', after: 'impact', architecture: 'architecture', interval: 'architecture', career: 'career', ai: 'ai', stack: 'stack', about: 'about', languages: 'about', contact: 'contact' };
+  function updateNav(ground) {
+    var here = '', under = null;
+    targets.forEach(function (el) { if (el.getBoundingClientRect().top <= H * .45) here = NAV_FOR[el.id]; });
+    links.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + here;
+      if (on !== a.classList.contains('active')) { a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
     });
-  }
-  if ('IntersectionObserver' in window) {
-    var so = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) setActive(NAV_FOR[e.target.id]); });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    Object.keys(NAV_FOR).forEach(function (id) { var el = document.getElementById(id); if (el) so.observe(el); });
-    // Above the first section: nothing active
-    new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) setActive(null);
-    }, { rootMargin: '-40% 0px -55% 0px' }).observe(document.querySelector('.hero'));
+    bands.forEach(function (b) { var r = b.getBoundingClientRect(); if (r.top <= 24 && r.bottom > 24) under = b; });
+    if (under) { var s = getComputedStyle(under); nav.style.setProperty('--nav-bg', s.backgroundColor); nav.style.setProperty('--nav-ink', s.color); ground = s.backgroundColor; }
+    else { nav.style.removeProperty('--nav-bg'); nav.style.removeProperty('--nav-ink'); }
+    if (ground !== shown && themeMeta) { shown = ground; themeMeta.setAttribute('content', ground); }
   }
 
-  // ----- Print: expand everything, finish animations -----
-  var closedForPrint = [];
-  window.addEventListener('beforeprint', function () {
-    showAll();
-    bars.forEach(grow);
-    document.querySelectorAll('details:not([open])').forEach(function (d) { d.open = true; closedForPrint.push(d); });
-  });
-  window.addEventListener('afterprint', function () {
-    closedForPrint.forEach(function (d) { d.open = false; });
-    closedForPrint = [];
-  });
+  // ----- Frame -----
+  var cur = 0, last = 0, mouse = [-999, -999], push = 0, queued = false;
+  function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+  function covered() {   // the solid bands hide the whole stage
+    return bands.length && bands[0].getBoundingClientRect().top <= 0 && bands[bands.length - 1].getBoundingClientRect().bottom >= H;
+  }
+  function frame(now) {
+    queued = false;
+    var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position();
+    last = now;
+    if (!still.matches) time += dt;
+    cur = still.matches || Math.abs(goal - cur) > 1.6 ? goal : cur + (goal - cur) * Math.min(1, dt * 7);
+    if (Math.abs(goal - cur) < .001) cur = goal;
+    var a = Math.min(scenes.length - 1, Math.floor(cur)), b = Math.min(scenes.length - 1, a + 1), f = cur - a;
 
-  // ----- Nav border on scroll -----
-  var nav = document.getElementById('nav');
-  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+    if (a === 5 || b === 5) {   // the job at reading height is highlighted, in the text and in the dots
+      var line = H * (narrow ? .7 : .5), best = Infinity;
+      JOBS.forEach(function (j, k) { var r = j.el.getBoundingClientRect(), d = Math.max(r.top - line, line - r.bottom, 0); if (d < best) { best = d; activeJob = k; } });
+      JOBS.forEach(function (j, k) { j.el.classList.toggle('on', k === activeJob); });
+    }
+
+    var k = ease(.25, .75, f), p = PALETTE[a].map(function (c, i) { return mix3(c, PALETTE[b][i], k); });
+    root.style.setProperty('--bg', css(p[0]));
+    root.style.setProperty('--ink', css(PALETTE[f < .5 ? a : b][1]));
+    updateNav(css(p[0]));
+
+    if (gl && !covered()) {
+      for (var i = 0; i < N; i++) {
+        SCENES[a](i, time);
+        var x = o[0], y = o[1], h = o[2], s = o[3], n = i * 4;
+        if (f > 0) {   // every dot leaves at its own moment, on a slightly bent path
+          var m = ease(0, 1, clamp(f * 1.6 - R[n + 3] * .6)), bend = Math.sin(m * Math.PI) * (a === 1 ? 6 : 46);
+          SCENES[b](i, time);
+          x = mix(x, o[0], m) + Math.cos(R[n] * 6.2832) * bend;
+          y = mix(y, o[1], a === 1 ? m * m : m) + Math.sin(R[n] * 6.2832) * bend;
+          h = mix(h, o[2], m); s = mix(s, o[3], m);
+        }
+        var dx = x - mouse[0], dy = y - mouse[1], q = dx * dx + dy * dy;
+        if (push > .01 && q < 12100) { var l = Math.sqrt(q) || 1, away = (1 - l / 110) * (1 - l / 110) * 70 * push; x += dx / l * away; y += dy / l * away; }
+        buf[n] = x; buf[n + 1] = y; buf[n + 2] = h; buf[n + 3] = s;
+      }
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(uniform.r, W, H); gl.uniform1f(uniform.d, dpr); gl.uniform3fv(uniform.c, p[2]); gl.uniform3fv(uniform.e, p[3]);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf); gl.drawArrays(gl.POINTS, 0, N);
+    }
+    LABELS.forEach(function (l) {
+      var v = gl ? clamp(1 - Math.abs(cur - l.scene) * 2.6) : 0;
+      l.el.style.opacity = v;
+      if (v) l.el.style.transform = 'translate(' + (B.x + l.x * B.w) + 'px,' + (B.y + l.y * B.h) + 'px) translateY(' + l.dy + ')';
+    });
+    push *= .94;
+    if (!still.matches) redraw();
+  }
+
+  addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') push = Math.min(1, push + .14); }, { passive: true });
+  addEventListener('scroll', redraw, { passive: true });
+  addEventListener('resize', resize);
+  still.addEventListener('change', redraw);
+  setupGL(); resize(); readGlyph(); cur = position();
+  if (document.fonts) document.fonts.load('800 215px Onest').then(function () { readGlyph(); resize(); }).catch(function () {});
 })();
 </script>
 </body>

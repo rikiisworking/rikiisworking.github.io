@@ -12,12 +12,13 @@
 <meta property="og:image" content="https://rikiisworking.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://rikiisworking.github.io/stories.html">
-<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1216" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300749C'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3ECP%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A3340" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231FB9DC'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%2303212B'%3ECP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
   // Pick language and theme before first paint (saved choice → browser setting)
   (function () {
@@ -33,23 +34,24 @@
   })();
 </script>
 <style>
-  /* Tokens, nav and section styles are copied from index.html: change both together */
+  @font-face { font-family: Onest; src: url(fonts/onest.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+  /* Colours match the career (light) and system (dark) scenes in index.html */
   :root {
-    /* Neutrals: warm paper + near-black ink. One accent: Go's cyan, deepened for contrast. */
-    --bg: #F7F6F2;
-    --surface: #FFFFFF;
-    --ink: #15181D;
-    --muted: #4A505A;
-    --faint: #6B717A;
-    --line: #E4E2DB;
-    --line-strong: #CFCCC2;
-    --fill: #E0DDD3;
-    --fill-strong: #A9CBDA;
-    --accent: #00749C;
-    --accent-fill: #00749C;
-    --accent-soft: #E3F0F5;
+    /* White ground, deep teal ink, one cyan accent */
+    --bg: #FFFFFF;
+    --surface: #F1FAFC;
+    --ink: #03212B;
+    --muted: #2F4B55;
+    --faint: #55707A;
+    --line: #D3E6EC;
+    --line-strong: #9CCBD8;
+    --fill: #D3E6EC;
+    --fill-strong: #8FD6E8;
+    --accent: #00718E;
+    --accent-fill: #00718E;
+    --accent-soft: #DDF2F8;
     --on-accent: #FFFFFF;
-    --nav-bg: rgba(247, 246, 242, .86);
+    --nav-bg: rgba(255, 255, 255, .9);
     --ok: #2E9D5B;
     --ok-soft: rgba(46, 157, 91, .16);
 
@@ -60,47 +62,47 @@
     /* Label column shared by Stack, AI tools, Career timeline and job entries */
     --rail: clamp(160px, 17vw, 200px);
     --rail-gap: 24px;
-    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans JP", monospace;
+    --mono: Onest, "IBM Plex Sans JP", sans-serif;
     color-scheme: light;
   }
 
   /* Dark theme: follows the OS unless the visitor picked a theme with the toggle */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0E1216;
-      --surface: #151A20;
-      --ink: #E9ECEF;
-      --muted: #AAB1BA;
-      --faint: #868E98;
-      --line: #232A32;
-      --line-strong: #34404B;
-      --fill: #29313A;
-      --fill-strong: #2C5466;
-      --accent: #5CC8E8;
-      --accent-fill: #3FA9CC;
-      --accent-soft: rgba(92, 200, 232, .12);
-      --on-accent: #0E1216;
-      --nav-bg: rgba(14, 18, 22, .86);
+      --bg: #0A3340;
+      --surface: #0E3D4C;
+      --ink: #EAFAFF;
+      --muted: #B5D3DC;
+      --faint: #93B7C2;
+      --line: #1D4D5C;
+      --line-strong: #34697A;
+      --fill: #1D4D5C;
+      --fill-strong: #2C7C93;
+      --accent: #59D3EE;
+      --accent-fill: #59D3EE;
+      --accent-soft: rgba(89, 211, 238, .12);
+      --on-accent: #0A3340;
+      --nav-bg: rgba(10, 51, 64, .9);
       --ok: #4CC38A;
       --ok-soft: rgba(76, 195, 138, .16);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0E1216;
-    --surface: #151A20;
-    --ink: #E9ECEF;
-    --muted: #AAB1BA;
-    --faint: #868E98;
-    --line: #232A32;
-    --line-strong: #34404B;
-    --fill: #29313A;
-    --fill-strong: #2C5466;
-    --accent: #5CC8E8;
-    --accent-fill: #3FA9CC;
-    --accent-soft: rgba(92, 200, 232, .12);
-    --on-accent: #0E1216;
-    --nav-bg: rgba(14, 18, 22, .86);
+    --bg: #0A3340;
+    --surface: #0E3D4C;
+    --ink: #EAFAFF;
+    --muted: #B5D3DC;
+    --faint: #93B7C2;
+    --line: #1D4D5C;
+    --line-strong: #34697A;
+    --fill: #1D4D5C;
+    --fill-strong: #2C7C93;
+    --accent: #59D3EE;
+    --accent-fill: #59D3EE;
+    --accent-soft: rgba(89, 211, 238, .12);
+    --on-accent: #0A3340;
+    --nav-bg: rgba(10, 51, 64, .9);
     --ok: #4CC38A;
     --ok-soft: rgba(76, 195, 138, .16);
     color-scheme: dark;
@@ -117,18 +119,18 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "Noto Sans", "Noto Sans JP", system-ui, sans-serif;
+    font-family: Onest, "IBM Plex Sans JP", system-ui, sans-serif;
     font-weight: 400;
     font-size: 16px;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  html[lang="ja"] body { font-family: "Noto Sans JP", "Noto Sans", system-ui, sans-serif; line-height: 1.85; line-break: strict; }
+  html[lang="ja"] body { font-family: Onest, "IBM Plex Sans JP", system-ui, sans-serif; line-height: 1.85; line-break: strict; }
   /* Phrase-boundary breaks for headings and short labels only (Chromium). Paragraphs keep normal
      Japanese breaking, which gives even line lengths. */
   html[lang="ja"] :is(h1, h2, h3, .result dt, .result dd) { word-break: auto-phrase; }
   h1, h2 { text-wrap: balance; }
-  /* Monospace for numbers, dates and labels: the "engineer" voice. Body text stays in Noto Sans. */
+  /* Numbers, dates and labels */
   .eyebrow, .result b { font-family: var(--mono); }
 
   ::selection { background: var(--accent-soft); color: var(--ink); }
@@ -204,10 +206,10 @@
   section { padding: 96px 0 0; }
   @media (max-width: 600px) { section { padding-top: 80px; } }
   .eyebrow {
-    font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+    font-size: 15px; font-weight: 700; letter-spacing: 0;
     color: var(--accent); margin: 0 0 12px;
   }
-  .eyebrow .jp { font-style: normal; font-family: "Noto Sans JP", sans-serif; letter-spacing: .04em; }
+  .eyebrow .jp { font-style: normal; font-family: "IBM Plex Sans JP", sans-serif; letter-spacing: .04em; }
   h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 500; line-height: 1.35; margin: 0 0 40px; letter-spacing: -.005em; }
   h3 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.5; }
   p { margin: 0; }
@@ -300,7 +302,7 @@
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="./"><span lang="en">Changho Park</span><span lang="ja">パク ジャンホ</span></a>
+    <a class="brand" href="./">Changho Park</a>
     <nav class="nav-links" aria-label="Stories" data-aria-ja="ストーリー">
       <a href="#go-migration"><span lang="en">Go migration</span><span lang="ja">Go移行</span></a>
       <a href="#off-chain"><span lang="en">400 ms</span><span lang="ja">400ms</span></a>
@@ -525,7 +527,7 @@
   var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
   function syncThemeColor() {
     if (!root.dataset.theme) return;
-    var c = root.dataset.theme === 'dark' ? '#0E1216' : '#F7F6F2';
+    var c = root.dataset.theme === 'dark' ? '#0A3340' : '#FFFFFF';
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', c); });
   }
   syncThemeColor();

@@ -1,17 +1,18 @@
 #!/bin/sh
-# Regenerates og.png (the link-preview image). macOS only — needs Swift (Xcode Command Line Tools).
-# Usage: sh tools/make-og.sh
+# Regenerates og.png (the link-preview image) from tools/og.html with a headless Chrome or Edge.
+# Usage: sh tools/make-og.sh            (or: BROWSER=/path/to/chrome sh tools/make-og.sh)
 set -eu
-
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-FONT_DIR="$ROOT/tools/.cache"
-FONT="$FONT_DIR/NotoSans.ttf"
 
-# Noto Sans (SIL Open Font License) from Google's official fonts repo; cached, not committed
-if [ ! -f "$FONT" ]; then
-  mkdir -p "$FONT_DIR"
-  echo "Downloading Noto Sans…"
-  curl -fsSL -o "$FONT" "https://github.com/google/fonts/raw/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf"
+if [ -z "${BROWSER:-}" ]; then
+  for b in google-chrome chromium chromium-browser microsoft-edge \
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; do
+    if command -v "$b" >/dev/null 2>&1; then BROWSER="$b"; break; fi
+  done
 fi
+[ -n "${BROWSER:-}" ] || { echo "No Chrome or Edge found; set BROWSER" >&2; exit 1; }
 
-swift "$ROOT/tools/og.swift" "$FONT" "$ROOT/og.png"
+IN="$ROOT/tools/og.html"; OUT="$ROOT/og.png"
+case "$BROWSER" in *.exe) IN="$(wslpath -w "$IN")"; OUT="$(wslpath -w "$OUT")" ;; esac   # Windows browser from WSL
+"$BROWSER" --headless=new --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=1 --window-size=1200,630 --screenshot="$OUT" "$IN"

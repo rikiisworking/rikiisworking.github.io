@@ -2,46 +2,49 @@
 
 **Live site: [rikiisworking.github.io](https://rikiisworking.github.io/)**
 
-A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells three engineering stories in more detail. The shared styles are copied into both files, so change them together.
+A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells three engineering stories in more detail. The two pages have their own styles but share the font and colours, so change those together.
 
 ## Publish on GitHub Pages
 
 1. Create a repository named `rikiisworking.github.io`.
-2. Push `index.html`, `og.png` (and this README) to the `main` branch.
+2. Push `index.html`, `stories.html`, `fonts/`, `resource/`, `og.png` (and this README) to the `main` branch.
 3. In the repo, open **Settings → Pages**, set Source to *Deploy from a branch*, and pick `main` / `/ (root)`.
 4. The site goes live at `https://rikiisworking.github.io/`.
 
 ## Editing
 
 - Every piece of text appears twice, as `<span lang="en">…</span><span lang="ja">…</span>`. Edit both.
-- Tech logos are [Simple Icons](https://simpleicons.org) v13.21.0 (`data-si="<slug>"`); AI-tool logos missing there (Codex, Cursor, xAI) come from [LobeHub Icons](https://lobehub.com/icons) v1.90.0 (`data-lh="<slug>"`); anything else (C#, SQL Server) uses [Devicon](https://devicon.dev) v2.16.0 plain variants (`data-dv="<name>/<name>-plain"`). Chips whose logo is missing or unreadable at chip size (SQL, REST, WebSocket, SSE, Protobuf, Supervisord, AWS, AWS Glue, MySQL) use the `chip txt` class (text only). Minor or older tech goes in the plain-text "Also used" row at the end of the stack. Job tags in Career are text only.
+- **The dots.** 5,000 dots run through the whole page. Each `<section data-scene>` has one entry, in the same order, in two lists in the script: `PALETTE` (ground, text, dot, highlight) and `SCENES` (where dot *i* belongs). Adding or removing a scene means editing all three.
+- **The dots are the numbers.** If a number in the text changes, change the script too: `N` (5,000 dots = ~5 s in ms, and 5,000+ pairs), `AFTER` (750 = middle of 700–800 ms), `SCORE` (832), and `% .4` in the two-node scene (the 400 ms pulse). The labels beside the pipeline come from the `<ol class="flow">` list.
+- Without WebGL the page is plain text on colour. With "reduce motion" set in the OS, the dots stand still and only change with scrolling.
+- Sentences that only make sense next to the dots use the class `screen`; their print wording uses `paper`.
 - Accessible names: `aria-label` / `title` hold the English text; add `data-aria-ja` / `data-title-ja` for Japanese and the language toggle swaps them.
-- Career timeline bars use `data-from="YYYY.MM"` / `data-to="YYYY.MM"`. A bar with no `data-to` runs to today.
-- Palette: warm paper `#F7F6F2`, ink `#15181D`, one accent `#00749C` (Go cyan, deepened). A dark variant follows the OS setting. All colours are tokens at the top of the `<style>` block.
-- Light/dark follows the visitor's OS until they click the theme button; the choice is remembered in their browser.
+- The career dots follow the `data-from="YYYY.MM"` / `data-to="YYYY.MM"` on each job's `.period`. A job with no `data-to` runs to today.
+- `index.html` has one fixed look (each scene has its own colours). `stories.html` follows the visitor's light/dark setting until they click its theme button; the choice is remembered in their browser.
+- Fonts: Latin text is [Onest](https://github.com/googlefonts/onest), served from `fonts/` (SIL Open Font License, `fonts/OFL.txt`); Japanese is IBM Plex Sans JP from Google Fonts.
 - Printing or "Save as PDF" uses a dedicated A4 layout (always light, Bisonai details expanded).
 - `og.png` (1200×630) is the link-preview image for LinkedIn, Slack, etc. If the domain changes, update the `og:url`, `og:image` and `canonical` tags in `<head>`.
-- To change the preview image, edit the TEXT block at the top of `tools/og.swift`, then run `sh tools/make-og.sh` (macOS; downloads Noto Sans once into `tools/.cache/`).
+- To change the preview image, edit `tools/og.html`, then run `sh tools/make-og.sh` (needs Chrome or Edge).
 
 ## Maintenance
 
 **Update flow:** edit, preview, then commit and push. Pages redeploys in about a minute.
 
 ```sh
-python3 -m http.server 8000      # preview at http://localhost:8000 (check EN/JA, light/dark, mobile)
+python3 -m http.server 8000      # preview at http://localhost:8000 (check EN/JA, mobile, print)
 git commit -am "Update …" && git push
 ```
 
-**Updates itself:** the current job's timeline bar (no `data-to`), the timeline's year axis, and the footer year.
+**Updates itself:** the current job's dots and tenure (no `data-to`), the timeline's year axis, and the footer year.
 
 **Review when your role changes, or every ~6 months:**
 
-- Career: current role; set `data-to="YYYY.MM"` on a finished job's timeline bar; add new jobs
-- Intro: status line and summary
+- Career: current role; set `data-to="YYYY.MM"` on a finished job's `.period`; add new jobs
+- Hero line, and the summary and facts in About
 - Languages: "Studying for N1" badge
 - AI section: certifications and the "Next: studying for CCAR-P" line
-- Tech stack chips
-- Impact numbers
+- Tech stack
+- Impact numbers, and the matching constants in the script
 - `og.png` if the role, location or metrics change (then refresh LinkedIn's cache with Post Inspector)
 
 **Reference material:** `reference/` holds the résumé sources the page is based on (職務経歴書, 履歴書, English résumé, intro deck). It is **git-ignored on purpose**: the files contain your phone number, birth date and address, and this repo is public. When you update your résumé, replace the files there and sync the page to match.
