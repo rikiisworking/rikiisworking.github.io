@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://rikiisworking.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, 30–120× faster data pipeline, ~10 MB/s peak ingestion.">
+<meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, pipeline latency down from 5–10 minutes to 5–10 seconds, ~10 MB/s peak ingestion.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://rikiisworking.github.io/stories.html">
 <meta name="theme-color" content="#1FB9DC">
@@ -21,16 +21,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  // Pick language and theme before first paint (saved choice → browser setting)
+  // Pick the language before first paint (saved choice → browser setting)
   (function () {
     var l = (/[?&]lang=(en|ja)\b/.exec(location.search) || [])[1];
     try { if (l) localStorage.setItem('lang', l); else l = localStorage.getItem('lang'); } catch (e) {}
     if (l !== 'en' && l !== 'ja') l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
     document.documentElement.lang = l;
-    // Theme: saved manual choice, otherwise follow the OS setting
-    var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
     document.documentElement.classList.add('js');
     if (l === 'ja') [400, 500, 700].forEach(function (w) {   // fetch the Japanese fonts now, not after the page is laid out
       var f = document.createElement('link');
@@ -44,7 +40,7 @@
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
   @font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-  /* Reading parts follow the light/dark theme. The hero and the four covers have one fixed look, in the colours of index.html */
+  /* Reading parts follow the light/dark setting of the system. The hero and the four covers have one fixed look, in the colours of index.html */
   :root {
     --bg: #FFFFFF; --surface: #EDF7FA; --ink: #03212B; --muted: #2F4B55; --faint: #55707A;
     --line-strong: #9CCBD8; --accent: #00718E; --accent-soft: #CDECF5; --on-accent: #FFFFFF;
@@ -54,16 +50,11 @@
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root {
       --bg: #06222C; --surface: #0F3A48; --ink: #EAFAFF; --muted: #B5D3DC; --faint: #93B7C2;
       --line-strong: #3F7789; --accent: #59D3EE; --accent-soft: #1B5C6F; --on-accent: #0A3340;
       color-scheme: dark;
     }
-  }
-  :root[data-theme="dark"] {
-    --bg: #06222C; --surface: #0F3A48; --ink: #EAFAFF; --muted: #B5D3DC; --faint: #93B7C2;
-    --line-strong: #3F7789; --accent: #59D3EE; --accent-soft: #1B5C6F; --on-accent: #0A3340;
-    color-scheme: dark;
   }
 
   html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
@@ -97,10 +88,7 @@
   .nav a { text-decoration: none; padding: 10px 0; white-space: nowrap; }
   .brand { font-weight: 700; }
   .nav-links { display: flex; gap: 28px; margin-left: auto; }
-  .nav-links a { position: relative; }
-  .nav-links a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  /* The underline fills up as the story is read */
-  .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; border-radius: 2px; background: currentColor; transform: scaleX(var(--read, 0)); transform-origin: left; }
+  .nav-links a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 2px; }
   .controls { display: flex; align-items: center; gap: 10px; }
   /* Pause button for the moving dots. It sits in the nav only to share its colours */
   .motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
@@ -111,18 +99,8 @@
   @media screen and (min-width: 360px) and (max-width: 860px) {   /* on phones a corner button would cover text */
     .motion { position: static; order: 1; margin-left: auto; border: 1.5px solid; background: none; color: inherit; }
     .controls { order: 2; }
-    .theme-btn.off:not(:focus-visible) { display: none; }   /* no hole beside the pause button */
   }
   @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
-  .theme-btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-  .theme-btn.off:not(:focus-visible) { visibility: hidden; }   /* the hero and the covers look the same in both themes */
-  .theme-btn .sun { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .theme-btn .sun { display: block; }
-    :root:not([data-theme="light"]) .theme-btn .moon { display: none; }
-  }
-  :root[data-theme="dark"] .theme-btn .sun { display: block; }
-  :root[data-theme="dark"] .theme-btn .moon { display: none; }
   .lang { display: flex; border: 1.5px solid; border-radius: 99px; padding: 3px; }
   .lang button { font: inherit; font-size: calc(14 * var(--u)); line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
   .lang button[aria-pressed="true"] { background: var(--nav-ink, #03212B); color: var(--nav-bg, var(--cyan)); }
@@ -131,10 +109,10 @@
   .hero { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: var(--cyan); color: #03212B; }
   .hero-text { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 104px var(--g) 44px; }
   .hero-text p { max-width: 40em; font-size: clamp(17px, 1.35vw, calc(21 * var(--u))); line-height: 1.6; font-weight: 500; }
-  .toc a { display: grid; grid-template-columns: var(--cols); gap: 4px var(--gap); align-items: center; min-height: clamp(80px, 11.6vh, 130px); padding: 14px var(--g); text-decoration: none; transition: padding .35s cubic-bezier(.2, .8, .2, 1); }
+  .toc a { display: grid; grid-template-columns: var(--cols); gap: 4px var(--gap); align-items: center; min-height: clamp(80px, 11.6vh, 130px); padding: 14px var(--g); text-decoration: none; }
   .toc .n { font-weight: 800; font-size: clamp(42px, min(5.4vw, 8.5vh), calc(96 * var(--u))); line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
   .toc .title { font-weight: 500; font-size: clamp(17px, 1.7vw, calc(27 * var(--u))); line-height: 1.35; letter-spacing: -.015em; text-wrap: balance; }
-  @media (hover: hover) { .toc a:hover { padding-left: calc(var(--g) + 2.5vw); } .toc a:hover .title { text-decoration: underline; text-decoration-thickness: 2px; } }
+  @media (hover: hover) { .toc a:hover .title { text-decoration: underline; text-decoration-thickness: 2px; } }
   .toc a:focus-visible { outline-offset: -6px; }
   .coral { background: var(--coral); color: #2A0903; }
   .deep { background: var(--deep); color: #EAFAFF; }
@@ -202,14 +180,7 @@
   .part-body figcaption { font-weight: 700; line-height: 1.5; margin-bottom: 26px; }
   figure .d { display: block; font-size: calc(15 * var(--u)); line-height: 1.55; color: var(--muted); }
   figure strong { font-weight: 700; line-height: 1.45; }
-  .hbars { display: grid; gap: 14px; }
-  .hrow { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 16px; align-items: center; font-size: calc(16 * var(--u)); line-height: 1.4; }
-  .htrack { display: flex; align-items: center; gap: 12px; padding-right: calc(84 * var(--u)); }
-  .htrack i { height: calc(40 * var(--u)); flex: none; border-radius: 0 6px 6px 0; background: var(--line-strong); transform-origin: left; }
-  .htrack i.on { background: var(--accent); }
-  .htrack b { font-weight: 700; font-size: calc(20 * var(--u)); letter-spacing: -.02em; white-space: nowrap; margin-right: calc(-84 * var(--u)); }
-  ol.flow { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
-  ol.flow.f3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  ol.flow { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
   .flow li { position: relative; padding: 16px; border-radius: 10px; background: var(--surface); line-height: 1.5; }
   .flow li .d { margin-top: 6px; }
   .flow li.on { background: var(--accent); color: var(--on-accent); }
@@ -249,21 +220,10 @@
   .queue b { display: inline-block; min-width: 1.7em; font-size: calc(26 * var(--u)); line-height: 1; letter-spacing: -.03em; text-align: right; font-variant-numeric: tabular-nums; }
   .most { margin-left: 14px; }
   .demo canvas { display: block; width: 100%; height: 340px; margin: 18px 0 14px; cursor: pointer; touch-action: manipulation; }
-  .weeks { display: grid; gap: 10px; font-size: calc(16 * var(--u)); }
-  .wk { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--muted); }
-  .wk > span { border-left: 2px solid var(--line-strong); padding-left: 10px; }
-  .wb { padding: 12px 16px; border-radius: 6px; background: var(--surface); line-height: 1.5; font-weight: 500; }
-  .wb.on { background: var(--accent); color: var(--on-accent); }
-  /* Bars grow when they come into view */
-  .js .wait .htrack i { transform: scaleX(0); }
-  .js .htrack i { transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
 
   /* ---------- Footer ---------- */
-  footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px var(--gap); align-items: center; min-height: 100vh; min-height: 100svh; padding: 88px var(--g) 40px; background: var(--cyan); color: #03212B; font-weight: 700; font-size: clamp(24px, 3vw, calc(54 * var(--u))); line-height: 1.2; letter-spacing: -.04em; }
-  footer p { margin-top: 14px; }
-  #finale { display: none; width: 100%; height: min(62vh, calc(640 * var(--u))); }
-  .js #finale { display: block; }
-  footer a { text-decoration-thickness: .06em; text-underline-offset: .14em; overflow-wrap: anywhere; }
+  footer { display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 48px var(--g); background: var(--cyan); color: #03212B; font-weight: 700; }
+  footer a { overflow-wrap: anywhere; }
   footer a:not(:hover) { text-decoration-color: rgba(3, 33, 43, .35); }
 
   /* Low screens: the title and all four bands fit the first screen */
@@ -298,7 +258,6 @@
     .unit { margin-top: 8px; }
     .pin h2 { margin-top: 0; font-size: clamp(22px, 6.1vw, 38px); }
     .facts { margin-top: 12px; font-size: 15px; } .facts div { grid-template-columns: 4em minmax(0, 1fr); padding: 3px 0; }
-    footer { grid-template-columns: minmax(0, 1fr); align-content: space-between; padding: 124px 20px 44px; } #finale { order: -1; height: 40vh; height: 40svh; }
     .part { grid-template-columns: minmax(0, 1fr); }
     .part h3 { position: static; }
     .part-body figure { margin-top: 36px; }
@@ -307,9 +266,7 @@
   @media screen and (max-width: 370px) { .nav { column-gap: 6px; } .nav-links { gap: 16px; } }
   @media screen and (max-width: 389px) { .controls { gap: 6px; } .lang button { padding: 0 8px; } }
   @media screen and (max-width: 600px) {
-    .hrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .htrack i { height: 28px; }
-    ol.flow, ol.flow.f3, .panels.two, .panels.three { grid-template-columns: minmax(0, 1fr); }
+    ol.flow, .panels.two, .panels.three { grid-template-columns: minmax(0, 1fr); }
     .panels.three .dg { max-width: 260px; }
     .flow li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -16px; transform: translateX(-50%) rotate(135deg); }
   }
@@ -321,7 +278,7 @@
     :root { --bg: #FFF !important; --surface: #EDF7FA !important; --ink: #03212B !important; --muted: #2F4B55 !important; --faint: #55707A !important; --line-strong: #9CCBD8 !important; --accent: #00718E !important; --accent-soft: #CDECF5 !important; --on-accent: #FFF !important; --g: 0px; color-scheme: light !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { font-size: 10pt; line-height: 1.55 !important; }
-    .nav, .play, .toc, .demo, #finale { display: none !important; } .js .still { display: grid; }
+    .nav, .play, .toc, .demo { display: none !important; } .js .still { display: grid; }
     .hero, .cover, .pin, footer { display: block; min-height: 0 !important; position: static !important; padding: 0; background: none; color: var(--ink); }
     .hero-text { display: block; padding: 0; } .hero-text p { font-size: 10pt; margin-top: 8px; }
     h1, html[lang="ja"] h1 { font-size: 26pt; } h2 { font-size: 17pt; } h3 { font-size: 12pt; }
@@ -334,9 +291,9 @@
     .part { grid-template-columns: 1fr 3.2fr; gap: 20px; } .part + .part { margin-top: 18px; } .part h3 { position: static; }
     .part-body figure { margin-top: 16px; padding-top: 8px; } .part-body figcaption { margin-bottom: 10px; }
     .part-body p + p, .part-body ul { margin-top: 8px; } .part-body ul li + li { margin-top: 5px; }
-    figure .d, .hrow, .weeks, .part-body p.aside { font-size: 9pt; } .part-body p.links { margin-top: 8px; } .dg.narrow { max-width: 420px; } .htrack i { height: 16px; transform: none !important; } .htrack b { font-size: 10pt; }
+    figure .d, .part-body p.aside { font-size: 9pt; } .part-body p.links { margin-top: 8px; } .dg.narrow { max-width: 420px; }
     .flow li { padding: 8px; }
-    footer { margin-top: 24px; font-size: 10pt; letter-spacing: 0; }
+    footer { margin-top: 24px; font-size: 10pt; } footer a { margin-right: 20px; }
   }
 </style>
 </head>
@@ -345,8 +302,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 16 20"><path d="M4 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="9" width="14" height="10" rx="2" fill="currentColor"/></symbol>
     <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" style="fill:var(--faint)"/></marker>
     <marker id="ah-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" style="fill:var(--accent)"/></marker>
@@ -362,10 +317,6 @@
     <a href="#api-response"><span lang="en">API</span><span lang="ja">API改善</span></a>
   </nav>
   <div class="controls">
-    <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark theme" title="Light / dark" data-aria-ja="ライト／ダークテーマを切り替え" data-title-ja="ライト／ダーク">
-      <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
-      <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
-    </button>
     <div class="lang" role="group" aria-label="Language" data-aria-ja="言語">
       <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
       <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
@@ -385,9 +336,9 @@
     </div>
     <nav class="toc" aria-label="Contents" data-aria-ja="目次">
       <a class="coral" href="#go-migration"><span class="n"><span lang="en">~30%</span><span lang="ja">約30%</span></span><span class="title"><span lang="en">Replacing scheduled restarts with a real fix: moving a leaking system to Go</span><span lang="ja">再起動で<wbr>しのいでいた<wbr>メモリリークを、<wbr>Goへの<wbr>移行で<wbr>根本から<wbr>解消</span></span></a>
-      <a class="deep" href="#off-chain"><span class="n"><span lang="en">400 ms</span><span lang="ja">400ms</span></span><span class="title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の<wbr>更新間隔を<wbr>15秒から<wbr>400msへ：<wbr>集約を<wbr>ブロックチェーンの<wbr>外に移す</span></span></a>
-      <a class="yellow" href="#pipeline-latency"><span class="n"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span><span class="title"><span lang="en">The delay that wasn’t in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延：<wbr><span class="nb">5〜10分</span>を<wbr><span class="nb">5〜10秒</span>に<wbr>するまで</span></span></a>
-      <a class="mint" href="#api-response"><span class="n">−85%</span><span class="title"><span lang="en">Waiting for a lock: from ~5 s to 700–800 ms on a high-load API</span><span lang="ja">ロック待ちを<wbr>減らす：<wbr>高負荷APIを<wbr><span class="nb">約5秒から</span><wbr><span class="nb">700〜800msへ</span></span></span></a>
+      <a class="deep" href="#off-chain"><span class="n"><span lang="en">400 ms</span><span lang="ja">400ms</span></span><span class="title"><span lang="en">Moving price aggregation off the blockchain</span><span lang="ja">価格の<wbr>集約を<wbr>ブロックチェーンの<wbr>外に移す</span></span></a>
+      <a class="yellow" href="#pipeline-latency"><span class="n"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span><span class="title"><span lang="en">The delay that wasn’t in the code</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延</span></span></a>
+      <a class="mint" href="#api-response"><span class="n">−85%</span><span class="title"><span lang="en">Waiting for a lock</span><span lang="ja">ロック待ちを<wbr>減らす</span></span></a>
     </nav>
   </div>
 
@@ -444,15 +395,6 @@
             <li><span lang="en">For the API, I wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">APIは、同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
             <li><span lang="en">Switched the test environment first, then production. I kept the old builds ready for a rollback, which was never needed.</span><span lang="ja">検証環境から本番環境の順に切り替え。移行前のビルドを残し、いつでも戻せる状態にしましたが、戻すことはありませんでした。</span></li>
           </ul>
-          <figure>
-            <figcaption><span lang="en">The cycle for porting a service</span><span lang="ja">サービスを<wbr>移行する<wbr>手順</span></figcaption>
-            <ol class="flow">
-              <li><strong><span lang="en">1. Port</span><span lang="ja">1. 書き直し</span></strong><span class="d"><span lang="en">Rewrite one service in Go</span><span lang="ja">一つのサービスをGoで書き直す</span></span></li>
-              <li><strong><span lang="en">2. Compare</span><span lang="ja">2. 比較</span></strong><span class="d"><span lang="en">Test: same input, same output</span><span lang="ja">同じ入力で出力が一致するかをテスト</span></span></li>
-              <li><strong><span lang="en">3. Test environment</span><span lang="ja">3. 検証環境</span></strong><span class="d"><span lang="en">Switch here first and check</span><span lang="ja">先に切り替えて確認</span></span></li>
-              <li><strong><span lang="en">4. Production</span><span lang="ja">4. 本番環境</span></strong><span class="d"><span lang="en">Switch, keeping the old build</span><span lang="ja">旧ビルドを残して切り替え</span></span></li>
-            </ol>
-          </figure>
         </div>
       </div>
       <div class="part">
@@ -478,7 +420,7 @@
     <div class="cover deep scrub" data-ground>
       <div class="pin">
         <div class="about">
-          <h2 id="off-chain-title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の<wbr>更新間隔を<wbr>15秒から<wbr>400msへ：<wbr>集約を<wbr>ブロックチェーンの<wbr>外に移す</span></h2>
+          <h2 id="off-chain-title"><span lang="en">Moving price aggregation off the blockchain</span><span lang="ja">価格の<wbr>集約を<wbr>ブロックチェーンの<wbr>外に移す</span></h2>
           <dl class="facts">
               <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">About 5 months (core implementation in about 3)</span><span lang="ja">約5か月<wbr>（主要な<wbr>実装は<wbr>約3か月）</span></dd></div>
               <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Tech Lead, from technical approach to operations</span><span lang="ja">テックリード<wbr>（方式の<wbr>決定から<wbr>運用まで）</span></dd></div>
@@ -551,14 +493,6 @@
         <div class="part-body">
           <p lang="en">We ran the new contracts alongside the old version, then retired the old one. The update interval came down to 400 ms, and three new trading projects that needed sub-second updates adopted the oracle.</p>
           <p lang="ja">新しいコントラクトを旧版と並行して動かし、その後、旧版を終了しました。更新間隔は400msになり、1秒未満の更新を必要とする取引系プロジェクト3件に、新たに採用されました。</p>
-          <figure>
-            <figcaption><span lang="en">Price update interval (shorter is faster)</span><span lang="ja">価格の<wbr>更新間隔<wbr>（短いほど<wbr>速い）</span></figcaption>
-            <div class="hbars">
-              <div class="hrow"><span><span lang="en">Before</span><span lang="ja">移行前</span></span><div class="htrack"><i style="width:100%"></i><b><span lang="en">15 s</span><span lang="ja">15秒</span></b></div></div>
-              <div class="hrow"><span><span lang="en">On-chain limit</span><span lang="ja">オンチェーンの限界</span></span><div class="htrack"><i style="width:20%"></i><b><span lang="en">~3 s</span><span lang="ja">約3秒</span></b></div></div>
-              <div class="hrow"><span><span lang="en">After</span><span lang="ja">移行後</span></span><div class="htrack"><i class="on" style="width:2.7%"></i><b><span lang="en">400 ms</span><span lang="ja">400ms</span></b></div></div>
-            </div>
-          </figure>
           <p class="aside" lang="en">400 ms is how often the price is refreshed off-chain, not how often it is written to the blockchain. Users can fetch the latest value off-chain and submit it themselves when they need it.</p>
           <p class="aside" lang="ja">400msは、オフチェーンで価格を更新する間隔で、ブロックチェーンに書き込む間隔ではありません。利用者は最新の値をオフチェーンで取得し、必要なときに自分で提出できます。</p>
           <p class="links"><a href="https://github.com/Bisonai/orakl/blob/master/node/pkg/raft/raft.go" target="_blank" rel="noopener"><span lang="en">Leader election code (raft.go)</span><span lang="ja">リーダー選出のコード（raft.go）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/Bisonai/orakl/tree/master/node/pkg/libp2p" target="_blank" rel="noopener"><span lang="en">Node communication code (libp2p)</span><span lang="ja">ノード間通信のコード（libp2p）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
@@ -572,7 +506,7 @@
     <div class="cover yellow scrub" data-ground>
       <div class="pin">
         <div class="about">
-          <h2 id="pipeline-latency-title"><span lang="en">The delay that wasn’t in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延：<wbr><span class="nb">5〜10分</span>を<wbr><span class="nb">5〜10秒</span>に<wbr>するまで</span></h2>
+          <h2 id="pipeline-latency-title"><span lang="en">The delay that wasn’t in the code</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延</span></h2>
           <dl class="facts">
               <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">Solved in the third week</span><span lang="ja">3週目に解決</span></dd></div>
               <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Backend engineer, with the infra engineer</span><span lang="ja">バックエンドエンジニア<wbr>（インフラエンジニアと<wbr>連携）</span></dd></div>
@@ -611,14 +545,6 @@
         <div class="part-body">
           <p lang="en">I added timing logs at each stage. Neither the sending server nor the receiving server was slow inside. The time was being lost in the transfer between them.</p>
           <p lang="ja">各段階にログを入れて時間を測りました。送信側と受信側のサーバー内では遅れておらず、サーバー間の転送で時間がかかっていました。</p>
-          <figure>
-            <figcaption><span lang="en">Where the delay was</span><span lang="ja">遅延が<wbr>起きていた<wbr>場所</span></figcaption>
-            <ol class="flow f3">
-              <li><strong><span lang="en">Sending server</span><span lang="ja">送信側サーバー</span></strong><span class="d"><span lang="en">Collect, process: no delay</span><span lang="ja">収集・加工：遅れなし</span></span></li>
-              <li class="on"><strong><span lang="en">Transfer between servers</span><span lang="ja">サーバー間の転送</span></strong><span class="d"><span lang="en">The time was lost here</span><span lang="ja">ここで時間がかかっていた</span></span></li>
-              <li><strong><span lang="en">Receiving server</span><span lang="ja">受信側サーバー</span></strong><span class="d"><span lang="en">Processing: no delay</span><span lang="ja">処理：遅れなし</span></span></li>
-            </ol>
-          </figure>
         </div>
       </div>
       <div class="part">
@@ -636,14 +562,6 @@
           <figure>
             <figcaption><span lang="en">The throughput plateau (illustration, not measured data)</span><span lang="ja">スループットの<wbr>頭打ち<wbr>（イメージ図。<wbr>実測値ではありません）</span></figcaption>
             <svg class="dg narrow" viewBox="0 0 340 190" role="img" aria-label="Illustration: the data to send keeps rising while the actual throughput stays flat at a limit" data-aria-ja="イメージ図：送りたい量は増え続けるが、実際のスループットは上限で横ばいになる"><path d="M30 14V160H326" class="axis"/><path d="M30 138C80 128 110 100 140 84C190 58 240 38 290 24" class="want"/><path d="M30 138C80 128 110 100 132 88C140 84 150 84 160 84H290" class="got"/><text x="176" y="34" class="s r" lang="en">Data to send</text><text x="176" y="34" class="s r" lang="ja">送りたい量</text><text x="290" y="106" class="s r" lang="en">Actual throughput</text><text x="290" y="106" class="s r" lang="ja">実際のスループット</text><text x="326" y="180" class="s r" lang="en">Time</text><text x="326" y="180" class="s r" lang="ja">時間</text></svg>
-          </figure>
-          <figure>
-            <figcaption><span lang="en">About three weeks to the fix (approximate)</span><span lang="ja">解決までの<wbr>約3週間<wbr>（おおよその<wbr>流れ）</span></figcaption>
-            <div class="weeks">
-              <div class="wk"><span><span lang="en">Week 1</span><span lang="ja">1週目</span></span><span><span lang="en">Week 2</span><span lang="ja">2週目</span></span><span><span lang="en">Week 3</span><span lang="ja">3週目</span></span></div>
-              <div class="wb" style="margin-right:33.33%"><span lang="en">Improving the application side</span><span lang="ja">アプリケーション側の改善</span></div>
-              <div class="wb on" style="margin-left:62%"><span lang="en">Infra: find and fix</span><span lang="ja">インフラの調査と修正</span></div>
-            </div>
           </figure>
         </div>
       </div>
@@ -669,7 +587,7 @@
     <div class="cover mint scrub" data-ground>
       <div class="pin">
         <div class="about">
-          <h2 id="api-response-title"><span lang="en">Waiting for a lock: from ~5 s to 700–800 ms on a high-load API</span><span lang="ja">ロック待ちを<wbr>減らす：<wbr>高負荷APIを<wbr><span class="nb">約5秒から</span><wbr><span class="nb">700〜800msへ</span></span></h2>
+          <h2 id="api-response-title"><span lang="en">Waiting for a lock</span><span lang="ja">ロック待ちを<wbr>減らす</span></h2>
           <dl class="facts">
               <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">May to August 2025, in several steps</span><span lang="ja">2025年5月〜8月<wbr>（段階的に<wbr>改善）</span></dd></div>
               <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Backend engineer</span><span lang="ja">バックエンドエンジニア</span></dd></div>
@@ -760,7 +678,7 @@
           <p lang="ja">同じ内容のリクエストでも毎回計算していたため、短時間のキャッシュを追加しました。その数日後には、更新を待つリクエストが少なくなるように改良し、同時に届いた同じ内容のリクエストは、1回の計算を共有するようにしました。</p>
           <figure>
             <figcaption><span lang="en">What a request gets, by the age of the cached result</span><span lang="ja">キャッシュの<wbr>経過時間と<wbr>応答の<wbr>しかた</span></figcaption>
-            <ol class="flow f3">
+            <ol class="flow">
               <li><strong><span lang="en">Up to 1 s</span><span lang="ja">1秒以内</span></strong><span class="d"><span lang="en">The cached result</span><span lang="ja">キャッシュをそのまま返す</span></span></li>
               <li class="on"><strong><span lang="en">1 to 2 s</span><span lang="ja">1〜2秒</span></strong><span class="d"><span lang="en">The cached result at once, with a refresh in the background</span><span lang="ja">キャッシュをすぐに返し、裏で更新する</span></span></li>
               <li><strong><span lang="en">Over 2 s</span><span lang="ja">2秒超</span></strong><span class="d"><span lang="en">A new result</span><span lang="ja">計算し直して返す</span></span></li>
@@ -783,12 +701,9 @@
 </main>
 
 <footer data-ground>
-  <div>
-    <p><a href="./"><span lang="en">Back to profile</span><span lang="ja">プロフィールに戻る</span></a></p>
-    <p><a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a><a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a></p>
-    <p><a href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a></p>
-  </div>
-  <canvas id="finale" aria-hidden="true"></canvas>
+  <a href="./"><span lang="en">Back to profile</span><span lang="ja">プロフィールに戻る</span></a>
+  <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a><a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
+  <a href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
 </footer>
 
 <script>
@@ -818,30 +733,20 @@
     });
   });
 
-  // ----- Theme: only the reading parts change -----
-  var darkMQ = matchMedia('(prefers-color-scheme: dark)');
-  var themeBtn = document.getElementById('theme-btn');
-  themeBtn.addEventListener('click', function () {
-    var next = (root.dataset.theme || (darkMQ.matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    updateNav(); shards.tint(); redraw();
-  });
-  darkMQ.addEventListener('change', function () { updateNav(); shards.tint(); redraw(); });
+  // The reading parts follow the system's light/dark setting
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { updateNav(); shards.tint(); redraw(); });
 
-  // ----- Nav: colour of the block under it, and how far each story has been read -----
+  // ----- Nav: colour of the block under it, and which story is on screen -----
   var nav = document.getElementById('nav'), grounds = $$('[data-ground]'), metas = $$('meta[name="theme-color"]');
   var links = $$('.nav-links a').map(function (a) { return { a: a, story: document.querySelector(a.getAttribute('href')) }; });
   function updateNav() {
     var under = grounds[0];
     grounds.forEach(function (g) { if (g.getBoundingClientRect().top <= 30) under = g; });
-    themeBtn.classList.toggle('off', !under.matches('.read'));
     var s = getComputedStyle(under);
     nav.style.setProperty('--nav-bg', s.backgroundColor); nav.style.setProperty('--nav-ink', s.color);
     metas.forEach(function (m) { m.setAttribute('content', s.backgroundColor); });
     links.forEach(function (l) {
       var r = l.story.getBoundingClientRect(), here = r.top <= innerHeight * .5 && r.bottom > innerHeight * .5;
-      l.a.style.setProperty('--read', r.top > innerHeight * .5 ? 0 : here ? Math.max(.08, clamp(-r.top / (r.height - innerHeight))) : 0);
       if (here) l.a.setAttribute('aria-current', 'true'); else l.a.removeAttribute('aria-current');
     });
   }
@@ -955,9 +860,6 @@
       }
       g.globalAlpha = .25; dots(g, '#B3200A', waitAhead); dots(g, '#03212B', workAhead);
       g.globalAlpha = 1; dots(g, '#B3200A', wait); dots(g, '#03212B', work);
-      g.globalAlpha = ease(.7, 1, k); g.fillStyle = '#03212B'; g.textAlign = 'right'; g.textBaseline = 'middle';
-      g.font = '800 ' + Math.round(Math.min(c.w * .24, c.h * .5)) + 'px Onest, sans-serif'; g.fillText('\u221285%', c.w, c.h / 2);
-      g.globalAlpha = 1; g.textBaseline = 'alphabetic';
     }
   };
   var covers = $$('.scrub').map(function (el) {
@@ -1050,48 +952,6 @@
     };
   })();
 
-  // ==================== The end: the same dots spell the four numbers, then the @ that closes the profile page ====================
-  var finale = (function () {
-    var canvas = document.getElementById('finale'), g = canvas.getContext('2d'), WORDS = ['~30%', '400 ms', '5–10 s', '\u221285%', '@'], shapes, w, h, n, t = 0;
-    // Points inside each word, in a fixed shuffled order. x and y are in units of the font size, from the middle of the word
-    function read() {
-      var c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }), S = 120;
-      c.width = 480; c.height = 160;
-      q.font = '800 ' + S + 'px Onest, sans-serif'; q.textAlign = 'center';
-      shapes = WORDS.map(function (word) {
-        q.clearRect(0, 0, 480, 160);
-        var m = q.measureText(word); q.fillText(word, 240, 80 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-        var data = q.getImageData(0, 0, 480, 160).data, pts = [];
-        for (var i = 0; i < 480 * 160; i++) if (data[i * 4 + 3] > 128) pts.push([(i % 480 - 240) / S, (Math.floor(i / 480) - 80) / S]);
-        for (var k = pts.length - 1; k > 0; k--) { var j = Math.floor(R[k % R.length] * (k + 1)), s = pts[k]; pts[k] = pts[j]; pts[j] = s; }
-        return { pts: pts, w: m.width / S, h: (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / S };
-      });
-    }
-    return {
-      read: read,
-      resize: function () {
-        var d = Math.min(devicePixelRatio || 1, 2);
-        w = canvas.clientWidth; h = canvas.clientHeight; n = w < 500 ? 900 : 1500; canvas.width = w * d; canvas.height = h * d;
-      },
-      frame: function (dt) {   // true while it is on screen
-        var r = canvas.getBoundingClientRect();
-        if (r.top >= innerHeight || r.bottom <= 0) return false;
-        t += dt;
-        var HOLD = 2, MOVE = 1.2, at = still.matches ? WORDS.length - 1 : Math.floor(t / (HOLD + MOVE)) % WORDS.length, k = still.matches ? 0 : Math.max(0, t % (HOLD + MOVE) - HOLD) / MOVE;
-        var a = shapes[at], b = shapes[(at + 1) % WORDS.length], dark = [], light = [], size = w < 500 ? 1.7 : 2.5;
-        var za = Math.min(w * .96 / a.w, h * .96 / a.h), zb = Math.min(w * .96 / b.w, h * .96 / b.h);
-        for (var i = 0; i < n; i++) {
-          var p = a.pts[i % a.pts.length], q = b.pts[i % b.pts.length], u = R[i % R.length], m = ease(0, 1, k * 1.6 - u * .6), out = Math.sin(m * Math.PI) * 46;   // each dot leaves at its own moment, on a bent path
-          (i % 11 ? dark : light).push(w / 2 + mix(p[0] * za, q[0] * zb, m) + Math.cos(u * 6.2832) * out, h / 2 + mix(p[1] * za, q[1] * zb, m) + Math.sin(u * 6.2832) * out, size);
-        }
-        g.setTransform(canvas.width / w, 0, 0, canvas.width / w, 0, 0); g.clearRect(0, 0, w, h);
-        dots(g, '#03212B', dark); dots(g, '#FFFFFF', light);
-        return true;
-      }
-    };
-  })();
-  finale.read();
-
   var last = 0, queued = false;
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function frame(now) {
@@ -1109,7 +969,6 @@
       c.draw(c, c.k, still.matches ? 0 : dt);
     });
     if (shards.frame(dt)) busy = true;
-    if (finale.frame(dt)) busy = true;
     motionBtn.classList.toggle('off', !busy);
     if (busy && !still.matches) redraw();
   }
@@ -1121,21 +980,15 @@
       c.columns = null;
       c.canvas.width = c.w * c.dpr; c.canvas.height = c.h * c.dpr;
     });
-    shards.resize(); finale.resize();
+    shards.resize();
     updateNav(); redraw();
-  }
-
-  // Bars grow once, when they come into view
-  if ('IntersectionObserver' in window && !still.matches) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target); } }); }, { threshold: .5 });
-    $$('.hbars').forEach(function (f) { f.classList.add('wait'); io.observe(f); });
   }
 
   addEventListener('scroll', function () { updateNav(); redraw(); }, { passive: true });
   addEventListener('resize', resize);
   calm.addEventListener('change', redraw);
   resize();
-  if (document.fonts) document.fonts.ready.then(function () { finale.read(); resize(); root.classList.add('ready'); });
+  if (document.fonts) document.fonts.ready.then(function () { resize(); root.classList.add('ready'); });
 })();
 </script>
 </body>

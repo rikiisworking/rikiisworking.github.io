@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://rikiisworking.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, 30–120× faster data pipeline, ~10 MB/s peak ingestion.">
+<meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, pipeline latency down from 5–10 minutes to 5–10 seconds, ~10 MB/s peak ingestion.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
@@ -199,8 +199,9 @@
   .sub-label { font-weight: 700; margin: 26px 0 14px; }
 
   /* ---------- AI ---------- */
-  .cert-line { margin-top: 20px; }
-  .practices { margin-top: 44px; }
+  #ai { background: var(--bg); color: var(--ink); }
+  .cert-line { margin-top: 20px; max-width: 46em; }
+  .practices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 5vw; margin-top: 44px; }
   .practice { padding: 20px 0 24px; border-top: 1.5px solid; }
   .practice p { margin-top: 8px; }
   .practice a { display: inline-flex; align-items: center; gap: 6px; padding: 10px 0 0; overflow-wrap: anywhere; }
@@ -208,15 +209,14 @@
 
   /* ---------- Solid bands, in front of the dots ---------- */
   .band { position: relative; z-index: 2; padding: clamp(80px, 12vh, 140px) var(--g); color: #03212B; }
-  .yellow { background: var(--sun); }
   .white { background: var(--white); }
+  @media screen { #stack { padding-bottom: 0; } }   /* the next band is white too */
   .stack { margin-top: 44px; }
   .stack-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 6px 30px; padding: 20px 0 24px; border-top: 2px solid; }
   .stack-row h3 { font-size: 1.0625em; }
-  .chips { display: flex; flex-wrap: wrap; gap: .1em .62em; font-weight: 500; font-size: clamp(22px, 2.75vw, 2.625em); line-height: 1.22; letter-spacing: -.035em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px 22px; }
   .chips .main { font-weight: 800; }
-  .chips .tag { font-weight: 500; font-size: 15px; letter-spacing: 0; }
-  .also { display: flex; flex-wrap: wrap; gap: 2px 18px; align-self: center; }
+  .chips .tag { font-weight: 400; font-size: .875em; }
   .summary { margin-top: 36px; max-width: 46em; font-size: clamp(17px, 1.35vw, 1.25em); }
   .strengths, .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 5vw; margin-top: 70px; }
   .strength { border-top: 2px solid; padding-top: 18px; }
@@ -229,9 +229,7 @@
   .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .badge { font-size: .875em; font-weight: 500; line-height: 1.4; padding: 5px 12px; border-radius: 99px; background: #03212B; color: #FFF; }
   .badge.soft { background: #DDF2F8; color: inherit; }
-  div.off { margin-top: 90px; }   /* not the hidden pause button, .motion.off */
-  .off .trio { margin-top: 26px; }
-  .hobbies li { border-top: 1px solid #9CCBD8; padding-top: 14px; }
+  p.off { margin-top: 56px; }   /* not the hidden pause button, .motion.off */
 
   /* ---------- Contact ---------- */
   #contact { min-height: 100vh; }
@@ -273,10 +271,10 @@
     #architecture .t { justify-content: flex-start; }
     .lb { font-size: 12px; } .lb b { font-size: 14px; }
     .band { padding-top: 124px; }
-    .stack-row, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
+    .practices, .stack-row, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
     .strengths, .trio { gap: 28px; }
   }
-  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .extra, #contact .extra { display: none; } }   /* room for the dots */
+  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .extra { display: none; } }   /* room for the dots */
   @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + p, #contact a[href*="youtu.be"] { display: none; } }   /* the story has the first; the second would push the heading under the nav */
   @media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } }   /* a phone held sideways: room for the dots */
   @media screen and (max-width: 369px) { .nav-links { font-size: 12.5px; } }
@@ -293,7 +291,7 @@
     :root { --bg: #FFF !important; --ink: #03212B !important; --g: 0px; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { font-size: 9.5pt; line-height: 1.55 !important; background: #FFF !important; }
-    .scene, footer { --bg: #FFF !important; --ink: #03212B !important; } .scene::before, footer::before { display: none; }
+    .scene, .band, footer { --bg: #FFF !important; --ink: #03212B !important; } .scene::before, footer::before { display: none; }
     #dots, #labels, .nav, .hero .btns, .try, svg.i, .more, .off, .flow li > span { display: none !important; }
     .scene, .long, #architecture, #contact { min-height: 0; padding: 0 0 18px; }
     .t, .long .t, #architecture .t { position: static; min-height: 0; width: auto; margin: 0; padding: 0; display: block; }
@@ -313,7 +311,7 @@
     .band { background: none; padding: 0 0 18px; }
     .stack, .summary, .strengths, .trio { margin-top: 12px; gap: 12px 24px; }
     .stack-row { grid-template-columns: 1fr 4fr; } .strengths, .trio { grid-template-columns: repeat(3, 1fr); }
-    .chips { font-size: 11pt; letter-spacing: 0; } .summary, .points li { font-size: 9.5pt; }
+    .summary, .points li { font-size: 9.5pt; }
     .points li { padding: 8px 0; } .list li { margin-top: 4px; } .tags, .list { margin-top: 9px; }
     .points li, .practice, .strength, .lang-item, .stack-row, .job-head { break-inside: avoid; }
     .btns { margin-top: 10px; }
@@ -388,10 +386,6 @@
     <div class="t">
       <p class="big"><span lang="en">~5 s</span><span lang="ja">約5秒</span></p>
       <h2><span lang="en"><span class="nb">API response time,</span> before</span><span lang="ja">API応答時間<wbr>（改善前）</span></h2>
-      <p>
-        <span lang="en">This high-load API used to take about 5 seconds to respond.</span>
-        <span lang="ja">改善前の高負荷APIは、応答までに約5秒かかっていました。</span>
-      </p>
     </div>
   </section>
   <section class="scene" id="after" data-scene>
@@ -399,8 +393,8 @@
       <p class="big">−85%</p>
       <h2><span lang="en"><span class="nb">API response time,</span> after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
       <p>
-        <span lang="en">I split one lock into many, timed each stage to find the contention that was left, and added caching. The same API then responded in 700–800&nbsp;ms. <a href="stories.html#api-response">How I cut the wait</a></span>
-        <span lang="ja">一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入し、同じAPIが700〜800msで返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
+        <span lang="en">On a high-load API, I split one lock into many, timed each stage to find the contention that was left, and added caching. It then responded in 700–800&nbsp;ms. <a href="stories.html#api-response">How I cut the wait</a></span>
+        <span lang="ja">高負荷APIで、一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入し、700〜800msで返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
       </p>
     </div>
   </section>
@@ -414,8 +408,8 @@
         <span lang="ja">Goのコレクターが外部APIからデータを受け取り、基盤側で加工して、NATS経由で配信APIへ送ります。オーダーブックの処理量は、ピーク時で<span class="num">約10MB/秒</span>です。</span>
       </p>
       <p>
-        <span lang="en">Pipeline latency fell from <span class="nb">5–10 minutes</span> to <span class="nb">5–10 seconds</span>, <span class="num">30–120×</span> faster. I batched and compressed messages, then worked with the infra engineer to fix a bandwidth-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
-        <span lang="ja">パイプラインの遅延を5〜10分から5〜10秒へ短縮し、<span class="num">30〜120倍</span>高速化しました。一括送信と圧縮に加え、インフラエンジニアと連携して帯域幅の上限設定を見直しました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
+        <span lang="en">Pipeline latency fell from <span class="nb">5–10 minutes</span> to <span class="nb">5–10 seconds</span>. I batched and compressed messages, then worked with the infra engineer to fix a bandwidth-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
+        <span lang="ja">パイプラインの遅延を5〜10分から5〜10秒へ短縮しました。一括送信と圧縮に加え、インフラエンジニアと連携して帯域幅の上限設定を見直しました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
       </p>
       <ol class="flow">
         <li><b><span lang="en">Sources</span><span lang="ja">ソース</span></b> <span aria-hidden="true"><span lang="en">15+ services</span><span lang="ja">15以上のサービス</span></span> <em><span lang="en">External APIs</span><span lang="ja">外部API</span>: <span lang="en">15+ services · 5,000+ pairs · RPC nodes</span><span lang="ja">15以上のサービス・5,000超のペア・RPCノード</span></em></li>
@@ -531,12 +525,12 @@
               </summary>
               <ul class="points">
                 <li><b><span lang="en">API optimization</span><span lang="ja">API最適化</span></b>
-                  <span lang="en">Cut a high-load endpoint from ~5 s to 700–800 ms (<span class="num">≈85%</span>) by splitting one lock into many, timing each stage to find the contention that was left, and adding caching. Moved some REST APIs to Server-Sent Events, which reduced API calls and server load.</span>
-                  <span lang="ja">高負荷エンドポイントの応答時間を約5秒から700〜800msへ短縮（<span class="num">約85%改善</span>）。一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入。一部のREST APIはSSEへ移行し、APIコール数とサーバー負荷を削減。</span>
+                  <span lang="en">Reduced lock contention on a high-load endpoint and added caching. Moved some REST APIs to Server-Sent Events, which reduced API calls and server load.</span>
+                  <span lang="ja">高負荷エンドポイントのロック競合を減らし、キャッシュを導入。一部のREST APIはSSEへ移行し、APIコール数とサーバー負荷を削減。</span>
                   <a class="more" href="stories.html#api-response"><span lang="en">Read how I cut the wait →</span><span lang="ja">API改善の話を読む →</span></a></li>
                 <li><b><span lang="en">Pipeline latency</span><span lang="ja">データパイプライン遅延改善</span></b>
-                  <span lang="en">Cut processing latency from 5–10 minutes to 5–10 seconds (<span class="num">30–120×</span>): isolated the delay to server-to-server transfer, batched and compressed messages and parallelized NATS consumers, then spotted a throughput plateau on monitoring graphs and worked with the infra engineer to fix a bandwidth-limit setting.</span>
-                  <span lang="ja">各段階の計測で遅延をサーバー間の転送に切り分け、データの一括送信・圧縮とNATS受信処理の並行化で改善。さらに監視グラフでスループットの頭打ちを発見し、インフラエンジニアと連携して帯域幅の上限設定を見直し、遅延を5〜10分から5〜10秒程度へ短縮（<span class="num">約30〜120倍</span>高速化）。</span>
+                  <span lang="en">Traced the delay to server-to-server transfer and fixed it together with the infra engineer.</span>
+                  <span lang="ja">遅延の原因をサーバー間の転送に切り分け、インフラエンジニアと連携して改善。</span>
                   <a class="more" href="stories.html#pipeline-latency"><span lang="en">Read how we found the delay →</span><span lang="ja">遅延改善の話を読む →</span></a></li>
                 <li><b><span lang="en">Token transfer tracker</span><span lang="ja">トークン移動トラッカー開発</span></b>
                   <span lang="en">Designed and built trackers for live and historical token deposits and transfers.</span>
@@ -572,8 +566,8 @@
               </summary>
               <ul class="points">
                 <li><b><span lang="en">Real-time data delivery API</span><span lang="ja">リアルタイムデータ配信API開発</span></b>
-                  <span lang="en">Designed a highly available pull-based API that serves data received over WebSocket and REST.</span>
-                  <span lang="ja">WebSocket・REST経由で受信したデータを配信する、可用性の高いプル型APIを設計・実装。</span></li>
+                  <span lang="en">Designed a pull-based API that serves data received over WebSocket and REST.</span>
+                  <span lang="ja">WebSocket・REST経由で受信したデータを配信するプル型APIを設計・実装。</span></li>
                 <li><b><span lang="en">VWAP algorithm</span><span lang="ja">出来高加重平均価格（VWAP）の算出</span></b>
                   <span lang="en">Implemented a volume-weighted average price across multiple sources to improve accuracy and reliability.</span>
                   <span lang="ja">複数ソースの出来高を考慮したVWAP算出ロジックを実装し、データの精度と信頼性を向上。</span></li>
@@ -679,50 +673,47 @@
           <span class="period"><span lang="en">Graduated Feb 2019</span><span lang="ja">2019.02 卒業</span></span>
         </div>
         <p class="title"><span lang="en">Bachelor’s degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン<wbr>（ダブルメジャー）</span></p>
-        <p class="lede"><span lang="en">Engineering and design side by side: I care how software looks and reads, not only how it runs.</span><span lang="ja">エンジニアリングとデザインの両方を学び、動作だけでなく、見やすさ・伝わりやすさにもこだわっています。</span></p>
         </div>
       </article>
     </div></div>
   </section>
 
-  <!-- ================= AI: 832 of 1,000 dots ================= -->
-  <section class="scene long" id="ai" data-scene>
-    <div class="t"><div class="p">
-      <h2>
-        <span lang="en">Building with AI agents, and verifying what they produce</span>
-        <span lang="ja">AIエージェントで<wbr><span class="nb">開発し、</span><wbr><span class="nb">その成果物を</span><wbr><span class="nb">検証する</span></span>
-      </h2>
-      <p class="cert-line">
-        <span lang="en">I passed <b>Claude Certified Architect – Foundations</b> (Anthropic, CCAR-F) in December 2026 with <span class="num">832 / 1000</span>. The pass mark is 720. Next: studying for CCAR-P.</span>
-        <span lang="ja">2026年12月、<b>Claude Certified Architect – Foundations</b>（Anthropic、CCAR-F）に<span class="num">832 / 1000</span>で合格しました。合格ラインは720点です。現在はCCAR-Pに向けて学習中です。</span>
-      </p>
-      <div class="btns"><a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span></a></div>
-      <div class="practices">
-        <article class="practice">
-          <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の<wbr>学習ハーネスで<wbr>CCAR-Fに<wbr>合格</span></h3>
-          <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project’s rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
-        </article>
-        <article class="practice">
-          <h3><span lang="en">This site: built with Claude Code, corrected in the open</span><span lang="ja">このサイト：<wbr>Claude Codeで<wbr>作り、<wbr>修正の<wbr>記録も<wbr>公開</span></h3>
-          <p><span lang="en">I built it with Claude Code in plain HTML, CSS and JavaScript, with no framework or build step. The dots stand for real numbers, and drawings that are not measured data say so. The full commit history is public, including the fixes where the wording did not match my resume or the actual code.</span><span lang="ja">Claude Codeを使い、フレームワークもビルドツールも使わず、HTML・CSS・JavaScriptだけで作りました。点は実際の数字を表し、実測値に基づかない図には「イメージ図」と明記しています。職務経歴書や実際のコードと合わない表現を直したものも含めて、コミットの記録をすべて公開しています。</span></p>
-          <a href="https://github.com/rikiisworking/rikiisworking.github.io" target="_blank" rel="noopener"><span lang="en">View source</span><span lang="ja">ソースを見る</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-        </article>
-        <article class="practice">
-          <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：<wbr>AIエージェントとの<wbr>スプリント開発で<wbr>作った<wbr>Go製CLI</span></h3>
-          <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新に保ってコンテキストとして使い、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
-          <a href="https://github.com/rikiisworking/fsearch" target="_blank" rel="noopener">github.com/rikiisworking/fsearch<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-        </article>
-        <article class="practice">
-          <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に<wbr>複数モデルで<wbr>レビュー</span></h3>
-          <p><span lang="en">Before a change ships, different agents and models review it in separate sessions, and I check the final code myself. I also wrote a code-review skill that turns a project’s coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更をリリースする前に、別セッションで異なるエージェント・モデルによるレビューを重ね、最後は自分でコードを確認します。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
-        </article>
-      </div>
-      <p class="tools"><b><span lang="en">Tools I use</span><span lang="ja">使用ツール</span></b><br>Claude Code, Codex, Cursor, Grok Build</p>
-    </div></div>
+  <!-- ================= AI ================= -->
+  <section class="band" id="ai">
+    <h2>
+      <span lang="en">Building with AI agents, and verifying what they produce</span>
+      <span lang="ja">AIエージェントで<wbr><span class="nb">開発し、</span><wbr><span class="nb">その成果物を</span><wbr><span class="nb">検証する</span></span>
+    </h2>
+    <p class="cert-line">
+      <span lang="en">I passed <b>Claude Certified Architect – Foundations</b> (Anthropic, CCAR-F) in December 2026 with <span class="num">832 / 1000</span>. The pass mark is 720. Next: studying for CCAR-P.</span>
+      <span lang="ja">2026年12月、<b>Claude Certified Architect – Foundations</b>（Anthropic、CCAR-F）に<span class="num">832 / 1000</span>で合格しました。合格ラインは720点です。現在はCCAR-Pに向けて学習中です。</span>
+    </p>
+    <div class="btns"><a href="https://www.credly.com/badges/03ea4329-d5ae-493c-976f-b0c7bbf6c178/public_url" target="_blank" rel="noopener"><span lang="en">Verify on Credly</span><span lang="ja">Credlyで確認</span></a></div>
+    <div class="practices">
+      <article class="practice">
+        <h3><span lang="en">A study kit built with Claude Code</span><span lang="ja">Claude Codeで<wbr>作った<wbr>学習キット</span></h3>
+        <p><span lang="en">To study for the exam, I built my own kit: custom skills whose scripts check every generated quiz item, and lessons aimed at the questions I had missed.</span><span lang="ja">試験勉強のために、学習キットを自作しました。生成した問題をスクリプトで検証するカスタムスキルを作り、誤答記録をもとに次のレッスンを苦手分野に合わせました。</span></p>
+      </article>
+      <article class="practice">
+        <h3><span lang="en">This site: built with Claude Code, corrected in the open</span><span lang="ja">このサイト：<wbr>Claude Codeで<wbr>作り、<wbr>修正の<wbr>記録も<wbr>公開</span></h3>
+        <p><span lang="en">I built it with Claude Code in plain HTML, CSS and JavaScript, with no framework or build step. The full commit history is public, including the fixes where the wording did not match my resume or the actual code.</span><span lang="ja">Claude Codeを使い、フレームワークもビルドツールも使わず、HTML・CSS・JavaScriptだけで作りました。職務経歴書や実際のコードと合わない表現を直したものも含めて、コミットの記録をすべて公開しています。</span></p>
+        <a href="https://github.com/rikiisworking/rikiisworking.github.io" target="_blank" rel="noopener"><span lang="en">View source</span><span lang="ja">ソースを見る</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+      </article>
+      <article class="practice">
+        <h3><span lang="en">fsearch: a Go CLI built in agent-driven sprints</span><span lang="ja">fsearch：<wbr>AIエージェントとの<wbr>スプリント開発で<wbr>作った<wbr>Go製CLI</span></h3>
+        <p><span lang="en">A concurrent, grep-style search tool, built for a GenAI study group with an AI coding agent over six planned sprints. An AGENTS.md served as living context, every non-trivial change started in plan mode, I reviewed each plan and diff, and the code has table-driven tests and benchmarks.</span><span lang="ja">並行処理で動くgrep風の検索ツール。生成AI勉強会の課題として、AIコーディングエージェントと6回のスプリントで開発しました。AGENTS.mdを常に最新に保ってコンテキストとして使い、複雑な変更はPlanモードから着手。計画と差分は毎回自分でレビューし、テーブル駆動テストとベンチマークも整備しました。</span></p>
+        <a href="https://github.com/rikiisworking/fsearch" target="_blank" rel="noopener">github.com/rikiisworking/fsearch<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+      </article>
+      <article class="practice">
+        <h3><span lang="en">Several models review my changes</span><span lang="ja">複数モデルによる<wbr>変更の<wbr>レビュー</span></h3>
+        <p><span lang="en">I have different agents and models review my changes in separate sessions, and I check the final code myself. I also wrote a code-review skill that turns a project’s coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更は、別セッションで異なるエージェント・モデルにレビューさせ、最後は自分でコードを確認します。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
+      </article>
+    </div>
+    <p class="tools"><b><span lang="en">Tools I use</span><span lang="ja">使用ツール</span></b><br>Claude Code, Codex, Cursor, Grok Build</p>
   </section>
 
   <!-- ================= STACK ================= -->
-  <section class="band yellow" id="stack">
+  <section class="band white" id="stack">
     <h2>
       <span lang="en">Go first, with the data and infrastructure around it</span>
       <span lang="ja">Goを<wbr>軸に、<wbr>データ処理から<wbr>インフラまで</span>
@@ -788,10 +779,6 @@
           <li class="chip"><span lang="en">Solana data integration</span><span lang="ja">Solanaデータ連携</span></li>
         </ul>
       </div>
-      <div class="stack-row">
-        <h3><span lang="en">Also used</span><span lang="ja">その他の経験</span></h3>
-        <p class="also"><span>C</span><span>C#</span><span>MSSQL</span><span>Jenkins</span><span>Supervisord</span></p>
-      </div>
     </div>
   </section>
 
@@ -802,8 +789,8 @@
       <span lang="ja">チームに<wbr>貢献できること</span>
     </h2>
     <p class="summary">
-      <span lang="en">I’ve been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I also led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I’m a Claude Certified Architect (Foundations), and several AI agents and models review every change before I check the final code myself and ship it.</span>
-      <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。テックリードとして小規模チームも牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
+      <span lang="en">I’ve been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I also led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: several AI agents and models review my changes, and I check the final code myself.</span>
+      <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。テックリードとして小規模チームも牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。複数のAIエージェント・モデルに変更をレビューさせ、最後は自分でコードを確認する、AIファーストな開発を実践しています。</span>
     </p>
     <div class="strengths">
       <article class="strength">
@@ -816,7 +803,7 @@
       </article>
       <article class="strength">
         <h3><span lang="en">I get up to speed quickly in new areas</span><span lang="ja">新しい<wbr>領域にも<wbr>すぐ<wbr>適応する</span></h3>
-        <p><span lang="en">Each role brought a new stack: .NET and React, AWS and Python, Solidity, Go, and now PySpark on SAP cost data. I passed CCAR-F after <span class="num">24 days</span> of part-time study, and moved my career to Japan.</span><span lang="ja">職場ごとに新しい技術を習得してきました。.NETとReact、AWSとPython、Solidity、Go、そして現在はSAPの原価データを扱うPySpark。CCAR-Fも仕事と並行した<span class="num">24日間</span>の学習で合格し、キャリアの拠点を日本へ移しました。</span></p>
+        <p><span lang="en">Each role brought a new stack: .NET and React, AWS and Python, Solidity, Go, and now PySpark on SAP cost data. I also moved my career to Japan.</span><span lang="ja">職場ごとに新しい技術を習得してきました。.NETとReact、AWSとPython、Solidity、Go、そして現在はSAPの原価データを扱うPySpark。キャリアの拠点も日本へ移しました。</span></p>
       </article>
     </div>
   </section>
@@ -837,21 +824,14 @@
         <div class="top"><h3><span lang="en">Korean</span><span lang="ja">韓国語</span></h3><span class="lvl"><span lang="en">Native</span><span lang="ja">ネイティブ</span></span></div>
       </div>
     </div>
-    <div class="off">
-      <h3><span lang="en">Outside work</span><span lang="ja">仕事以外では</span></h3>
-      <ul class="trio hobbies">
-        <li><h3><span lang="en">Gaming</span><span lang="ja">ゲーム</span></h3><p><span lang="en">Mostly on Nintendo Switch</span><span lang="ja">Nintendo Switchを中心に</span></p></li>
-        <li><h3><span lang="en">Running</span><span lang="ja">ジョギング</span></h3><p><span lang="en">A regular habit that keeps me healthy</span><span lang="ja">体調管理のための習慣</span></p></li>
-        <li><h3><span lang="en">Manga &amp; anime</span><span lang="ja">マンガ・アニメ</span></h3><p><span lang="en">I love good stories and worldbuilding</span><span lang="ja">ストーリーや世界観に触れるのが好き</span></p></li>
-      </ul>
-    </div>
+    <p class="off"><span lang="en">Outside work: gaming, running, manga and anime.</span><span lang="ja">仕事以外では、ゲーム、ジョギング、マンガ・アニメが好きです。</span></p>
   </section>
 
   <!-- ================= CONTACT ================= -->
   <section class="scene" id="contact" data-scene>
     <div class="t">
       <h2><span lang="en">Let’s talk</span><span lang="ja">お気軽に<wbr>ご連絡ください</span></h2>
-      <p><span lang="en">I’m open to new opportunities as a Tech Lead or backend engineer, hybrid or remote.<span class="extra"> Happy to talk about backend systems, data platforms, AI-assisted development, or working across languages.</span></span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新たな機会を探しています（ハイブリッド・リモートどちらも可）。<span class="extra">バックエンド、データ基盤、AIを活用した開発、多言語チームでの開発などについても、ぜひお話しできればと思います。</span></span></p>
+      <p><span lang="en">I’m open to new opportunities as a Tech Lead or backend engineer, hybrid or remote.</span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新たな機会を探しています（ハイブリッド・リモートどちらも可）。</span></p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
         <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
@@ -930,9 +910,9 @@
   });
 
   // ==================== The dots ====================
-  // 5,000 dots live through the whole page. Every scene is a function that says where dot i belongs;
+  // 5,000 dots live through every scene. Every scene is a function that says where dot i belongs;
   // between two scenes each dot travels from one place to the other.
-  var N = 5000, AFTER = 750, SCORE = 832;
+  var N = 5000, AFTER = 750;
   var canvas = document.getElementById('dots'), labels = document.getElementById('labels');
   // Motion stops for the OS setting "reduce motion" and for the pause button
   var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = false, motionBtn = document.getElementById('motion');
@@ -955,7 +935,6 @@
     ['#0A3340', '#EAFAFF', '#59D3EE', '#FFD93B'],   // pipeline
     ['#0A3340', '#EAFAFF', '#59D3EE', '#FFD93B'],   // 400 ms
     ['#FFFFFF', '#03212B', '#4A9AB0', '#E0442A'],   // career
-    ['#0A3340', '#EAFAFF', '#3C6B7A', '#FFD93B'],   // 832
     ['#1FB9DC', '#03212B', '#03212B', '#FFFFFF']    // contact
   ].map(function (row) {
     return row.map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); });
@@ -1012,8 +991,6 @@
     });
   }
   function settle(v, goal, k) { v += (goal - v) * k; return Math.abs(goal - v) < .002 ? goal : v; }
-
-  function examCell(B) { return Math.min(B.w * .8 / 25, B.h / 40); }   // .8 leaves room for the labels
 
   var SCENES = [
     // 15 streams fall and merge into one
@@ -1080,13 +1057,6 @@
       o[0] = B.x + (n % layers.cols + .5) * layers.gap; o[1] = j.y + (Math.floor(n / layers.cols) + .5) * j.step;
       o[2] = j.act; o[3] = layers.gap * (.66 + .2 * j.act);
     },
-    // Exam score: 1,000 cells, five dots on each
-    function (i) {
-      var n = i % 1000, d = examCell(B);
-      o[0] = B.x + (B.w - d * 25) / 2 + (n % 25 + .5) * d;
-      o[1] = B.y + (Math.floor(n / 25) + .5) * d;
-      o[2] = n < SCORE ? 1 : 0; o[3] = d * .6;
-    },
     // Contact: an @ sign
     function (i, t) {
       var p = glyph[i % glyph.length] || [.5, .5], s = Math.min(B.w, B.h * 1.05), w = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * s * .006;
@@ -1096,8 +1066,8 @@
     }
   ];
 
-  // Which scenes keep moving on their own. In the others nothing is drawn until the visitor scrolls or points
-  var MOVES = [true, false, false, true, true, false, false, true];
+  // Which scenes keep moving on their own. In the others nothing is drawn until the visitor scrolls
+  var MOVES = [true, false, false, true, true, false, true];
 
   // Labels beside the dots; x and y are fractions of the stage box
   var LABELS = [];
@@ -1112,9 +1082,6 @@
     var l = label(5, 0, 0, j.name);
     j.label = l.el; l.el.classList.add('job-name'); l.dy = '-100%';
     l.at = function () { return [BOXES[5].x, j.y - (narrow ? 3 : 7)]; };
-  });
-  [[720, '<span lang="en">Pass 720</span><span lang="ja">合格 720</span>'], [SCORE, '<b>' + SCORE + '</b>']].forEach(function (e) {
-    label(6, 0, 0, e[1], true).at = function () { var B = BOXES[6], d = examCell(B); return [B.x + (B.w + d * 25) / 2 + 14, B.y + d * 40 * e[0] / 1000]; };
   });
 
   // Node names: above A and below B, or above both on low phone screens
@@ -1259,9 +1226,7 @@
   }
 
   // ----- Frame -----
-  var cur = 0, last = 0, mouse = [-999, -999], push = 0, queued = false, resting = false;
-  // The pointer pushes dots aside. Each dot eases towards its pushed place, so a lower SOFT is a gentler push
-  var SOFT = 4, aside = new Float32Array(N * 2), stirred = false;
+  var cur = 0, last = 0, queued = false, resting = false;
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function covered() {   // the solid bands hide the whole stage
     return bands.length && bands[0].getBoundingClientRect().top <= 0 && bands[bands.length - 1].getBoundingClientRect().bottom >= H;
@@ -1269,8 +1234,7 @@
   function frame(now) {
     queued = false; calmNow = still.matches;
     if (resting) last = now;   // waking up: the time spent resting does not count
-    var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position(), hidden = covered(), pushing = push > .01 && !calmNow, follow = 1 - Math.exp(-dt * SOFT), most = 0;
-    if (hidden || calmNow) { if (stirred) aside.fill(0); stirred = false; } else if (pushing && gl) stirred = true;
+    var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position(), hidden = covered();
     last = now;
     if (!calmNow) time += dt;
     cur = calmNow || Math.abs(goal - cur) > 1.6 ? goal : cur + (goal - cur) * Math.min(1, dt * 7);
@@ -1312,13 +1276,6 @@
           y = mix(y, o[1], a === 1 ? m * m : m) + BEND[i * 2 + 1] * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
         }
-        if (stirred) {
-          var dx = x - mouse[0], dy = y - mouse[1], q = dx * dx + dy * dy, away = 0;
-          if (pushing && q < 12100) { var l = Math.sqrt(q) || 1; away = (1 - l / 110) * (1 - l / 110) * 70 * push / l; }
-          x += aside[i * 2] += (dx * away - aside[i * 2]) * follow;
-          y += aside[i * 2 + 1] += (dy * away - aside[i * 2 + 1]) * follow;
-          most = Math.max(most, Math.abs(aside[i * 2]), Math.abs(aside[i * 2 + 1]));
-        }
         for (var k = 0; k < texts.length; k++) s *= 1 - (1 - ease(4, CLEAR, outside(texts[k], x, y))) * (a ? 1 : Math.min(1, m * 6));   // the hero's own streams may touch the name
         if (texts.length && s < 1) x = -99;   // the shader draws nothing smaller than 1.5 px
         buf[n] = x; buf[n + 1] = y; buf[n + 2] = h; buf[n + 3] = s;
@@ -1337,14 +1294,11 @@
       l.el.style.color = css(PALETTE[at[1] < edge ? up : down][1]);
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + l.dx + ',' + l.dy + ')';
     });
-    if (stirred && !pushing && most < .05) { aside.fill(0); stirred = false; }   // everyone is back in place
-    push = hidden ? 0 : push * .94;
     motionBtn.classList.toggle('off', !!hidden);
-    resting = calmNow || cur === goal && (hidden || !MOVES[a] && !(f > 0 && MOVES[b]) && !stirred && !opening);   // nothing left to move: stop until redraw() is called
+    resting = calmNow || cur === goal && (hidden || !MOVES[a] && !(f > 0 && MOVES[b]) && !opening);   // nothing left to move: stop until redraw() is called
     if (!resting) redraw();
   }
 
-  addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') { push = Math.min(1, push + .14); if (!still.matches) redraw(); } }, { passive: true });
   // Career: a click on a layer goes to its job. The layers are behind the page, so the empty part of the section takes the click
   var career = document.getElementById('career');
   function jobAt(e) {
