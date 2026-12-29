@@ -431,7 +431,7 @@
         <div class="part-body">
           <ul>
             <li><span lang="en">Moved five microservices one at a time, so any problem stayed inside one service and was easy to undo. I ported the API and the fee delegator as they were, and rebuilt fetching, aggregation and reporting as a new Go node.</span><span lang="ja">5つのマイクロサービスを、一つずつ移行。影響範囲を一つのサービスに限定し、すぐに戻せるようにしました。APIと手数料代行はそのまま移行し、データの収集・集約・送信は新しいGoのノードとして作り直しました。</span></li>
-            <li><span lang="en">For the API, wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">APIは、同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
+            <li><span lang="en">For the API, I wrote tests to check that the same input gave the same output. The slowest part was matching API responses, because Node.js and Go handle JSON differently.</span><span lang="ja">APIは、同じ入力に同じ出力を返すことを、自分で書いたテストで確認。一番時間がかかったのは、JSONの扱いの違いを吸収してAPIの応答形式を揃えることでした。</span></li>
             <li><span lang="en">Switched the test environment first, then production. I kept the old builds ready for a rollback, which was never needed.</span><span lang="ja">検証環境から本番環境の順に切り替え。移行前のビルドを残し、いつでも戻せる状態にしましたが、戻すことはありませんでした。</span></li>
           </ul>
           <figure>
@@ -505,7 +505,7 @@
       <div class="part">
         <h3><span lang="en">The design</span><span lang="ja">設計</span></h3>
         <div class="part-body">
-          <p lang="en">The CTO set the direction of going off-chain. I decided the libraries, the aggregation logic and how the nodes would work together. I tried several options as proofs of concept, discussed them with the CTO, and chose a simple design we could build quickly.</p>
+          <p lang="en">The CTO set the direction of going off-chain. I decided on the libraries, the aggregation logic and how the nodes would work together. I tried several options as proofs of concept, discussed them with the CTO, and chose a simple design we could build quickly.</p>
           <p lang="ja">オフチェーンへ移す方向性はCTOが決め、ライブラリ、集約ロジック、分散方式は私が決めました。複数の案をPoCで試し、CTOにも相談して、早く実装できる単純な構成を選びました。</p>
           <ul>
             <li><span lang="en">Nodes talk to each other directly over libp2p and elect a leader using Raft.</span><span lang="ja">ノード同士がlibp2pで直接通信し、Raftの仕組みでリーダーを選ぶ。</span></li>
@@ -529,7 +529,7 @@
           <figure>
             <figcaption><span lang="en">What can happen with two nodes (the leader is highlighted)</span><span lang="ja">2つの<wbr>ノードで<wbr>起こりうる<wbr>状態<wbr>（色付きが<wbr>リーダー）</span></figcaption>
             <div class="panels three">
-              <div class="panel"><strong><span lang="en">Normal</span><span lang="ja">通常</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="Two connected nodes, A is leader" data-aria-ja="接続された2ノード、Aがリーダー"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48">A</text><circle cx="170" cy="42" r="26" class="box"/><text x="170" y="48">B</text><path d="M82 42H138" class="arr" marker-start="url(#ah)" marker-end="url(#ah)"/></svg><span class="d"><span lang="en">The leader sets the median</span><span lang="ja">リーダーが中央値を算出する</span></span></div>
+              <div class="panel"><strong><span lang="en">Normal</span><span lang="ja">通常</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="Two connected nodes, A is leader" data-aria-ja="接続された2ノード、Aがリーダー"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48">A</text><circle cx="170" cy="42" r="26" class="box"/><text x="170" y="48">B</text><path d="M82 42H138" class="arr" marker-start="url(#ah)" marker-end="url(#ah)"/></svg><span class="d"><span lang="en">The leader takes the median</span><span lang="ja">リーダーが中央値を算出する</span></span></div>
               <div class="panel"><strong><span lang="en">One node stops</span><span lang="ja">片方が停止</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="A has stopped, B becomes leader" data-aria-ja="Aが停止し、Bがリーダーになる"><circle cx="50" cy="42" r="26" class="box dash"/><text x="50" y="48" class="s">A</text><circle cx="170" cy="42" r="26" class="box on"/><text x="170" y="48">B</text></svg><span class="d"><span lang="en">The other keeps serving prices</span><span lang="ja">残りのノードが配信を続ける</span></span></div>
               <div class="panel"><strong><span lang="en">Network split</span><span lang="ja">ネットワーク分断</span></strong><svg class="dg" viewBox="0 0 220 84" role="img" aria-label="The link is cut and both nodes may act as leader" data-aria-ja="接続が切れ、両方がリーダーになりうる"><circle cx="50" cy="42" r="26" class="box on"/><text x="50" y="48">A</text><circle cx="170" cy="42" r="26" class="box on"/><text x="170" y="48">B</text><path d="M82 42H102M118 42H138" class="arr"/><path d="M104 34l12 16M116 34l-12 16" class="arr x"/></svg><span class="d"><span lang="en">Both may lead (the risk I accepted)</span><span lang="ja">両方がリーダーになりうる（許容したリスク）</span></span></div>
             </div>
@@ -622,7 +622,7 @@
         <h3><span lang="en">The turning point</span><span lang="ja">転機</span></h3>
         <div class="part-body">
           <p lang="en">When I widened the search and looked at the infrastructure graphs, throughput was flat at a fixed level. I took this to our infrastructure engineer, who found and fixed the cause a few days later: a setting that capped the bandwidth between the servers.</p>
-          <p lang="ja">視野を広げてインフラの監視グラフを見ると、スループットが一定の値で頭打ちになっていました。インフラエンジニアに相談したところ、数日後に、サーバー間の帯域幅の上限に関する設定の問題を見つけて、直してくれました。</p>
+          <p lang="ja">視野を広げてインフラの監視グラフを見ると、スループットが一定の値で頭打ちになっていました。インフラエンジニアに相談したところ、数日後に、サーバー間の帯域幅の上限に関する設定の問題を見つけて、修正してくれました。</p>
           <figure>
             <figcaption><span lang="en">The throughput plateau (illustration, not measured data)</span><span lang="ja">スループットの<wbr>頭打ち<wbr>（イメージ図。<wbr>実測値ではありません）</span></figcaption>
             <svg class="dg narrow" viewBox="0 0 340 190" role="img" aria-label="Illustration: the data to send keeps rising while the actual throughput stays flat at a limit" data-aria-ja="イメージ図：送りたい量は増え続けるが、実際のスループットは上限で横ばいになる"><path d="M30 14V160H326" class="axis"/><path d="M30 138C80 128 110 100 140 84C190 58 240 38 290 24" class="want"/><path d="M30 138C80 128 110 100 132 88C140 84 150 84 160 84H290" class="got"/><text x="176" y="34" class="s r" lang="en">Data to send</text><text x="176" y="34" class="s r" lang="ja">送りたい量</text><text x="290" y="106" class="s r" lang="en">Actual throughput</text><text x="290" y="106" class="s r" lang="ja">実際のスループット</text><text x="326" y="180" class="s r" lang="en">Time</text><text x="326" y="180" class="s r" lang="ja">時間</text></svg>
