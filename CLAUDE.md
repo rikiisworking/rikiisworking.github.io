@@ -9,7 +9,7 @@
 - No framework, no build step, no dependencies. The page says so in public.
 - Never run a formatter on the HTML: spaces and line breaks between inline tags show up in the text.
 - What both pages share is in `site.css` and `site.js`, loaded before the page's own files; a page rule wins if its selector is at least as specific as the shared one (it then also beats the phone rules in `site.css`). Test both pages after changing them.
-- Still written twice: the nav, the icons and the language boot script (`.html`; the script must stay inline, it runs before the first paint). Change both.
+- Still written twice: the nav, the icons, the contact text and links, and the language boot script (`.html`; the script must stay inline, it runs before the first paint). Change both.
 - Colours are written out in many files: search for the hex value in every `.css`, `.js`, `.html` (also `404.html` and `tools/og.html`) and `favicon.svg`. `stories.css` also has `#03212B` as `rgba(3, 33, 43, .35)`.
 - The phone layout starts at 860px in the three `.css` files (also written as 861px) and in `resize()` in `index.js`. Change all of them together; `check.py` compares them.
 

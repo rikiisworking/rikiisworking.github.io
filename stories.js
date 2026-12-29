@@ -214,6 +214,30 @@
     };
   })();
 
+  // ==================== Contact ====================
+  // Dots gather into the @ sign as the last scene scrolls in
+  var sign = (function () {
+    var COUNT = 2600, Q = site.random(COUNT * 3), canvas = document.getElementById('sign'), g = canvas.getContext('2d'), pts = [], w, h, d, t = 0;
+    return {
+      read: function () { pts = site.glyph(); },
+      resize: function () { d = Math.min(devicePixelRatio || 1, 2); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * d; canvas.height = h * d; },
+      frame: function (dt) {   // true while it is on screen
+        var r = canvas.getBoundingClientRect();
+        if (r.top >= innerHeight || r.bottom <= 0 || !pts.length) return false;
+        if (!isStill()) t += dt;
+        var side = Math.min(w, h), x0 = (w - side) / 2, y0 = (h - side) / 2, seen = clamp((innerHeight - r.top) / h), size = side / 230, ink = [], lit = [];
+        for (var i = 0; i < COUNT; i++) {
+          var p = pts[i % pts.length], a = Q[i * 3], b = Q[i * 3 + 1], k = ease(0, 1, seen * 1.5 - Q[i * 3 + 2] * .5);
+          var sway = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * side * .006;
+          (i % 11 ? ink : lit).push(mix(a * w, x0 + p[0] * side + (a - .5) * 4 + sway, k), mix(b * h, y0 + p[1] * side + (b - .5) * 4 + sway, k), size);
+        }
+        g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+        dots(g, '#03212B', ink); dots(g, '#FFFFFF', lit);
+        return true;
+      }
+    };
+  })();
+
   // ==================== Frame, layout and start ====================
   var last = 0, queued = false;
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
@@ -232,6 +256,7 @@
       c.draw(c, c.k, isStill() ? 0 : dt);
     });
     if (shards.frame(dt)) busy = true;
+    if (sign.frame(dt)) busy = true;
     motionBtn.classList.toggle('off', !busy);
     if (busy && !isStill()) redraw();
   }
@@ -243,12 +268,20 @@
       c.columns = null;
       c.canvas.width = c.w * c.dpr; c.canvas.height = c.h * c.dpr;
     });
-    shards.resize();
+    shards.resize(); sign.resize();
     updateNav(); redraw();
   }
 
   addEventListener('scroll', function () { updateNav(); redraw(); }, { passive: true });
   addEventListener('resize', resize);
   resize();
-  if (document.fonts) document.fonts.ready.then(function () { resize(); root.classList.add('ready'); });
+  // Opened at one story: go there before the first paint, and name its number, where the one clicked on index.html lands (see site.css)
+  var story = links.filter(function (l) { return l.a.hash === location.hash; })[0], visit = performance.getEntriesByType('navigation')[0];
+  if (story && visit && visit.type === 'navigate') {   // not on reload or back: the browser puts the visitor back where they were
+    story.story.scrollIntoView();
+    story.story.querySelector('.nums > .now').style.viewTransitionName = 'number';
+  }
+  if (document.fonts) document.fonts.ready.then(function () { sign.read(); resize(); });
+  Promise.all([document.fonts && document.fonts.ready, new Promise(function (loaded) { if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded); })])
+    .then(function () { setTimeout(function () { root.classList.add('ready'); }); });
 })();

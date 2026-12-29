@@ -16,7 +16,7 @@
 }
 
 html { -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: no-preference) { html.ready { scroll-behavior: smooth; } }   /* set once the fonts are in: before that, a link to a story would stop short of it */
+@media (prefers-reduced-motion: no-preference) { html.ready { scroll-behavior: smooth; } }   /* set once the page and its fonts are in: before that, a link to a story would travel there, or stop short of it */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 calc(17 * var(--u))/1.7 Onest, "Site Sans JP", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 html[lang="ja"] body { line-height: 1.9; line-break: strict; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
@@ -49,7 +49,7 @@ html[lang="ja"] :is(h1, h2, h3, .title, .facts dd, figcaption) { word-break: kee
 .hero-text { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 104px var(--g) 44px; }
 .hero-text p { max-width: 40em; font-size: clamp(17px, 1.35vw, calc(21 * var(--u))); line-height: 1.6; font-weight: 500; }
 .toc a { display: grid; grid-template-columns: var(--cols); gap: 4px var(--gap); align-items: center; min-height: clamp(80px, 11.6vh, 130px); padding: 14px var(--g); text-decoration: none; }
-.toc .n { font-weight: 800; font-size: clamp(42px, min(5.4vw, 8.5vh), calc(96 * var(--u))); line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
+.toc .n { font-weight: 800; font-size: clamp(42px, min(5.4vw, 8.5vh), calc(96 * var(--u))); line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
 .toc .title { font-weight: 500; font-size: clamp(17px, 1.7vw, calc(27 * var(--u))); line-height: 1.35; letter-spacing: -.015em; text-wrap: balance; }
 @media (hover: hover) { .toc a:hover .title { text-decoration: underline; text-decoration-thickness: 2px; } }
 .toc a:focus-visible { outline-offset: -6px; }
@@ -69,9 +69,10 @@ html[lang="ja"] :is(h1, h2, h3, .title, .facts dd, figcaption) { word-break: kee
 .js .scrub { min-height: calc(var(--pin-h, 100vh) + 110vh); }
 .js .scrub .pin { position: sticky; top: min(0px, calc(100vh - var(--pin-h, 100vh))); top: min(0px, calc(100svh - var(--pin-h, 100vh))); }
 .what { font-weight: 500; }
-.nums { margin: 18px 0 0 -.04em; font-weight: 800; font-size: clamp(60px, min(9vw, 16.5vh), calc(168 * var(--u))); line-height: .94; letter-spacing: -.065em; white-space: nowrap; }
+.nums { margin: 18px 0 0 -.04em; font-weight: 800; font-size: clamp(60px, min(9vw, 16.5vh), calc(168 * var(--u))); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
 .nums:where(.long) { font-size: clamp(50px, min(7.6vw, 14vh), calc(142 * var(--u))); }   /* "700–800 ms" is wider than the other numbers */
 .nums > span { display: block; }
+.nums > .now { width: fit-content; }   /* the number from index.html lands here: no wider than its text */
 .unit { margin-top: 14px; font-weight: 500; }
 .pin h2 { margin-top: clamp(20px, 4vh, 40px); max-width: 21em; }
 .facts { margin-top: clamp(16px, 3vh, 28px); font-size: calc(16 * var(--u)); line-height: 1.6; }
@@ -160,10 +161,12 @@ ol.flow { list-style: none; display: grid; grid-template-columns: repeat(3, minm
 .most { margin-left: 14px; }
 .demo canvas { display: block; width: 100%; height: 340px; margin: 18px 0 14px; cursor: pointer; touch-action: manipulation; }
 
-/* ---------- Footer ---------- */
-footer { display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 48px var(--g); background: var(--cyan); color: #03212B; font-weight: 700; }
-footer a { overflow-wrap: anywhere; }
-footer a:not(:hover) { text-decoration-color: rgba(3, 33, 43, .35); }
+/* ---------- Contact: the last scene of index.html again, so both pages end the same way ---------- */
+footer { --bg: var(--cyan); --ink: #03212B; --white: #FFFFFF; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px var(--gap); align-items: center; padding: 88px var(--g) 40px; background: var(--bg); color: var(--ink); }
+footer h2 { font-size: clamp(38px, 5.4vw, calc(96 * var(--u))); line-height: 1.12; }
+footer p { margin-top: 22px; max-width: 36em; }
+footer canvas { order: 1; width: 100%; height: min(76vh, 46vw); }
+html:not(.js) footer canvas { display: none; }
 
 /* Low screens: the title and all four bands fit the first screen */
 @media screen and (min-width: 861px) and (max-height: 1120px) {
@@ -197,6 +200,8 @@ footer a:not(:hover) { text-decoration-color: rgba(3, 33, 43, .35); }
   .part { grid-template-columns: minmax(0, 1fr); }
   .part h3 { position: static; }
   .part-body figure { margin-top: 36px; }
+  footer { grid-template-columns: minmax(0, 1fr); align-content: end; padding: 112px 20px 30px; } footer canvas { order: 0; height: 44vh; height: 44svh; }
+  html[lang="ja"] footer h2 { font-size: clamp(24px, 8vw, 40px); } footer p { margin-top: 12px; }
   .demo canvas { height: 300px; } .demo button { font-size: 14px; padding: 0 13px; } .queue { margin-left: 0; }
 }
 @media screen and (max-width: 370px) { .nav { column-gap: 6px; } .nav-links { gap: 16px; } }
@@ -212,7 +217,7 @@ footer a:not(:hover) { text-decoration-color: rgba(3, 33, 43, .35); }
 @media print {
   :root { --bg: #FFF !important; --surface: #EDF7FA !important; --ink: #03212B !important; --muted: #2F4B55 !important; --faint: #55707A !important; --line-strong: #9CCBD8 !important; --accent: #00718E !important; --accent-soft: #CDECF5 !important; --on-accent: #FFF !important; --g: 0px; color-scheme: light !important; }
   body { font-size: 10pt; line-height: 1.55 !important; }
-  .nav, .play, .toc, .demo { display: none !important; } .js .still { display: grid; }
+  .nav, .play, .toc, .demo, footer canvas { display: none !important; } .js .still { display: grid; }
   .hero, .cover, .pin, footer { display: block; min-height: 0 !important; position: static !important; padding: 0; background: none; color: var(--ink); }
   .hero-text { display: block; padding: 0; } .hero-text p { font-size: 10pt; margin-top: 8px; }
   h1, html[lang="ja"] h1 { font-size: 26pt; } h2 { font-size: 17pt; } h3 { font-size: 12pt; }
@@ -227,5 +232,5 @@ footer a:not(:hover) { text-decoration-color: rgba(3, 33, 43, .35); }
   .part-body p + p, .part-body ul { margin-top: 8px; } .part-body ul li + li { margin-top: 5px; }
   figure .d, .part-body p.aside { font-size: 9pt; } .part-body p.links { margin-top: 8px; } .dg.narrow { max-width: 420px; }
   .flow li { padding: 8px; }
-  footer { margin-top: 24px; font-size: 10pt; } footer a { margin-right: 20px; }
+  footer { margin-top: 24px; font-size: 10pt; break-inside: avoid; } footer h2 { font-size: 17pt; } footer p { margin-top: 5px; } footer a[href="./"] { display: none; }
 }

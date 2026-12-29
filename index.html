@@ -63,8 +63,8 @@
     });
   })();
 </script>
-<link rel="stylesheet" href="site.css?v=f2ebb15f">
-<link rel="stylesheet" href="index.css?v=2e05d1ee">
+<link rel="stylesheet" href="site.css?v=c89a7d1c">
+<link rel="stylesheet" href="index.css?v=eabe8278">
 </head>
 <body>
 
@@ -139,8 +139,8 @@
       <p class="big">−85%</p>
       <h2><span lang="en"><span class="nb">API response time,</span> after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
       <p>
-        <span lang="en">On a high-load API, I split one lock into many, timed each stage to find the contention that was left, and added caching. It then responded in 700–800&nbsp;ms. <a href="stories.html#api-response">How I cut the wait</a></span>
-        <span lang="ja">高負荷APIで、一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入し、700〜800msで返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
+        <span lang="en">On a high-load API, I split one lock into many, timed each stage to find the contention that was left, and added caching. It then responded in <span class="nb">700–800 ms</span>. <a href="stories.html#api-response">How I cut the wait</a></span>
+        <span lang="ja">高負荷APIで、一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入し、<span class="nb">700〜800ms</span>で返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
       </p>
     </div>
   </section>
@@ -223,9 +223,17 @@
             <ul class="list">
               <li><span lang="en">Built or fixed <span class="num">32+</span> AWS Glue jobs, most of them existing jobs with data defects.</span><span lang="ja"><span class="num">32本以上</span>のAWS Glueジョブを開発・修正（多くは既存ジョブのデータ不具合の修正）。</span></li>
               <li><span lang="en">Built the SAP actual-cost pipeline: two ingestion jobs that load <span class="num">43.7M</span> source rows in total, and a job that calculates actual unit cost by cost element (<span class="num">7.45M</span> rows).</span><span lang="ja">SAP実際原価パイプラインを構築：合計<span class="num">約4,370万行</span>を取り込む2本のジョブと、原価要素別の実際単価を算出するジョブ（<span class="num">約745万行</span>）。</span></li>
-              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views, so the pipeline’s final output, the data the reports are built on, comes out correct.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正し、パイプラインの最終出力（レポートの元データ）を正常化。</span></li>
-              <li><span lang="en">Correct refreshes: fixed standard-cost reloads at fiscal-year rollover (<span class="num">12.3M</span> rows), month-to-month inventory carry-forward and SAP unit conversions, and added SQL regression cases.</span><span lang="ja">再計算処理の正確性：年度切替時の標準原価再ロード（<span class="num">約1,230万行</span>）、月次在庫の繰越計算、SAPの数量単位換算を修正し、SQL回帰テストも整備。</span></li>
             </ul>
+            <details>
+              <summary>
+                <span><span lang="en">More from Ubicom</span><span lang="ja">Ubicomのその他の実績</span> <span class="meta"><span lang="en">2 points</span><span lang="ja">2件</span></span></span>
+                <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+              </summary>
+              <ul class="list">
+                  <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views, so the pipeline’s final output, the data the reports are built on, comes out correct.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正し、パイプラインの最終出力（レポートの元データ）を正常化。</span></li>
+                  <li><span lang="en">Correct refreshes: fixed standard-cost reloads at fiscal-year rollover (<span class="num">12.3M</span> rows), month-to-month inventory carry-forward and SAP unit conversions, and added SQL regression cases.</span><span lang="ja">再計算処理の正確性：年度切替時の標準原価再ロード（<span class="num">約1,230万行</span>）、月次在庫の繰越計算、SAPの数量単位換算を修正し、SQL回帰テストも整備。</span></li>
+              </ul>
+            </details>
           </div>
         </article>
 
@@ -254,9 +262,17 @@
               <li><span lang="en">Started the Node.js → Go migration on my own initiative. It led to my becoming Tech Lead of Orakl Network <span class="num">3–4 months</span> after joining. <a href="stories.html#go-migration">Read the migration story</a></span><span lang="ja">Orakl NetworkのNode.js→Go移行を自ら主導。この取り組みが評価され、入社<span class="num">3〜4か月</span>でテックリードに就任。<a href="stories.html#go-migration">Goへの移行の話を読む</a></span></li>
               <li><span lang="en">Made <span class="num">890</span> commits to the open-source Orakl Network repository, as “Nick”. <a href="https://github.com/Bisonai/orakl/commits/master/?author=148735107%2Bnick-bisonai%40users.noreply.github.com" target="_blank" rel="noopener">See the commits</a></span><span lang="ja">オープンソースのOrakl Networkのリポジトリに、「Nick」の名前で<span class="num">890件</span>コミット。<a href="https://github.com/Bisonai/orakl/commits/master/?author=148735107%2Bnick-bisonai%40users.noreply.github.com" target="_blank" rel="noopener">コミットを見る</a></span></li>
               <li><span lang="en">As Tech Lead of a <span class="num">3</span>-person team (including me), set the technical direction, made the design decisions and reviewed the team’s pull requests, while spending about <span class="num">70%</span> of my time on development.</span><span lang="ja">自身を含む<span class="num">3名</span>のチームのテックリードとして、技術方針と設計を決め、Pull Requestをレビュー。業務の<span class="num">約7割</span>は開発に充当。</span></li>
-              <li><span lang="en">Split the work into tasks of roughly <span class="num">600</span> changed lines and shared them out, so that each member also got to know the product better. Managed delivery and reported resource usage and traffic.</span><span lang="ja">コード変更<span class="num">600行</span>程度を目安に作業をタスクへ分割して配分し、メンバーがプロダクトへの理解を深められるよう支援。進行管理と、リソース使用量・トラフィックの報告も担当。</span></li>
-              <li><span lang="en">Led client meetings every two weeks for technical negotiation and reviews.</span><span lang="ja">隔週の顧客ミーティングで、技術折衝とレビューを主導。</span></li>
             </ul>
+            <details>
+              <summary>
+                <span><span lang="en">More from Bisonai</span><span lang="ja">Bisonaiのその他の実績</span> <span class="meta"><span lang="en">2 points</span><span lang="ja">2件</span></span></span>
+                <svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+              </summary>
+              <ul class="list">
+                  <li><span lang="en">Split the work into tasks of roughly <span class="num">600</span> changed lines and shared them out, so that each member also got to know the product better. Managed delivery and reported resource usage and traffic.</span><span lang="ja">コード変更<span class="num">600行</span>程度を目安に作業をタスクへ分割して配分し、メンバーがプロダクトへの理解を深められるよう支援。進行管理と、リソース使用量・トラフィックの報告も担当。</span></li>
+                  <li><span lang="en">Led client meetings every two weeks for technical negotiation and reviews.</span><span lang="ja">隔週の顧客ミーティングで、技術折衝とレビューを主導。</span></li>
+              </ul>
+            </details>
             <div class="job-links">
               <a href="https://github.com/Bisonai/orakl" target="_blank" rel="noopener"><span lang="en">Orakl Network on GitHub</span><span lang="ja">Orakl Network（GitHub）</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
               <a href="https://datamaxiplus.com/" target="_blank" rel="noopener">Datamaxi+<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
@@ -608,7 +624,7 @@
 </footer>
 
 <!-- onerror: if a file does not arrive, show the page as it is without JavaScript -->
-<script src="site.js?v=c93e6fd7" onerror="document.documentElement.classList.remove('js')"></script>
-<script src="index.js?v=b26ae6db" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="site.js?v=51e7bf3c" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="index.js?v=c1f7088d" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

@@ -35,8 +35,15 @@
     });
   })();
 </script>
-<link rel="stylesheet" href="site.css?v=f2ebb15f">
-<link rel="stylesheet" href="stories.css?v=2a4e8a90">
+<script>
+  // A link to one story: paint once stories.js has gone there, so the number from index.html has a place to land (see site.css)
+  if (location.hash) (function (e) {
+    e.rel = 'expect'; e.href = '#end'; e.setAttribute('blocking', 'render');
+    document.head.appendChild(e);
+  })(document.createElement('link'));
+</script>
+<link rel="stylesheet" href="site.css?v=c89a7d1c">
+<link rel="stylesheet" href="stories.css?v=70567aad">
 </head>
 <body>
 
@@ -432,8 +439,8 @@
       <div class="part">
         <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
         <div class="part-body">
-          <p lang="en">The same API came down from about 5 seconds to 700–800 ms, roughly 85% less. That is the effect of all the steps together. What remains is mostly the work itself: the dataset is large, and even split into parts it still has to be filtered, converted and sorted.</p>
-          <p lang="ja">同じAPIの応答時間は、約5秒から700〜800msになりました。約85%の短縮で、すべての改善を合わせた効果です。残りの時間の多くは、処理そのものにかかっています。データ量が大きく、区画に分けても、絞り込み・換算・並べ替えは必要だからです。</p>
+          <p lang="en">The same API came down from about 5 seconds to <span class="nb">700–800 ms</span>, roughly 85% less. That is the effect of all the steps together. What remains is mostly the work itself: the dataset is large, and even split into parts it still has to be filtered, converted and sorted.</p>
+          <p lang="ja">同じAPIの応答時間は、約5秒から<span class="nb">700〜800ms</span>になりました。約85%の短縮で、すべての改善を合わせた効果です。残りの時間の多くは、処理そのものにかかっています。データ量が大きく、区画に分けても、絞り込み・換算・並べ替えは必要だからです。</p>
         </div>
       </div>
     </div>
@@ -442,13 +449,24 @@
 </main>
 
 <footer data-ground>
-  <a href="./"><span lang="en">Back to profile</span><span lang="ja">プロフィールに戻る</span></a>
-  <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a><a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
-  <a href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
+  <canvas id="sign" aria-hidden="true"></canvas>
+  <div>
+    <h2><span lang="en">Let’s talk</span><span lang="ja">お気軽に<wbr>ご連絡ください</span></h2>
+    <p><span lang="en">I’m open to new opportunities as a Tech Lead or backend engineer, hybrid or remote.</span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新たな機会を探しています（ハイブリッド・リモートどちらも可）。</span></p>
+    <div class="btns">
+      <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
+      <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+      <a lang="ja" href="resource/shokumukeirekisho_ParkChangho.pdf" target="_blank" rel="noopener">職務経歴書（PDF）</a>
+      <a href="https://github.com/rikiisworking" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/changho-park-25b0b8225/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="./"><span lang="en">Back to profile</span><span lang="ja">プロフィールに戻る</span></a>
+    </div>
+  </div>
 </footer>
 
 <!-- onerror: if a file does not arrive, show the page as it is without JavaScript -->
-<script src="site.js?v=c93e6fd7" onerror="document.documentElement.classList.remove('js')"></script>
-<script src="stories.js?v=255a5252" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="site.js?v=51e7bf3c" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="stories.js?v=7b538042" onerror="document.documentElement.classList.remove('js')"></script>
+<div id="end"></div>
 </body>
 </html>

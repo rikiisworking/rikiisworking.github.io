@@ -76,8 +76,8 @@
   function nodes(B) {
     var x = [B.x + B.w * .25, B.x + B.w * .75], r = Math.min(B.w * .25, B.h * .3), y = [B.y + B.h * .35, B.y + B.h * .65];
     if (narrow) r = Math.min(B.w * .25, (B.h * .35 - 20) / 1.08);   // 20: room for the names
-    var flat = narrow && r < B.w * .22;   // too low for the diagonal: side by side, names above
-    if (flat) { r = Math.min(B.w * .22, (B.h - 22) * .46); y[0] = y[1] = B.y + B.h - r * 1.08; }
+    var level = Math.min(B.w * .22, (B.h - 22) * .46), flat = narrow ? r < B.w * .22 : level > r;   // too low for the diagonal: side by side, names above
+    if (flat) { r = level; y[0] = y[1] = narrow ? B.y + B.h - r * 1.08 : B.y + 11 + B.h / 2; }
     return { r: r, x: x, y: y, flat: flat };
   }
   function movePair(k) {
@@ -101,7 +101,7 @@
       o[0] = mix(from, (narrow ? W * .6 : W * .74) + Math.sin(u * 5 + t * .35) * (narrow ? 12 : 46) * k, k) + sway + (b + c - 1) * width;
       o[1] = narrow ? B.y - 14 + u * (B.h + 10) : H * 1.06 * u - H * .03;
       o[2] = lane % 5 === 2 ? 1 : 0;
-      o[3] = mix(2.2, 4.6, c * c) * (narrow ? .8 * (1 - ease(.9, 1, u)) : 1);
+      o[3] = mix(2.2, 4.6, c * c) * B.grain * (narrow ? .8 * (1 - ease(.9, 1, u)) : 1);
     } },
     // One dot per millisecond
     impact: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i, t, B) {
@@ -113,14 +113,15 @@
     // The pipeline: sources, collectors, processing, one bus, delivery
     architecture: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t, B) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], u = (a + t * (.03 + .012 * b)) % 1;
-      var x0 = narrow ? W * .38 : B.x + B.w * .29, w = B.x + B.w - x0, bus = x0 + w * c;
+      var x0 = narrow ? W * .38 : B.y, w = narrow ? B.x + B.w - x0 : B.h, bus = x0 + w * c;   // across the stream: x on phones, where it falls; y on wide screens, where it runs from edge to edge
       var collector = x0 + w * (i % 5 + .5) / 5 + (c - .5) * w * .045, merged = x0 + w / 2 + (c - .5) * w * .11, y = u * 4;
       o[0] = y < 1 ? mix(x0 + w * (i % 15 + .5) / 15 + (c - .5) * 4, collector, ease(.15, .85, y))
         : y < 2 ? mix(collector, merged, ease(.2, .95, y - 1))
         : y < 3 ? mix(merged, bus, ease(.25, .95, y - 2))
         : mix(bus, x0 + w * (i % 9 + .5) / 9 + (b - .5) * 5, ease(.1, .85, y - 3));
-      o[1] = B.y + B.h * u; o[2] = 0; o[3] = narrow ? 2.2 : 3.1;
-      if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); o[1] = B.y + B.h * (.75 + (b - .5) * .012); o[2] = 1; }
+      o[2] = 0; o[3] = (narrow ? 2.2 : 3.1) * B.grain;
+      if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); u = .75 + (b - .5) * (narrow ? .012 : .006); o[2] = 1; }
+      if (narrow) o[1] = B.y + B.h * u; else { o[1] = o[0]; o[0] = B.w * u; }
     } },
     // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader and bring it back
     interval: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t, B) {
@@ -130,13 +131,13 @@
         var bow = (back ? 1 : -1) * B.h * .17 * Math.sin(u * Math.PI);
         o[0] = mix(n.x[0], n.x[1], u) + (b - .5) * 7;
         o[1] = mix(n.y[0], n.y[1], u) + bow + (c - .5) * 7;
-        o[2] = 1; o[3] = 2.8;
+        o[2] = 1; o[3] = 2.8 * B.grain;
         var gone = Math.max(PAIR.off[0], PAIR.off[1]);
         if (gone > 0) {   // one node stopped: the other keeps sending prices out
           var live = PAIR.off[0] > PAIR.off[1] ? 1 : 0, out = (a + t * .4) % 1, far = n.r * (1.05 + out * (n.flat ? .35 : narrow ? .2 : .5));
           var way = (live && !n.flat ? -1 : 1) * 1.571 + (b - .5) * 4.2;   // every way except over the node's name
           o[0] = mix(o[0], n.x[live] + Math.cos(way) * far, gone); o[1] = mix(o[1], n.y[live] + Math.sin(way) * far, gone);
-          o[3] = mix(2.8, 3.2 * (1 - out), gone);
+          o[3] = mix(2.8, 3.2 * (1 - out), gone) * B.grain;
         }
         return;
       }
@@ -148,7 +149,7 @@
         x = mix(x, (2 * a - 1) * half, off); y = mix(y, low, off);
       }
       o[0] = n.x[k] + x; o[1] = n.y[k] + y;
-      o[2] = ring ? PAIR.lead[k] : 0; o[3] = (narrow ? 2 : 3) * (1 - .4 * off);
+      o[2] = ring ? PAIR.lead[k] : 0; o[3] = (narrow ? 2 : 3) * B.grain * (1 - .4 * off);
     } },
     // Career: one layer per job
     career: { dot: '#4A9AB0', lit: '#E0442A', moves: false, place: function (i, t, B) {
@@ -166,7 +167,7 @@
       var p = glyph[i % glyph.length] || [.5, .5], s = Math.min(B.w, B.h * 1.05), w = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * s * .006;
       o[0] = B.x + (B.w - s) / 2 + p[0] * s + (R[i * 4] - .5) * 4 + w;
       o[1] = B.y + (B.h - s) / 2 + p[1] * s + (R[i * 4 + 1] - .5) * 4 + w;
-      o[2] = i % 11 === 0 ? 1 : 0; o[3] = narrow ? 2.4 : 4;
+      o[2] = i % 11 === 0 ? 1 : 0; o[3] = (narrow ? 2.4 : 4) * B.grain;
     } }
   };
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); }
@@ -183,7 +184,15 @@
     LABELS.push({ scene: scene, x: x, y: y, el: el, dx: '0', dy: centre ? '-50%' : '0' });
     return LABELS[LABELS.length - 1];
   }
-  $$('.flow li').forEach(function (li, k) { label(IDX.architecture, 0, k / 4, '<b>' + li.querySelector('b').innerHTML + '</b>' + li.querySelector('span:not([lang])').innerHTML, true); });
+  $$('.flow li').forEach(function (li, k) {
+    var l = label(IDX.architecture, 0, 0, '<b>' + li.querySelector('b').innerHTML + '</b>' + li.querySelector('span:not([lang])').innerHTML);
+    l.at = function () {   // left of the stream on phones; above it on wide screens, the first and last in line with the text
+      var B = BOXES[IDX.architecture], side = k === 0 ? 0 : k === 4 ? 1 : k === 3 && W < 1000 ? .85 : .5;   // .85: the last two names would touch
+      l.dx = narrow ? '0' : -100 * side + '%'; l.dy = narrow ? '-50%' : '-100%';
+      l.el.style.textAlign = narrow ? '' : side === 0 ? 'left' : side === .5 ? 'center' : 'right';
+      return narrow ? [B.x, B.y + k / 4 * B.h] : [k === 0 ? B.edge : k === 4 ? W - B.edge : W * k / 4, B.y - 14];
+    };
+  });
   JOBS.forEach(function (j) {
     var l = label(IDX.career, 0, 0, j.name);
     j.label = l.el; l.el.classList.add('job-name'); l.dy = '-100%';
@@ -217,19 +226,6 @@
   }
   $$('[data-try]').forEach(function (b) { b.addEventListener('click', function () { setPair(b.dataset.try); }); });
 
-  // ----- The @ sign of Contact, read from the font as points -----
-  function readGlyph() {
-    var c = document.createElement('canvas'), n = 220, g = c.getContext('2d', { willReadFrequently: true });
-    c.width = c.height = n;
-    g.font = '800 215px Onest, sans-serif'; g.textAlign = 'center';
-    var m = g.measureText('@');
-    g.fillText('@', n / 2, n / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-    var data = g.getImageData(0, 0, n, n).data, pts = [];
-    for (var i = 0; i < n * n; i++) if (data[i * 4 + 3] > 128) pts.push([(i % n) / n, Math.floor(i / n) / n]);
-    for (var k = pts.length - 1; k > 0; k--) { var j = Math.floor(R[k % R.length] * (k + 1)), s = pts[k]; pts[k] = pts[j]; pts[j] = s; }
-    glyph = pts;
-  }
-
   // ----- WebGL: draws the points, nothing else. Without it the page is simply text on colour -----
   var gl = canvas.getContext('webgl', { antialias: false, depth: false }), uniform = {}, buf = new Float32Array(N * 4);
   function setupGL() {
@@ -260,8 +256,11 @@
   // Where the text of a scene is now
   function textBox(scene) {
     if (scene === career) return plain(career.querySelector('.p').getBoundingClientRect());   // measuring its text would lay out the closed lists too, and drop a frame
-    var r = document.createRange(); r.selectNodeContents(scene.firstElementChild); return plain(r.getBoundingClientRect());
+    return contentBox(scene.firstElementChild);
   }
+  function contentBox(el) { var r = document.createRange(); r.selectNodeContents(el); return plain(r.getBoundingClientRect()); }
+  // The same, in the pieces that dots must keep clear of: the pipeline runs between its title and its text
+  function textBoxes(scene) { return scene.id === 'architecture' ? $$('h2, .p > p', scene).map(contentBox) : [textBox(scene)]; }
   function outside(r, x, y) { return Math.max(r.left - x, x - r.right, r.top - y, y - r.bottom); }   // distance to a box, negative inside it
   var CLEAR = 26;   // empty space kept around the text, in px
   // Fill box B with n cells, row by row and as large as fits, leaving the holes empty
@@ -292,6 +291,13 @@
       BOXES[IDX.impact].h = BOXES[IDX.after].h = Math.min(BOXES[IDX.impact].h, BOXES[IDX.after].h);   // the same dots stay in place from ~5 s to -85%
       root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
     }
+    if (!narrow) {   // two scenes leave the two columns: their text says how much room is left
+      var inside = function (s, q) { var r = s.querySelector(q).getBoundingClientRect(), top = s.firstElementChild.getBoundingClientRect().top; return { left: r.left, top: r.top - top, bottom: r.bottom - top }; };
+      var flow = scenes[IDX.architecture], title = inside(flow, 'h2'), low = inside(flow, 'h2 ~ p').top, from = title.bottom + 90;   // 90: room for the labels
+      BOXES[IDX.architecture] = { x: 0, y: from, w: W, h: Math.max(90, low - 40 - from), edge: title.left };
+      var under400 = inside(scenes[IDX.interval], '.big').bottom + H * .02;
+      BOXES[IDX.interval].y = under400; BOXES[IDX.interval].h = Math.max(120, H * .94 - under400);
+    }
     pair = nodes(BOXES[IDX.interval]);
     var holes = [], examHoles = [];
     if (!narrow) {   // ~5 s fills the whole window around its text, so the fall to -85% empties it
@@ -304,6 +310,7 @@
       };
       holes = [hole(scenes[IDX.impact]), hole(scenes[IDX.after]), plain(motionBtn.getBoundingClientRect())]; examHoles = [hole(scenes[IDX.ai])];
     }
+    BOXES.forEach(function (B) { B.grain = Math.max(1, Math.sqrt(B.w * B.h) / (narrow ? 375 : 675)); });   // dots grow with the picture: the sizes above suit a phone and a 1440 x 900 window
     ms = layCells(BOXES[IDX.impact], holes, N); points = layCells(BOXES[IDX.ai], examHoles, 1000);
     redraw();
   }
@@ -342,6 +349,7 @@
 
   // ----- Frame -----
   var cur = 0, last = 0, queued = false, resting = false;
+  var age = 0, OPENING = 1.5;   // seconds since the page opened on the hero; until OPENING the dots gather into the 15 streams
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function covered() {   // the solid bands hide the whole stage
     return bands.length && bands[0].getBoundingClientRect().top <= 0 && bands[bands.length - 1].getBoundingClientRect().bottom >= H;
@@ -355,6 +363,7 @@
     cur = calmNow || Math.abs(goal - cur) > 1.6 || Math.max(goal, cur) > scenes.length - 2 ? goal : cur + (goal - cur) * Math.min(1, dt * 7);
     if (Math.abs(goal - cur) < .001) cur = goal;   // the last scene lies behind the bands: no flight to it or back
     var a = Math.min(scenes.length - 1, Math.floor(cur)), b = Math.min(scenes.length - 1, a + 1), f = cur - a;
+    age = calmNow || a !== IDX.top ? OPENING : Math.min(OPENING, age + dt);   // whoever starts elsewhere or stops the motion has seen enough
 
     opening = false;
     if (a === IDX.career || b === IDX.career) {   // the job at reading height is highlighted, in the text and in the dots
@@ -371,15 +380,18 @@
     // Colours belong to the ground under a dot: above the edge of the next scene, or below it
     var tops = scenes.map(function (s) { return s.getBoundingClientRect().top; }), up = 0;
     tops.forEach(function (y, i) { if (y <= 0) up = i; });
-    // On phones the text of the last scene covers the top, so the dots come up with the next one. #after keeps the dots of #impact in place
+    // On phones the text of the last scene covers the top, so the dots come up with the next one. #after keeps the dots of #impact in place.
+    // On wide screens the two scenes with their picture under a title move it with their text, in and out
     // The exam score scrolls away with its text
-    var rise = function (k) { return k === IDX.ai && tops[IDX.ai] < 0 ? tops[IDX.ai] : narrow && k !== IDX.after ? Math.max(0, tops[k]) : 0; }, riseA = rise(a), riseB = rise(b);
+    var rise = function (k) { return k === IDX.ai && tops[IDX.ai] < 0 ? tops[IDX.ai] 
+      : narrow ? (k !== IDX.after ? Math.max(0, tops[k]) : 0)
+      : k === IDX.architecture || k === IDX.interval ? scenes[k].firstElementChild.getBoundingClientRect().top : 0; }, riseA = rise(a), riseB = rise(b);
     var down = Math.min(scenes.length - 1, up + 1), edge = down > up ? tops[down] : H;
     updateNav();
 
     movePair(calmNow ? 1 : Math.min(1, dt * 6));
     if (gl && !hidden) {
-      var texts = !narrow && (a < IDX.architecture || a === IDX.ai || b === IDX.ai && f > 0) ? [textBox(scenes[a]), textBox(scenes[b])] : [];   // around the full-window scenes, dots shrink away where text passes
+      var texts = !narrow && (a < IDX.architecture || a === IDX.ai || b === IDX.ai && f > 0) ? textBoxes(scenes[a]).concat(textBoxes(scenes[b])) : [];   // around the full-window scenes, dots shrink away where text passes
       [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-(time % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
         var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
@@ -392,7 +404,12 @@
           y = mix(y, o[1], a === IDX.impact ? m * m : m) + BEND[i * 2 + 1] * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
         }
-        for (var k = 0; k < texts.length; k++) s *= 1 - (1 - ease(4, CLEAR, outside(texts[k], x, y))) * (a ? 1 : Math.min(1, m * 6));   // the hero's own streams may touch the name
+        var loose = 0;
+        if (age < OPENING) {   // scattered over the window first, then every dot falls into place at its own moment
+          loose = Math.pow(1 - clamp(age / OPENING * 1.5 - R[n + 3] * .5), 3);
+          x = mix(x, R[n + 1] * W, loose); y = mix(y, (R[n + 2] * 1.2 - .2) * H, loose);
+        }
+        for (var k = 0; k < texts.length; k++) s *= 1 - (1 - ease(4, CLEAR, outside(texts[k], x, y))) * (a ? 1 : Math.min(1, Math.max(m, loose) * 6));   // the hero's own streams may touch the name
         if (texts.length && s < 1) x = -99;   // the shader draws nothing smaller than 1.5 px
         buf[n] = x; buf[n + 1] = y; buf[n + 2] = h; buf[n + 3] = s;
       }
@@ -434,13 +451,19 @@
   career.addEventListener('pointerleave', function () { hover(); });
   addEventListener('scroll', function () { hover(); }, { passive: true });   // the layers move under a pointer that stands still
 
+  // ----- To a story: the number beside the link travels to the cover (see site.css) -----
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href^="stories.html#"]'); if (!link) return;
+    $$('.big').forEach(function (big) { big.style.viewTransitionName = link.closest('.scene').contains(big) ? 'number' : ''; });
+  });
+
   // ----- Start -----
   addEventListener('scroll', redraw, { passive: true });
   addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(redraw).observe(document.body);   // opening a list moves the scenes without a scroll
   if (gl) root.classList.add('dots');
   setPair('ok');
-  setupGL(); resize(); readGlyph(); cur = position();
+  setupGL(); resize(); glyph = site.glyph(); cur = position();
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', resize);   // text heights change with the font
-  if (document.fonts) document.fonts.load('800 215px Onest').then(function () { readGlyph(); resize(); }).catch(function () {});
+  if (document.fonts) document.fonts.load('800 215px Onest').then(function () { glyph = site.glyph(); resize(); }).catch(function () {});
 })();

@@ -14,6 +14,20 @@ var site = (function () {
     return list;
   }
 
+  // The @ sign of the contact scenes, read from the font: points from 0 to 1, in mixed order
+  function glyph() {
+    var c = document.createElement('canvas'), n = 220, g = c.getContext('2d', { willReadFrequently: true });
+    c.width = c.height = n;
+    g.font = '800 215px Onest, sans-serif'; g.textAlign = 'center';
+    var m = g.measureText('@');
+    g.fillText('@', n / 2, n / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    var data = g.getImageData(0, 0, n, n).data, pts = [];
+    for (var i = 0; i < n * n; i++) if (data[i * 4 + 3] > 128) pts.push([(i % n) / n, Math.floor(i / n) / n]);
+    var R = random(pts.length);
+    for (var k = pts.length - 1; k > 0; k--) { var j = Math.floor(R[k] * (k + 1)), s = pts[k]; pts[k] = pts[j]; pts[j] = s; }
+    return pts;
+  }
+
   // Motion stops for the OS setting "reduce motion" and for the pause button
   var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = false;
   try { paused = localStorage.getItem('motion') === 'off'; } catch (e) {}
@@ -52,7 +66,15 @@ var site = (function () {
       redraw();
     });
     calm.addEventListener('change', redraw);
+
+    // Scrolling down folds the links of the phone nav away, scrolling up brings them back
+    var nav = document.getElementById('nav'), from = scrollY;
+    addEventListener('scroll', function () {
+      if (Math.abs(scrollY - from) < 8) return;
+      nav.classList.toggle('folded', scrollY > from && scrollY > 120);
+      from = scrollY;
+    }, { passive: true });
   }
 
-  return { $$: $$, clamp: clamp, mix: mix, ease: ease, random: random, isStill: isStill, start: start };
+  return { $$: $$, clamp: clamp, mix: mix, ease: ease, random: random, glyph: glyph, isStill: isStill, start: start };
 })();
