@@ -15,7 +15,7 @@ SOURCE = "https://github.com/google/fonts/raw/main/ofl/ibmplexsansjp/IBMPlexSans
 WEIGHTS = {400: "Regular", 500: "Medium", 700: "Bold"}
 
 # Every character on the pages that is not plain ASCII, plus all kana, so only a new kanji needs a rebuild
-text = "".join((ROOT / page).read_text(encoding="utf-8") for page in ("index.html", "stories.html"))
+text = "".join((ROOT / page).read_text(encoding="utf-8") for page in ("index.html", "index.js", "stories.html", "stories.js"))
 wanted = {ord(c) for c in text if ord(c) > 0x7F} | set(range(0x3041, 0x3100)) | {ord(c) for c in "　、。「」（）・ー〜！？"}
 
 CACHE.mkdir(exist_ok=True)

@@ -4,17 +4,17 @@
 
 - Run `python3 tools/check.py` after every edit. It must print "All good".
 - It cannot see layout. After a change to CSS or a script, look at the page in both languages, at desktop and phone width, with the dots moving and paused, and in print.
-- Find the part you need before reading: `index.html` and `stories.html` are each a `<style>`, then the text, then one `<script>`. Search for the section id, or for `// -----` and `// =====` in the script.
+- Open only the file you need: text in `index.html` / `stories.html`, look in the `.css`, behaviour in the `.js` of the same name. In the `.html`, search for the section id; in the `.js`, for `// -----` and `// =====`.
 - No framework, no build step, no dependencies. The page says so in public.
 - Never run a formatter on the HTML: spaces and line breaks between inline tags show up in the text.
-- `index.html` and `stories.html` each have their own copy of the language boot script, `setLang()`, the pause button, the nav and the `@font-face` rules. Change both.
+- The two pages each have their own copy of the nav and the language boot script (`.html`; the script must stay inline, it runs before the first paint), of `setLang()` and the pause button (`.js`), and of the `@font-face` rules (`.css`). Change both.
 
 ## Facts are repeated
 
 Before changing a number, a date, a job title or who did what, search for it in both languages (`700–800 ms` and `700〜800ms`) and in every place:
 
-- `index.html`: text, `<meta>` tags, the JSON-LD block, constants in the script
-- `stories.html`: hero, cover, text, `<meta>` tags, constants in `DRAW`
+- `index.html`: text, `<meta>` tags, the JSON-LD block; `index.js`: constants and `SAY`
+- `stories.html`: hero, cover, text, `<meta>` tags; `stories.js`: constants in `DRAW`
 - `ja/index.html`, `ja/stories.html`: preview text
 - `tools/og.html`, then rebuild `og.png`
 - `resource/*.pdf`: made outside this repo, so tell the user what no longer matches

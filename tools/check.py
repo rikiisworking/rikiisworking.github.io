@@ -4,8 +4,10 @@
 - text, aria-label or title in one language only
 - links to a file or #section that does not exist
 - a kanji that is not in fonts/jp-*.woff2
-- a <section data-scene> without a row in SCENES (index.html), or the other way round
+- a <section data-scene> without a row in SCENES (index.js), or the other way round
+- a changed .css or .js whose ?v= is still the old one: visitors could get the new page with the old file
 """
+import hashlib
 import pathlib
 import re
 import sys
@@ -74,28 +76,33 @@ for page in pages.values():
         if re.match(r"[a-z]+:", link):
             continue   # another site, or mailto:
         path, _, anchor = link.partition("#")
-        path = unquote(path.partition("?")[0])
+        path, _, query = path.partition("?")
+        path = unquote(path)
         target = ROOT / path.lstrip("/") if path.startswith("/") else (ROOT / page.name).parent / path if path else ROOT / page.name
         target = (target / "index.html" if target.is_dir() else target).resolve()
         if not target.exists():
             page.problem(line, f"no such file: {link}")
         elif anchor and target.suffix == ".html" and anchor not in pages[target.relative_to(ROOT).as_posix()].ids:
             page.problem(line, f"no such id: {link}")
+        elif target.suffix in (".css", ".js"):
+            version = "v=" + hashlib.sha256(target.read_text(encoding="utf-8").encode()).hexdigest()[:8]
+            if query != version:
+                page.problem(line, f"{target.name} has changed, link to {path}?{version}")
 
 covered = set((ROOT / "tools/font-chars.txt").read_text(encoding="utf-8"))
-for name in BILINGUAL:
+for name in (*BILINGUAL, "index.js", "stories.js"):
     for number, line in enumerate((ROOT / name).read_text(encoding="utf-8").splitlines(), 1):
         missing = {c for c in line if ord(c) >= 0x2E80} - covered   # from here on: Japanese, which Onest does not have
         if missing:
             problems.append(f'{name}:{number}: not in the Japanese font: {"".join(sorted(missing))} (run tools/make-fonts.py, see README)')
 
-source = (ROOT / "index.html").read_text(encoding="utf-8")
+source = (ROOT / "index.js").read_text(encoding="utf-8")
 table = re.search(r"^  var SCENES = \{\n(.*?)^  \};", source, re.S | re.M)
 rows = re.findall(r"^    (\w+): \{", table[1], re.M) if table else []
 if sorted(rows) != sorted(map(str, pages["index.html"].scenes)):
-    problems.append(f'index.html: sections with data-scene are {pages["index.html"].scenes}, but the rows of SCENES are {rows}')
+    problems.append(f'index.js: the rows of SCENES are {rows}, but the sections with data-scene are {pages["index.html"].scenes}')
 for name in sorted(set(re.findall(r"\bIDX\.(\w+)", source)) - set(rows)):
-    problems.append(f"index.html: IDX.{name} is not a scene")
+    problems.append(f"index.js: IDX.{name} is not a scene")
 
 print("\n".join(problems) or "All good")
 sys.exit(bool(problems))
