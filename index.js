@@ -46,7 +46,7 @@
   for (var i = 0; i < N; i++) { BEND[i * 2] = Math.cos(R[i * 4] * 6.2832); BEND[i * 2 + 1] = Math.sin(R[i * 4] * 6.2832); }
 
 
-  // Career: each job gets a share of the dots in proportion to its months
+  // ----- Career layers: each job gets a share of the dots in proportion to its months -----
   var jobOf = new Uint8Array(N), allMonths = JOBS.reduce(function (s, j) { return s + j.n; }, 0);
   (function () {
     var dot = 0, sum = 0;
@@ -65,12 +65,13 @@
     });
   }
 
-  var W, H, dpr, narrow, B, BOXES, ms, points,   // ms and points: where the 5,000 milliseconds and the 1,000 exam points go, and their spacing; B: the box the current scene draws in
+  // ----- State: set by resize() and frame(), read by the scenes -----
+  var W, H, dpr, narrow, BOXES, ms, points,   // ms and points: where the 5,000 milliseconds and the 1,000 exam points go, and their spacing; BOXES: the box each scene draws in
      glyph = [], time = 0,
      beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and isStill(): looked up once, not once per dot
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
-  // The two nodes: what the visitor chose, and how far the dots have moved towards it (0-1)
+  // ----- The two nodes: what the visitor chose, and how far the dots have moved towards it (0-1) -----
   var PAIR = { mode: 'ok', leader: 0, stopped: -1, off: [0, 0], lead: [1, 0] };
   function nodes(B) {
     var x = [B.x + B.w * .25, B.x + B.w * .75], r = Math.min(B.w * .25, B.h * .3), y = [B.y + B.h * .35, B.y + B.h * .65];
@@ -87,11 +88,12 @@
   }
   function settle(v, goal, k) { v += (goal - v) * k; return Math.abs(goal - v) < .002 ? goal : v; }
 
+  // ----- Scenes -----
   // One row per scene, under the id of its <section>. dot and lit: the colours of a dot and of a highlighted one.
-  // moves: false lets the page stop drawing there until the visitor scrolls. place: puts dot i at time t into o
+  // moves: false lets the page stop drawing there until the visitor scrolls. place: puts dot i at time t into o, inside box B
   var SCENES = {
     // 15 streams fall and merge into one
-    top: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t) {
+    top: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t, B) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], lane = i % 15, u = (a + t * (.035 + .03 * b)) % 1;
       var from = narrow ? W * (lane + .5) / 15 : W * mix(.40, 1, lane / 14), k = ease(.16, .72, u);
       var sway = Math.sin(u * 7 + lane * .8 + t * .5) * (narrow ? 9 : 22) * (1 - k);
@@ -102,14 +104,14 @@
       o[3] = mix(2.2, 4.6, c * c) * (narrow ? .8 * (1 - ease(.9, 1, u)) : 1);
     } },
     // One dot per millisecond
-    impact: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i) {
+    impact: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i, t, B) {
       var c = ms.at[i] || [0, 0];
       o[0] = c[0]; o[1] = c[1]; o[2] = 0; o[3] = ms.step * .62;
     } },
     // 750 stay, the rest fall out of the page
-    after: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i, t) { SCENES.impact.place(i); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; } },
+    after: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i, t, B) { SCENES.impact.place(i, t, B); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; } },
     // The pipeline: sources, collectors, processing, one bus, delivery
-    architecture: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t) {
+    architecture: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t, B) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], u = (a + t * (.03 + .012 * b)) % 1;
       var x0 = narrow ? W * .38 : B.x + B.w * .29, w = B.x + B.w - x0, bus = x0 + w * c;
       var collector = x0 + w * (i % 5 + .5) / 5 + (c - .5) * w * .045, merged = x0 + w / 2 + (c - .5) * w * .11, y = u * 4;
@@ -121,7 +123,7 @@
       if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); o[1] = B.y + B.h * (.75 + (b - .5) * .012); o[2] = 1; }
     } },
     // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader and bring it back
-    interval: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t) {
+    interval: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t, B) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], k = i % 2, n = pair;
       if (i % 6 === 0) {   // the exchange between them
         var back = i % 12 === 0, u = (a + t * .32) % 1; if (back) u = 1 - u;
@@ -149,18 +151,18 @@
       o[2] = ring ? PAIR.lead[k] : 0; o[3] = (narrow ? 2 : 3) * (1 - .4 * off);
     } },
     // Career: one layer per job
-    career: { dot: '#4A9AB0', lit: '#E0442A', moves: false, place: function (i) {
+    career: { dot: '#4A9AB0', lit: '#E0442A', moves: false, place: function (i, t, B) {
       var j = JOBS[jobOf[i]], n = i - j.first;
       o[0] = B.x + (n % layers.cols + .5) * layers.gap; o[1] = j.y + (Math.floor(n / layers.cols) + .5) * j.step;
       o[2] = j.act; o[3] = layers.gap * (.66 + .2 * j.act);
     } },
     // 832 of 1,000 points. Five dots lie on each point, so all of them have a place
-    ai: { dot: '#59D3EE', lit: '#FFD93B', moves: false, place: function (i) {
+    ai: { dot: '#59D3EE', lit: '#FFD93B', moves: false, place: function (i, t, B) {
       var k = i % 1000, c = points.at[k] || [0, 0];
       o[0] = c[0]; o[1] = c[1]; o[2] = k < 832 ? 1 : 0; o[3] = points.step * (k < 832 ? .62 : .16);
     } },
     // Contact: an @ sign
-    contact: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t) {
+    contact: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t, B) {
       var p = glyph[i % glyph.length] || [.5, .5], s = Math.min(B.w, B.h * 1.05), w = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * s * .006;
       o[0] = B.x + (B.w - s) / 2 + p[0] * s + (R[i * 4] - .5) * 4 + w;
       o[1] = B.y + (B.h - s) / 2 + p[1] * s + (R[i * 4 + 1] - .5) * 4 + w;
@@ -173,7 +175,7 @@
     return { place: row.place, moves: row.moves, dot: rgb(row.dot), lit: rgb(row.lit), ink: getComputedStyle(s).color };
   });
 
-  // Labels beside the dots; x and y are fractions of the stage box
+  // ----- Labels beside the dots; x and y are fractions of the stage box -----
   var LABELS = [];
   function label(scene, x, y, html, centre) {
     var el = document.createElement('div');
@@ -188,7 +190,8 @@
     l.at = function () { return [BOXES[IDX.career].x, j.y - (narrow ? 3 : 7)]; };
   });
 
-  // Node names: above A and below B, or above both on low phone screens
+  // ----- The two nodes: names and buttons -----
+  // Names: above A and below B, or above both on low phone screens
   var nodeLabels = [0, 1].map(function (k) {
     var l = label(IDX.interval, 0, 0, '', true);
     l.el.style.textAlign = 'center'; l.dx = '-50%';
@@ -214,6 +217,7 @@
   }
   $$('[data-try]').forEach(function (b) { b.addEventListener('click', function () { setPair(b.dataset.try); }); });
 
+  // ----- The @ sign of Contact, read from the font as points -----
   function readGlyph() {
     var c = document.createElement('canvas'), n = 220, g = c.getContext('2d', { willReadFrequently: true });
     c.width = c.height = n;
@@ -245,6 +249,7 @@
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
   canvas.addEventListener('webglcontextrestored', function () { setupGL(); resize(); });
 
+  // ----- Layout: where the text is, the box each scene draws in, and which scene is on screen -----
   // On phones the dots sit above the text: how high the text of a pinned scene starts, in a window S high
   function textTop(scene, S) {
     var t = scene.querySelector('.t'), foot = scene.id === 'contact' ? document.querySelector('footer').offsetHeight : 0;
@@ -378,11 +383,11 @@
       [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-(time % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
         var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
-        if (m < 1) { B = BOXES[a]; ROWS[a].place(i, time); o[1] += riseA; } else { B = BOXES[b]; ROWS[b].place(i, time); o[1] += riseB; }
+        if (m < 1) { ROWS[a].place(i, time, BOXES[a]); o[1] += riseA; } else { ROWS[b].place(i, time, BOXES[b]); o[1] += riseB; }
         var x = o[0], y = o[1], h = o[2], s = o[3];
         if (m > 0 && m < 1) {
           var bend = Math.sin(m * Math.PI) * (a === IDX.impact ? 6 : 46);
-          B = BOXES[b]; ROWS[b].place(i, time); o[1] += riseB;
+          ROWS[b].place(i, time, BOXES[b]); o[1] += riseB;
           x = mix(x, o[0], m) + BEND[i * 2] * bend;
           y = mix(y, o[1], a === IDX.impact ? m * m : m) + BEND[i * 2 + 1] * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
@@ -410,7 +415,8 @@
     if (!resting) redraw();
   }
 
-  // Career: a click on a layer goes to its job. The layers are behind the page, so the empty part of the section takes the click
+  // ----- Career clicks: a click on a layer goes to its job -----
+  // The layers are behind the page, so the empty part of the section takes the click
   var career = document.getElementById('career');
   function jobAt(e) {
     var B = BOXES[IDX.career], y = e.clientY - (narrow ? Math.max(0, career.getBoundingClientRect().top) : 0);
@@ -427,6 +433,8 @@
   career.addEventListener('pointermove', function (e) { hover(jobAt(e)); }, { passive: true });
   career.addEventListener('pointerleave', function () { hover(); });
   addEventListener('scroll', function () { hover(); }, { passive: true });   // the layers move under a pointer that stands still
+
+  // ----- Start -----
   addEventListener('scroll', redraw, { passive: true });
   addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(redraw).observe(document.body);   // opening a list moves the scenes without a scroll

@@ -214,6 +214,7 @@
     };
   })();
 
+  // ==================== Frame, layout and start ====================
   var last = 0, queued = false;
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function frame(now) {
