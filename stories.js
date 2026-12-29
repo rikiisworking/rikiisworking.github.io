@@ -256,7 +256,7 @@
     last = now;
     covers.forEach(function (c) {
       var r = c.el.getBoundingClientRect();
-      if (r.top >= innerHeight || r.bottom <= 0) return;
+      if (r.top >= innerHeight || r.bottom <= 0 || !c.w) return;   // no width: hidden in the print layout, and DRAW.follow would never end
       busy = true;
       var goal = ease(.12, .72, (innerHeight - r.top - Math.max(c.pinH, innerHeight)) / (r.height - Math.max(c.pinH, innerHeight)));
       c.k = still.matches || c.k === null ? goal : c.k + (goal - c.k) * Math.min(1, dt * 7);
