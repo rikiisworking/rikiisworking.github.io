@@ -2,18 +2,18 @@
 
 **Live site: [rikiisworking.github.io](https://rikiisworking.github.io/)**
 
-A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells four engineering stories in more detail. Each page has its text in the `.html`, its look in the `.css` and its script in the `.js` of the same name. The two pages have their own styles but share the font and colours, so change those together.
+A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells four engineering stories in more detail. Each page has its text in the `.html`, its look in the `.css` and its script in the `.js` of the same name. What both pages use (fonts, nav, language switch, pause button) is in `site.css` and `site.js`, loaded first. The colours are written in both `index.css` and `stories.css`, so change those together.
 
 ## Publish on GitHub Pages
 
 1. Create a repository named `rikiisworking.github.io`.
-2. Push `index.html`, `index.css`, `index.js`, `stories.html`, `stories.css`, `stories.js`, `404.html`, `ja/`, `fonts/`, `resource/`, `og.png`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` (and this README) to the `main` branch.
+2. Push `index.html`, `index.css`, `index.js`, `stories.html`, `stories.css`, `stories.js`, `site.css`, `site.js`, `404.html`, `ja/`, `fonts/`, `resource/`, `og.png`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png` (and this README) to the `main` branch.
 3. In the repo, open **Settings → Pages**, set Source to *Deploy from a branch*, and pick `main` / `/ (root)`.
 4. The site goes live at `https://rikiisworking.github.io/`.
 
 ## Editing
 
-- After changing a `.css` or `.js`, run `python3 tools/check.py` and copy the new `?v=` it prints into the page. Without it, a visitor could briefly get the new page with the old file.
+- After changing a `.css` or `.js`, run `python3 tools/check.py` and copy the new `?v=` it prints into the page (into both pages for `site.css` and `site.js`). Without it, a visitor could briefly get the new page with the old file.
 - Every piece of text appears twice, as `<span lang="en">…</span><span lang="ja">…</span>`. Edit both. In Japanese headings and captions, put `<wbr>` where a line may break; a phrase without one stays together.
 - **The dots.** 5,000 dots run through the page, except the solid bands (About, Stack with the languages). Each `<section data-scene>` has one row in `SCENES` in the script, under the section's `id`: `dot` and `lit` (the colours of a dot and of a highlighted one), `moves` (`false` lets the page stop drawing there, which saves battery) and `place` (where dot *i* belongs). The ground and text colours are in the CSS, as `--bg` and `--ink`. The script names scenes by id (`BOXES[IDX.ai]`, `a === IDX.ai`), never by number. To add or remove a scene, edit the section, its row, its CSS colours and `NAV_FOR` (which menu link it lights up). A few rules go by neighbour: the first scene is the hero, everything before `architecture` fills the whole window, and the last scene comes after the solid bands.
 - **The dots are the numbers.** If a number in the text changes, change the script too: `N` (5,000 dots = ~5 s in ms, and 5,000+ pairs), `AFTER` (750 = middle of 700–800 ms), and `% .4` in `frame()` (the 400 ms pulse of the two nodes). The labels beside the pipeline come from the `<ol class="flow">` list. On wide screens the ~5 s grid fills the whole window and leaves room for the text (`layCells()`), so longer text there makes the dots smaller, never fewer.

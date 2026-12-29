@@ -1,0 +1,42 @@
+/* Shared by the two pages and loaded before index.css / stories.css, which set what differs: colours, sizes, breakpoints */
+@font-face { font-family: Onest; src: url(fonts/onest.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English visitors the Japanese font files */
+a { color: inherit; text-underline-offset: 4px; }
+svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+main :is(a, summary), footer a { scroll-margin-top: 120px; }   /* tabbing backwards must not stop under the fixed nav */
+p, li { text-wrap: pretty; }
+.nb { white-space: nowrap; }
+
+/* ---------- Nav: the script gives it the colour of whatever is under it ---------- */
+.nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; padding: 9px var(--g); font-weight: 500; }
+.nav a { text-decoration: none; padding: 10px 0; white-space: nowrap; }
+.brand { font-weight: 700; }
+.nav-links { display: flex; margin-left: auto; }
+.lang { display: flex; border: 1.5px solid; border-radius: 99px; padding: 3px; }
+.lang button { font: inherit; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
+/* Pause button for the moving dots. It sits in the nav only to share its colours */
+.motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
+.motion svg { width: 18px; height: 18px; fill: currentColor; }
+.motion .tri, .motion[aria-pressed="true"] .bars, html:not(.js) .motion { display: none; }
+.motion[aria-pressed="true"] .tri { display: block; }
+.motion.off { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+
+@media screen and (max-width: 860px) {
+  .nav { flex-wrap: wrap; column-gap: 10px; padding-bottom: 0; }
+  .nav a { padding: 8px 0; }
+  .nav-links { order: 3; flex: 1 0 100%; }
+  .nav-links a { padding: 9px 0 11px; }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

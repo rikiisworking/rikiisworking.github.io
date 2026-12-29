@@ -1,33 +1,9 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
-  var TITLES = {
-    en: 'Changho Park — Backend Engineer',
-    ja: 'パク ジャンホ — バックエンドエンジニア'
-  };
-
-  // ----- Language toggle -----
-  function setLang(l, save) {
-    root.lang = l;
-    document.title = TITLES[l];
-    $$('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
-    // Accessible names and tooltips: English is the default attribute, Japanese comes from data-*-ja
-    [['aria-label', 'ariaJa', 'ariaEn', 'aria'], ['title', 'titleJa', 'titleEn', 'title']].forEach(function (a) {
-      $$('[data-' + a[3] + '-ja]').forEach(function (el) {
-        if (el.dataset[a[2]] === undefined) el.dataset[a[2]] = el.getAttribute(a[0]) || '';
-        el.setAttribute(a[0], l === 'ja' ? el.dataset[a[1]] : el.dataset[a[2]]);
-      });
-    });
-    if (save) { try { localStorage.setItem('lang', l); } catch (e) {} }
-  }
-  setLang(root.lang === 'ja' ? 'ja' : 'en', false);
-  $$('[data-set-lang]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      setLang(b.dataset.setLang, true); resize();
-      if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // the link's language no longer applies
-    });
-  });
+  var $$ = site.$$, clamp = site.clamp, mix = site.mix, ease = site.ease, isStill = site.isStill;   // site.js
+  var motionBtn = document.getElementById('motion');
+  site.start({ en: 'Changho Park — Backend Engineer', ja: 'パク ジャンホ — バックエンドエンジニア' }, resize, redraw);
 
   // ----- Dates: footer year, and tenure under each job period (counted inclusively, like LinkedIn) -----
   var today = new Date();
@@ -59,31 +35,16 @@
   // between two scenes each dot travels from one place to the other.
   var N = 5000, AFTER = 750;
   var canvas = document.getElementById('dots'), labels = document.getElementById('labels');
-  // Motion stops for the OS setting "reduce motion" and for the pause button
-  var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = false, motionBtn = document.getElementById('motion');
-  try { paused = localStorage.getItem('motion') === 'off'; } catch (e) {}
-  var still = { get matches() { return calm.matches || paused; } };
-  motionBtn.setAttribute('aria-pressed', String(paused));
-  motionBtn.addEventListener('click', function () {
-    paused = !paused;
-    motionBtn.setAttribute('aria-pressed', String(paused));
-    try { localStorage.setItem('motion', paused ? 'off' : 'on'); } catch (e) {}
-    redraw();
-  });
   var scenes = $$('[data-scene]'), bands = $$('.band');
   var IDX = {};   // section id -> position on the page. Scenes are named by id everywhere below, never by number
   scenes.forEach(function (s, i) { IDX[s.id] = i; });
 
-  // Four fixed random numbers per dot, from a seeded generator so the page looks the same on every visit
-  var R = new Float32Array(N * 4), seed = 7;
-  for (var i = 0; i < R.length; i++) { seed = seed * 16807 % 2147483647; R[i] = seed / 2147483647; }
+  // Four fixed random numbers per dot
+  var R = site.random(N * 4);
 
   var BEND = new Float32Array(N * 2);
-  for (i = 0; i < N; i++) { BEND[i * 2] = Math.cos(R[i * 4] * 6.2832); BEND[i * 2 + 1] = Math.sin(R[i * 4] * 6.2832); }
+  for (var i = 0; i < N; i++) { BEND[i * 2] = Math.cos(R[i * 4] * 6.2832); BEND[i * 2 + 1] = Math.sin(R[i * 4] * 6.2832); }
 
-  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function mix(a, b, k) { return a + (b - a) * k; }
-  function ease(a, b, v) { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }
 
   // Career: each job gets a share of the dots in proportion to its months
   var jobOf = new Uint8Array(N), allMonths = JOBS.reduce(function (s, j) { return s + j.n; }, 0);
@@ -106,7 +67,7 @@
 
   var W, H, dpr, narrow, B, BOXES, ms, points,   // ms and points: where the 5,000 milliseconds and the 1,000 exam points go, and their spacing; B: the box the current scene draws in
      glyph = [], time = 0,
-     beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and still.matches: looked up once, not once per dot
+     beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and isStill(): looked up once, not once per dot
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
   // The two nodes: what the visitor chose, and how far the dots have moved towards it (0-1)
@@ -378,7 +339,7 @@
     return bands.length && bands[0].getBoundingClientRect().top <= 0 && bands[bands.length - 1].getBoundingClientRect().bottom >= H;
   }
   function frame(now) {
-    queued = false; calmNow = still.matches;
+    queued = false; calmNow = isStill();
     if (resting) last = now;   // waking up: the time spent resting does not count
     var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position(), hidden = covered();
     last = now;
@@ -466,7 +427,6 @@
   addEventListener('scroll', redraw, { passive: true });
   addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(redraw).observe(document.body);   // opening a list moves the scenes without a scroll
-  calm.addEventListener('change', redraw);
   if (gl) root.classList.add('dots');
   setPair('ok');
   setupGL(); resize(); readGlyph(); cur = position();

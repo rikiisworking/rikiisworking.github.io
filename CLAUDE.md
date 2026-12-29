@@ -7,7 +7,8 @@
 - Open only the file you need: text in `index.html` / `stories.html`, look in the `.css`, behaviour in the `.js` of the same name. In the `.html`, search for the section id; in the `.js`, for `// -----` and `// =====`.
 - No framework, no build step, no dependencies. The page says so in public.
 - Never run a formatter on the HTML: spaces and line breaks between inline tags show up in the text.
-- The two pages each have their own copy of the nav and the language boot script (`.html`; the script must stay inline, it runs before the first paint), of `setLang()` and the pause button (`.js`), and of the `@font-face` rules (`.css`). Change both.
+- What both pages share is in `site.css` and `site.js`, loaded before the page's own files; a page rule wins when both set the same thing. Test both pages after changing them.
+- Still written twice: the nav, the icons and the language boot script (`.html`; the script must stay inline, it runs before the first paint), and the colours (`.css`). Change both.
 
 ## Facts are repeated
 

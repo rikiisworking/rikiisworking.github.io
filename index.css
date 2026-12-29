@@ -1,26 +1,15 @@
-/* ---------- Fonts and colours ---------- */
-@font-face { font-family: Onest; src: url(fonts/onest.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
-@font-face { font-family: "Site Sans JP"; src: url(fonts/jp-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Site Sans JP"; src: url(fonts/jp-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Site Sans JP"; src: url(fonts/jp-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+/* ---------- Colours and text ---------- */
 /* --bg and --ink are the hero's ground and text; each scene sets its own (see Scenes) */
 :root { --bg: #1FB9DC; --ink: #03212B; --deep: #0A3340; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
 
-html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !important; }
-*, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 /* The one size that grows on large screens: the em sizes and the column width below follow it */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 clamp(16px, min(.9vw, 1.9vh), 22px)/1.7 Onest, "Site Sans JP", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English visitors the Japanese font files */
 html[lang="ja"] body { line-height: 1.85; line-break: strict; }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-a { color: inherit; text-underline-offset: 4px; }
-svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
-main :is(a, summary), footer a { scroll-margin-top: 120px; }   /* tabbing backwards must not stop under the fixed nav */
+svg.i { width: 15px; height: 15px; }
 .num { font-weight: 700; white-space: nowrap; }
-p, li { text-wrap: pretty; }
 .t a[href^="stories.html#"] { white-space: nowrap; }
 
 h1 { font-weight: 800; font-size: clamp(58px, min(9.6vw, 18vh), 9.75em); line-height: .88; letter-spacing: -.055em; margin-left: -.05em; }
@@ -39,26 +28,16 @@ html[lang="ja"] :is(h2, h3, .lead, .open, .able, .small, .title) { word-break: k
 .job-name b { display: inline; margin-right: .3em; font-weight: 500; } .job-name.on b { font-weight: 800; } .job-name.over b { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- Nav ---------- */
-.nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; padding: 9px var(--g); background: var(--nav-bg, var(--bg)); color: var(--nav-ink, var(--ink)); font-weight: 500; }
-.nav a { text-decoration: none; padding: 10px 0; white-space: nowrap; }
-.brand { font-weight: 700; }
-.nav-links { display: flex; gap: clamp(14px, 1.9vw, 26px); margin-left: auto; }
+.nav { background: var(--nav-bg, var(--bg)); color: var(--nav-ink, var(--ink)); }
+.nav-links { gap: clamp(14px, 1.9vw, 26px); }
 .nav-links a:hover, .nav-links a.active { text-decoration: underline; text-decoration-thickness: 2px; }
-.lang { display: flex; border: 1.5px solid; border-radius: 99px; padding: 3px; }
-.lang button { font: inherit; font-size: .875em; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
+.lang button { font-size: .875em; }
 .lang button[aria-pressed="true"] { background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); }
 
-/* Pause button for the moving dots. It sits in the nav only to share its colours */
-.motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
-.motion svg { width: 18px; height: 18px; fill: currentColor; }
-.motion .tri, .motion[aria-pressed="true"] .bars, html:not(.js) .motion { display: none; }
-.motion[aria-pressed="true"] .tri { display: block; }
-.motion.off { visibility: hidden; }
 @media screen and (min-width: 341px) and (max-width: 860px) {   /* on phones a corner button would cover text */
   .motion { position: static; order: 1; margin-left: auto; border: 1.5px solid; background: none; color: inherit; }
   .lang { order: 2; }
 }
-@media (prefers-reduced-motion: reduce) { .motion { display: none; } }
 
 /* ---------- Scenes ---------- */
 /* Every scene has one solid ground. The next one slides over it with a hard edge: a blend of two such colours turns grey */
@@ -74,7 +53,6 @@ html[lang="ja"] :is(h2, h3, .lead, .open, .able, .small, .title) { word-break: k
 .t > .lead { font-size: clamp(18px, 1.5vw, 1.4375em); line-height: 1.6; font-weight: 500; margin-top: 14px; }
 .p > p { margin-top: 22px; }
 .t .small { font-size: .875em; }
-.nb { white-space: nowrap; }
 .t > .open { font-weight: 700; margin-top: 12px; }
 .t > .able { margin-top: 4px; }
 .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 13.125em); line-height: .88; letter-spacing: -.07em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -175,10 +153,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
 
 @media screen and (max-width: 860px) {
   :root { --g: 20px; }
-  .nav { flex-wrap: wrap; column-gap: 10px; padding-bottom: 0; }
-  .nav a { padding: 8px 0; }
-  .nav-links { order: 3; flex: 1 0 100%; gap: 6px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
-  .nav-links a { padding: 9px 0 11px; }
+  .nav-links { gap: 6px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
   .nav-links .extra { display: none; }   /* no room for eight links */
   .t { min-height: 100svh; width: auto; margin: 0 20px calc(-1 * var(--under, 0px)); justify-content: flex-end; padding: 0 0 calc(30px + var(--under, 0px)); }
   /* Safari on iOS 26 fills the space behind its address bar with the colour of a sticky box as large as the screen, and keeps the first colour it finds.
@@ -226,9 +201,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
 
 /* ---------- Print: a plain A4 document without the dots ---------- */
 @media print {
-  @page { size: A4; margin: 14mm; }
   :root { --bg: #FFF !important; --ink: #03212B !important; --g: 0px; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-size: 9.5pt; line-height: 1.55 !important; background: #FFF !important; }
   .scene, .band, footer { --bg: #FFF !important; --ink: #03212B !important; } .scene::before, footer::before { display: none; }
   #dots, #labels, .nav, .hero .btns, .try, svg.i, .more, .off, .flow li > span { display: none !important; }

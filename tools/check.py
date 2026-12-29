@@ -90,7 +90,7 @@ for page in pages.values():
                 page.problem(line, f"{target.name} has changed, link to {path}?{version}")
 
 covered = set((ROOT / "tools/font-chars.txt").read_text(encoding="utf-8"))
-for name in (*BILINGUAL, "index.js", "stories.js"):
+for name in (*BILINGUAL, "site.js", "index.js", "stories.js"):
     for number, line in enumerate((ROOT / name).read_text(encoding="utf-8").splitlines(), 1):
         missing = {c for c in line if ord(c) >= 0x2E80} - covered   # from here on: Japanese, which Onest does not have
         if missing:

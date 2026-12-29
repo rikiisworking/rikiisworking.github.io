@@ -1,28 +1,9 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
-  var TITLES = { en: 'Engineering stories — Changho Park', ja: '開発ストーリー — パク ジャンホ' };
-
-  // ----- Language: English aria-label / title live in the HTML; data-aria-ja / data-title-ja hold the Japanese -----
-  var labelled = $$('[data-aria-ja], [data-title-ja]').map(function (el) { return [el, el.getAttribute('aria-label'), el.getAttribute('title')]; });
-  function setLang(l, save) {
-    root.lang = l;
-    document.title = TITLES[l];
-    $$('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
-    labelled.forEach(function (x) {
-      if (x[0].dataset.ariaJa) x[0].setAttribute('aria-label', l === 'ja' ? x[0].dataset.ariaJa : x[1]);
-      if (x[0].dataset.titleJa) x[0].setAttribute('title', l === 'ja' ? x[0].dataset.titleJa : x[2]);
-    });
-    if (save) try { localStorage.setItem('lang', l); } catch (e) {}
-  }
-  setLang(root.lang === 'ja' ? 'ja' : 'en', false);
-  $$('[data-set-lang]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      setLang(b.dataset.setLang, true); resize();
-      if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // the link's language no longer applies
-    });
-  });
+  var $$ = site.$$, clamp = site.clamp, mix = site.mix, ease = site.ease, isStill = site.isStill;   // site.js
+  var motionBtn = document.getElementById('motion');
+  site.start({ en: 'Engineering stories — Changho Park', ja: '開発ストーリー — パク ジャンホ' }, resize, redraw);
 
   // The reading parts follow the system's light/dark setting
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { wasUnder = null; updateNav(); shards.tint(); redraw(); });
@@ -46,23 +27,8 @@
   }
 
   // ==================== Covers ====================
-  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function mix(a, b, k) { return a + (b - a) * k; }
-  function ease(a, b, v) { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }
-  // Motion stops for the OS setting "reduce motion" and for the pause button
-  var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = false, motionBtn = document.getElementById('motion');
-  try { paused = localStorage.getItem('motion') === 'off'; } catch (e) {}
-  var still = { get matches() { return calm.matches || paused; } };
-  motionBtn.setAttribute('aria-pressed', String(paused));
-  motionBtn.addEventListener('click', function () {
-    paused = !paused;
-    motionBtn.setAttribute('aria-pressed', String(paused));
-    try { localStorage.setItem('motion', paused ? 'off' : 'on'); } catch (e) {}
-    redraw();
-  });
   // Fixed random numbers, so the picture is the same on every visit
-  var N = 760, R = new Float32Array(N * 3), seed = 7;
-  for (var i = 0; i < R.length; i++) { seed = seed * 16807 % 2147483647; R[i] = seed / 2147483647; }
+  var N = 760, R = site.random(N * 3);
 
   // One ready-made dot per colour, stamped many times: far cheaper than filling a path of 1,500 circles
   var stamps = {};
@@ -148,7 +114,7 @@
       var g = c.g, ROWS = 8, cols = c.w < 500 ? 40 : 56, step = c.w / cols, row = c.h / ROWS, gap = Math.min(step, row * .27), size = gap * .4;
       c.t = (c.t || 0) + dt;
       if (c.t > mix(6, 1.8, k)) c.t = 0;   // hold for about 1 s, then play again
-      var now = still.matches ? cols : c.t / 5 * cols, wait = [], waitAhead = [], work = [], workAhead = [];
+      var now = isStill() ? cols : c.t / 5 * cols, wait = [], waitAhead = [], work = [], workAhead = [];
       for (var i = 0; i < ROWS; i++) {
         var start = mix(i / ROWS, R[i] * .025, k) * cols, y = (i + .5) * row;
         for (var j = .5; j < start; j++) (j <= now ? wait : waitAhead).push(j * step, y, size * .6);
@@ -172,7 +138,7 @@
     function aim(r) { r.p = Math.floor(Math.random() * PARTS); r.speed = .4 + Math.random() * .25; r.side = Math.random() * 2 - 1; r.deep = Math.random(); }
     function part(p) { var gap = 12 * split, step = (w + gap) / PARTS; return { x: p * step, w: step - gap }; }
     function locks(p) { return locked[many ? p : 0] > 0; }
-    function send(p) { updates.push({ p: p, u: 0 }); next = 3.4; if (still.matches) settle(p); }
+    function send(p) { updates.push({ p: p, u: 0 }); next = 3.4; if (isStill()) settle(p); }
     function step(dt) {
       split += ((many ? 1 : 0) - split) * Math.min(1, dt * 8);
       if ((next -= dt) < 0) send(Math.floor(Math.random() * PARTS));
@@ -241,7 +207,7 @@
       frame: function (dt) {   // true while it is on screen
         var r = canvas.getBoundingClientRect();
         if (r.top >= innerHeight || r.bottom <= 0) return false;
-        if (!still.matches) { step(dt); ready = true; } else if (!ready) settle();
+        if (!isStill()) { step(dt); ready = true; } else if (!ready) settle();
         draw();
         return true;
       }
@@ -259,14 +225,14 @@
       if (r.top >= innerHeight || r.bottom <= 0 || !c.w) return;   // no width: hidden in the print layout, and DRAW.follow would never end
       busy = true;
       var goal = ease(.12, .72, (innerHeight - r.top - Math.max(c.pinH, innerHeight)) / (r.height - Math.max(c.pinH, innerHeight)));
-      c.k = still.matches || c.k === null ? goal : c.k + (goal - c.k) * Math.min(1, dt * 7);
+      c.k = isStill() || c.k === null ? goal : c.k + (goal - c.k) * Math.min(1, dt * 7);
       c.el.classList.toggle('after', c.k > .5);
       c.g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); c.g.clearRect(0, 0, c.w, c.h);
-      c.draw(c, c.k, still.matches ? 0 : dt);
+      c.draw(c, c.k, isStill() ? 0 : dt);
     });
     if (shards.frame(dt)) busy = true;
     motionBtn.classList.toggle('off', !busy);
-    if (busy && !still.matches) redraw();
+    if (busy && !isStill()) redraw();
   }
   function resize() {
     covers.forEach(function (c) {
@@ -282,7 +248,6 @@
 
   addEventListener('scroll', function () { updateNav(); redraw(); }, { passive: true });
   addEventListener('resize', resize);
-  calm.addEventListener('change', redraw);
   resize();
   if (document.fonts) document.fonts.ready.then(function () { resize(); root.classList.add('ready'); });
 })();
