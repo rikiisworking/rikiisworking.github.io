@@ -37,7 +37,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 **Update flow:** edit, preview, then commit and push. Pages redeploys in about a minute.
 
 ```sh
-python3 tools/check.py           # missing translations, dead links, kanji missing from the font, scenes without a row, old ?v=
+python3 tools/check.py           # missing translations, dead links, kanji missing from the font, scenes without a row, key numbers or breakpoints that differ, old ?v=
 sh tools/smoke.sh                # script errors: opens both pages in a hidden browser (needs Chrome, Brave or Edge)
 python3 -m http.server 8000      # preview at http://localhost:8000 (check EN/JA, mobile, print)
 git commit -am "Update …" && git push

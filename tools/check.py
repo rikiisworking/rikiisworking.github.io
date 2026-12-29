@@ -5,9 +5,12 @@
 - links to a file that is not in git (letter case counts, as on the live site) or to a #section that does not exist
 - a kanji that is not in fonts/jp-*.woff2
 - a <section data-scene> without a row in SCENES (index.js), or the other way round
+- a key number (NUMBERS below) that differs between the pages, the previews and the scripts
+- a phone breakpoint in a .css file that differs from the one in index.js
 - a changed .css or .js whose ?v= is still the old one: visitors could get the new page with the old file
 """
 import hashlib
+import html
 import pathlib
 import posixpath
 import re
@@ -121,6 +124,53 @@ if sorted(rows) != sorted(map(str, pages["index.html"].scenes)):
     problems.append(f'index.js: the rows of SCENES are {rows}, but the sections with data-scene are {pages["index.html"].scenes}')
 for name in sorted(set(re.findall(r"\bIDX\.(\w+)", source)) - set(rows)):
     problems.append(f"index.js: IDX.{name} is not a scene")
+
+# The numbers that are written in many places. To change one, change it here first: the check then lists every place that is left.
+# Each row: what it is, its value, how it is written (the groups are the value, 〜 is read as –, and (?!…) skips other numbers), and the files that must have it
+SLOW, FAST = 5000, (700, 800)   # API response time in ms, before and after
+ALL = (*BILINGUAL, "ja/index.html", "ja/stories.html", "tools/og.html")
+NUMBERS = (
+    ("API response before", f"{SLOW // 1000}", r"(?:~|about |約)(\d+) ?(?:s\b|seconds to|秒(?!が限界|に計算))", (*BILINGUAL, "index.js")),
+    ("API response after", "%d–%d" % FAST, r"(\d+)–(\d+) ?ms", BILINGUAL),
+    ("API response cut", f"{100 - sum(FAST) * 50 // SLOW}", r"[−-](\d+)%|(\d+)% less|(\d+)%の?短縮", ALL),
+    ("N, one dot per ms", f"{SLOW}", r"\bN = (\d+)", ("index.js",)),
+    ("AFTER, the middle of the range", f"{sum(FAST) // 2}", r"\bAFTER = (\d+)", ("index.js",)),
+    ("price updates before", "15", r"(?<![\d–.])(?<!last )(?<!直近)(?![0-35]\D)(\d+) ?(?:s\b|seconds|秒(?!の))", (*ALL, "stories.js")),
+    ("price updates before, drawn", "15", r"held\(t, (\d+)\)|c\.t % \(k > \.5 \? \.\d+ : (\d+)", ("stories.js",)),
+    ("price updates after", "400", r"(?<![\d,–])(\d\d+) ?(?:ms|milliseconds|ミリ秒)", (*ALL, "index.js", "stories.js")),
+    ("price updates after, drawn", ".4", r"time % (\.\d+)|held\(t, (\.\d+)\)|c\.t % \(k > \.5 \? (\.\d+)", ("index.js", "stories.js")),
+    ("pipeline delay after", "5–10", r"(?!1–2\D)(\d+)–(\d+) ?(?:s\b|seconds|秒)", BILINGUAL),
+    ("memory use after", "30", r"(?:~|about |約)(\d+)%(?!の短縮)", BILINGUAL),
+    ("price pairs", "5000", r"([\d,]+)(?:\+(?:</span>)? pairs|超のペア|ペア超)", ("index.html",)),
+    ("data services", "15", r"(\d+)(?:\+(?:</span>)? (?:extern|services)|以上(?:</span>)?の(?:外部)?サービス)", ("index.html",)),
+    ("peak MB/s", "10", r"(\d+) ?MB/(?:s|秒)", ALL),
+    ("exam score", "832", r"(\d+)<small> / 1,000|k < (\d+) \?|// (\d+) of 1,000", ("index.html", "index.js")),
+)
+for what, value, written, names in NUMBERS:
+    for name in names:
+        text = html.unescape((ROOT / name).read_text(encoding="utf-8")).replace("\xa0", " ").replace("〜", "–").replace("<wbr>", "")
+        matches = list(re.finditer(written, text))
+        if not matches:
+            problems.append(f"{name}: {what} ({value}) not found. If the wording changed, correct its row in NUMBERS (tools/check.py)")
+        for match in matches:
+            got = "–".join(filter(None, match.groups())).replace(",", "")
+            if got != value:
+                line = text.count("\n", 0, match.start()) + 1
+                problems.append(f'{name}:{line}: "{match[0]}": {what} is {value} in NUMBERS (tools/check.py)')
+
+# Widths from 700 to 1000px in @media are taken for the phone breakpoint; smaller and larger ones are fine-tuning
+phone = re.search(r"\bnarrow = W <= (\d+)", source)
+if not phone:
+    problems.append("index.js: no phone breakpoint (narrow = W <= …)")
+for name in ("site.css", "index.css", "stories.css") if phone else ():
+    lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
+    widths = [(n, side, int(px)) for n, line in enumerate(lines, 1) if "@media" in line for side, px in re.findall(r"(max|min)-width: *(\d+)px", line)]
+    if ("max", int(phone[1])) not in {w[1:] for w in widths}:
+        problems.append(f"{name}: no @media with max-width: {phone[1]}px, the phone breakpoint in index.js")
+    for number, side, px in widths:
+        want = int(phone[1]) + (side == "min")
+        if 700 <= px <= 1000 and px != want:
+            problems.append(f"{name}:{number}: {side}-width: {px}px, but the phone breakpoint in index.js makes it {want}px")
 
 print("\n".join(problems) or "All good")
 sys.exit(bool(problems))
