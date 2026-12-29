@@ -35,4 +35,6 @@ for weight, name in WEIGHTS.items():
     out = ROOT / "fonts" / f"jp-{weight}.woff2"
     subset.save_font(font, str(out), options)
     print(f"{out.relative_to(ROOT)}: {len(font.getBestCmap())} characters, {out.stat().st_size // 1024} KB")
-    (ROOT / "tools" / "font-chars.txt").write_text("".join(map(chr, sorted(font.getBestCmap()))), encoding="utf-8")   # the same for every weight
+
+# Last, so a build that stopped halfway still fails tools/check.py. Every weight has the same characters
+(ROOT / "tools" / "font-chars.txt").write_text("".join(map(chr, sorted(font.getBestCmap()))), encoding="utf-8")
