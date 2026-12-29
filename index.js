@@ -253,7 +253,10 @@
   // Reading a DOMRect calls into the browser each time, too slow once per dot: copy it
   function plain(r) { return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }
   // Where the text of a scene is now
-  function textBox(scene) { var r = document.createRange(); r.selectNodeContents(scene.firstElementChild); return plain(r.getBoundingClientRect()); }
+  function textBox(scene) {
+    if (scene === career) return plain(career.querySelector('.p').getBoundingClientRect());   // measuring its text would lay out the closed lists too, and drop a frame
+    var r = document.createRange(); r.selectNodeContents(scene.firstElementChild); return plain(r.getBoundingClientRect());
+  }
   function outside(r, x, y) { return Math.max(r.left - x, x - r.right, r.top - y, y - r.bottom); }   // distance to a box, negative inside it
   var CLEAR = 26;   // empty space kept around the text, in px
   // Fill box B with n cells, row by row and as large as fits, leaving the holes empty
@@ -270,7 +273,7 @@
     return { at: cells, step: cell };
   }
   function resize() {
-    W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = W <= 860;
+    W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = W <= 860;   // the same breakpoint as 860px and 861px in the three .css files
     canvas.width = W * dpr; canvas.height = H * dpr;
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
@@ -313,11 +316,11 @@
   }
   // ----- Nav: active link, and a background that matches what is under it -----
   var nav = document.getElementById('nav'), links = $$('.nav-links a'), themeMeta = document.querySelector('meta[name="theme-color"]'), wasUnder = null, grounds = $$('.scene, .band, #languages');
-  var targets = $$('main [id]').filter(function (el) { return el.matches('section'); });
-  var NAV_FOR = { impact: 'impact', after: 'impact', architecture: 'architecture', interval: 'architecture', career: 'career', ai: 'ai', stack: 'stack', about: 'about', languages: 'stack', contact: 'contact' };
+  // The sections with a menu link. One without a link keeps the link of the section before it
+  var targets = $$('main section[id]').filter(function (el) { return links.some(function (a) { return a.getAttribute('href') === '#' + el.id; }); });
   function updateNav() {
     var here = '', under = null;
-    targets.forEach(function (el) { if (el.getBoundingClientRect().top <= H * .45) here = NAV_FOR[el.id]; });
+    targets.forEach(function (el) { if (el.getBoundingClientRect().top <= H * .45) here = el.id; });
     links.forEach(function (a) {
       var on = a.getAttribute('href') === '#' + here;
       if (on !== a.classList.contains('active')) { a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
