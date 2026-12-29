@@ -56,8 +56,8 @@
 
   // Each picture gets its canvas context and size, k = 0 (before) to 1 (after), and the seconds since the last frame
   var DRAW = {
-    // Memory over time. The leak climbs until a restart clears it; the Go version moves in from the right, flat at 30%
-    // Memory columns. The lowest one, before the leak builds up, is the 100% that ~30% is compared with
+    // Memory over time, in columns. The leak climbs until a restart clears it; the Go version moves in from the right, flat at 30%.
+    // The lowest column, before the leak builds up, is the 100% that ~30% is compared with
     leak: function (c, k, dt) {
       var LOW = .48;
       var g = c.g, step = c.w / (c.w < 500 ? 36 : 54), cols = Math.ceil(c.w / step) + 1, rows = (c.h - 30) / step, period = 17;
@@ -138,7 +138,7 @@
     function aim(r) { r.p = Math.floor(Math.random() * PARTS); r.speed = .4 + Math.random() * .25; r.side = Math.random() * 2 - 1; r.deep = Math.random(); }
     function part(p) { var gap = 12 * split, step = (w + gap) / PARTS; return { x: p * step, w: step - gap }; }
     function locks(p) { return locked[many ? p : 0] > 0; }
-    function send(p) { updates.push({ p: p, u: 0 }); next = 3.4; if (isStill()) settle(p); }
+    function send(p) { updates.push({ p: p, u: 0 }); next = 3.4; if (isStill()) freeze(p); }
     function step(dt) {
       split += ((many ? 1 : 0) - split) * Math.min(1, dt * 8);
       if ((next -= dt) < 0) send(Math.floor(Math.random() * PARTS));
@@ -156,7 +156,7 @@
       });
     }
     // Standing still (reduced motion or paused): show the moment when an update holds its lock
-    function settle(p) {
+    function freeze(p) {
       updates = [{ p: p === undefined ? 2 : p, u: 0 }]; locked = []; next = 9; split = many ? 1 : 0;
       for (var i = 0; i < 56; i++) step(1 / 30);
       ready = true; redraw();
@@ -207,7 +207,7 @@
       frame: function (dt) {   // true while it is on screen
         var r = canvas.getBoundingClientRect();
         if (r.top >= innerHeight || r.bottom <= 0) return false;
-        if (!isStill()) { step(dt); ready = true; } else if (!ready) settle();
+        if (!isStill()) { step(dt); ready = true; } else if (!ready) freeze();
         draw();
         return true;
       }

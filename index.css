@@ -1,6 +1,6 @@
 /* ---------- Colours and text ---------- */
 /* --bg and --ink are the hero's ground and text; each scene sets its own (see Scenes) */
-:root { --bg: #1FB9DC; --ink: #03212B; --deep: #0A3340; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
+:root { --bg: #1FB9DC; --ink: #03212B; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 /* The one size that grows on large screens: the em sizes and the column width below follow it */

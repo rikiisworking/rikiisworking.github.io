@@ -30,7 +30,7 @@ A static profile (EN / 日本語). No build step is needed: `index.html` is the 
 - Printing or "Save as PDF" uses a dedicated A4 layout (always light, Bisonai details expanded).
 - `og.png` (1200×630) is the link-preview image for LinkedIn, Slack, etc. If the domain changes, update the `og:url`, `og:image` and `canonical` tags in `<head>`.
 - The tab icon is `favicon.svg`: streams of dots merging into one, as on the first screen. `favicon.png` (48×48) and `apple-touch-icon.png` (180×180, square because iOS rounds it) are renders of it, so redo both if it changes.
-- To change the preview image, edit `tools/og.html`, then run `sh tools/make-og.sh` (needs Chrome or Edge).
+- To change the preview image, edit `tools/og.html`, then run `sh tools/make-og.sh` (needs Chrome, Brave or Edge).
 
 ## Maintenance
 

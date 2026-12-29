@@ -26,4 +26,4 @@ Never invent or round up a claim. If the source is not in the repo, ask.
 
 - `reference/` is git-ignored. Without it, compare with the PDFs in `resource/`.
 - `uv`, for the fonts: any Python with `fonttools` and `brotli` can run `tools/make-fonts.py`.
-- Chrome or Edge, for `og.png`: any Chromium browser works, with `BROWSER=/path/to/it sh tools/make-og.sh`.
+- Chrome, Brave or Edge, for `og.png`: any other Chromium browser works with `BROWSER=/path/to/it sh tools/make-og.sh`.

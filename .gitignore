@@ -3,7 +3,7 @@
 # Local-only résumé sources (contain personal details; never publish)
 reference/
 
-# Font cache for tools/make-og.sh
+# Font cache for tools/make-fonts.py
 tools/.cache/
 
 # Local video files (published on YouTube)
