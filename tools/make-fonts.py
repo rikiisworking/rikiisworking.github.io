@@ -1,4 +1,5 @@
 """Rebuilds fonts/jp-*.woff2: IBM Plex Sans JP cut down to the characters the two pages use.
+Also writes tools/font-chars.txt, the list of those characters that tools/check.py reads.
 
 Run it after adding Japanese text (a missing character falls back to the visitor's system font):
     uv run --no-project --with fonttools --with brotli tools/make-fonts.py
@@ -34,3 +35,4 @@ for weight, name in WEIGHTS.items():
     out = ROOT / "fonts" / f"jp-{weight}.woff2"
     subset.save_font(font, str(out), options)
     print(f"{out.relative_to(ROOT)}: {len(font.getBestCmap())} characters, {out.stat().st_size // 1024} KB")
+    (ROOT / "tools" / "font-chars.txt").write_text("".join(map(chr, sorted(font.getBestCmap()))), encoding="utf-8")   # the same for every weight

@@ -941,20 +941,8 @@
     redraw();
   });
   var scenes = $$('[data-scene]'), bands = $$('.band');
-
-  // One row per scene: ground, text, dot, highlighted dot. Ground and text are also in the CSS, as --bg and --ink
-  var PALETTE = [
-    ['#1FB9DC', '#03212B', '#03212B', '#FFFFFF'],   // hero
-    ['#FF6A4D', '#2A0903', '#2A0903', '#2A0903'],   // ~5 s
-    ['#FF6A4D', '#2A0903', '#2A0903', '#2A0903'],   // -85%
-    ['#0A3340', '#EAFAFF', '#59D3EE', '#FFD93B'],   // pipeline
-    ['#0A3340', '#EAFAFF', '#59D3EE', '#FFD93B'],   // 400 ms
-    ['#FFFFFF', '#03212B', '#4A9AB0', '#E0442A'],   // career
-    ['#0A3340', '#EAFAFF', '#59D3EE', '#FFD93B'],   // exam score
-    ['#1FB9DC', '#03212B', '#03212B', '#FFFFFF']    // contact
-  ].map(function (row) {
-    return row.map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); });
-  });
+  var IDX = {};   // section id -> position on the page. Scenes are named by id everywhere below, never by number
+  scenes.forEach(function (s, i) { IDX[s.id] = i; });
 
   // Four fixed random numbers per dot, from a seeded generator so the page looks the same on every visit
   var R = new Float32Array(N * 4), seed = 7;
@@ -1008,9 +996,11 @@
   }
   function settle(v, goal, k) { v += (goal - v) * k; return Math.abs(goal - v) < .002 ? goal : v; }
 
-  var SCENES = [
+  // One row per scene, under the id of its <section>. dot and lit: the colours of a dot and of a highlighted one.
+  // moves: false lets the page stop drawing there until the visitor scrolls. place: puts dot i at time t into o
+  var SCENES = {
     // 15 streams fall and merge into one
-    function (i, t) {
+    top: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], lane = i % 15, u = (a + t * (.035 + .03 * b)) % 1;
       var from = narrow ? W * (lane + .5) / 15 : W * mix(.40, 1, lane / 14), k = ease(.16, .72, u);
       var sway = Math.sin(u * 7 + lane * .8 + t * .5) * (narrow ? 9 : 22) * (1 - k);
@@ -1019,16 +1009,16 @@
       o[1] = narrow ? B.y - 14 + u * (B.h + 10) : H * 1.06 * u - H * .03;
       o[2] = lane % 5 === 2 ? 1 : 0;
       o[3] = mix(2.2, 4.6, c * c) * (narrow ? .8 * (1 - ease(.9, 1, u)) : 1);
-    },
+    } },
     // One dot per millisecond
-    function (i) {
+    impact: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i) {
       var c = ms.at[i] || [0, 0];
       o[0] = c[0]; o[1] = c[1]; o[2] = 0; o[3] = ms.step * .62;
-    },
+    } },
     // 750 stay, the rest fall out of the page
-    function (i, t) { SCENES[1](i, t); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; },
+    after: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i, t) { SCENES.impact.place(i); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; } },
     // The pipeline: sources, collectors, processing, one bus, delivery
-    function (i, t) {
+    architecture: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], u = (a + t * (.03 + .012 * b)) % 1;
       var x0 = narrow ? W * .38 : B.x + B.w * .29, w = B.x + B.w - x0, bus = x0 + w * c;
       var collector = x0 + w * (i % 5 + .5) / 5 + (c - .5) * w * .045, merged = x0 + w / 2 + (c - .5) * w * .11, y = u * 4;
@@ -1038,9 +1028,9 @@
         : mix(bus, x0 + w * (i % 9 + .5) / 9 + (b - .5) * 5, ease(.1, .85, y - 3));
       o[1] = B.y + B.h * u; o[2] = 0; o[3] = narrow ? 2.2 : 3.1;
       if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); o[1] = B.y + B.h * (.75 + (b - .5) * .012); o[2] = 1; }
-    },
+    } },
     // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader and bring it back
-    function (i, t) {
+    interval: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], k = i % 2, n = pair;
       if (i % 6 === 0) {   // the exchange between them
         var back = i % 12 === 0, u = (a + t * .32) % 1; if (back) u = 1 - u;
@@ -1066,29 +1056,31 @@
       }
       o[0] = n.x[k] + x; o[1] = n.y[k] + y;
       o[2] = ring ? PAIR.lead[k] : 0; o[3] = (narrow ? 2 : 3) * (1 - .4 * off);
-    },
+    } },
     // Career: one layer per job
-    function (i) {
+    career: { dot: '#4A9AB0', lit: '#E0442A', moves: false, place: function (i) {
       var j = JOBS[jobOf[i]], n = i - j.first;
       o[0] = B.x + (n % layers.cols + .5) * layers.gap; o[1] = j.y + (Math.floor(n / layers.cols) + .5) * j.step;
       o[2] = j.act; o[3] = layers.gap * (.66 + .2 * j.act);
-    },
+    } },
     // 832 of 1,000 points. Five dots lie on each point, so all of them have a place
-    function (i) {
+    ai: { dot: '#59D3EE', lit: '#FFD93B', moves: false, place: function (i) {
       var k = i % 1000, c = points.at[k] || [0, 0];
       o[0] = c[0]; o[1] = c[1]; o[2] = k < 832 ? 1 : 0; o[3] = points.step * (k < 832 ? .62 : .16);
-    },
+    } },
     // Contact: an @ sign
-    function (i, t) {
+    contact: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t) {
       var p = glyph[i % glyph.length] || [.5, .5], s = Math.min(B.w, B.h * 1.05), w = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * s * .006;
       o[0] = B.x + (B.w - s) / 2 + p[0] * s + (R[i * 4] - .5) * 4 + w;
       o[1] = B.y + (B.h - s) / 2 + p[1] * s + (R[i * 4 + 1] - .5) * 4 + w;
       o[2] = i % 11 === 0 ? 1 : 0; o[3] = narrow ? 2.4 : 4;
-    }
-  ];
-
-  // Which scenes keep moving on their own. In the others nothing is drawn until the visitor scrolls
-  var MOVES = [true, false, false, true, true, false, false, true];
+    } }
+  };
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); }
+  var ROWS = scenes.map(function (s) {   // the same rows in page order
+    var row = SCENES[s.id];
+    return { place: row.place, moves: row.moves, dot: rgb(row.dot), lit: rgb(row.lit), ink: getComputedStyle(s).color };
+  });
 
   // Labels beside the dots; x and y are fractions of the stage box
   var LABELS = [];
@@ -1098,16 +1090,16 @@
     LABELS.push({ scene: scene, x: x, y: y, el: el, dx: '0', dy: centre ? '-50%' : '0' });
     return LABELS[LABELS.length - 1];
   }
-  $$('.flow li').forEach(function (li, k) { label(3, 0, k / 4, '<b>' + li.querySelector('b').innerHTML + '</b>' + li.querySelector('span:not([lang])').innerHTML, true); });
+  $$('.flow li').forEach(function (li, k) { label(IDX.architecture, 0, k / 4, '<b>' + li.querySelector('b').innerHTML + '</b>' + li.querySelector('span:not([lang])').innerHTML, true); });
   JOBS.forEach(function (j) {
-    var l = label(5, 0, 0, j.name);
+    var l = label(IDX.career, 0, 0, j.name);
     j.label = l.el; l.el.classList.add('job-name'); l.dy = '-100%';
-    l.at = function () { return [BOXES[5].x, j.y - (narrow ? 3 : 7)]; };
+    l.at = function () { return [BOXES[IDX.career].x, j.y - (narrow ? 3 : 7)]; };
   });
 
   // Node names: above A and below B, or above both on low phone screens
   var nodeLabels = [0, 1].map(function (k) {
-    var l = label(4, 0, 0, '', true);
+    var l = label(IDX.interval, 0, 0, '', true);
     l.el.style.textAlign = 'center'; l.dx = '-50%';
     l.at = function () { var n = pair; return [n.x[k], n.y[k] + (k && !n.flat ? 1 : -1) * (n.r * 1.08 + (narrow ? 11 : 20))]; };
     return l.el;
@@ -1193,27 +1185,27 @@
     var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
     BOXES = scenes.map(function () { return { x: W * .5, y: top, w: W * .46, h: H * .76 }; });
     if (narrow) {
-      var pin = getComputedStyle(scenes[0].firstElementChild), S = parseFloat(pin.minHeight) + parseFloat(pin.marginBottom) || H;   // 100svh (the margin takes --under off): does not change when the browser's bars slide away
+      var pin = getComputedStyle(scenes[IDX.top].firstElementChild), S = parseFloat(pin.minHeight) + parseFloat(pin.marginBottom) || H;   // 100svh (the margin takes --under off): does not change when the browser's bars slide away
       var tall = Math.max(190, S * .47 - top);   // long text scrolls over the dots, so they need not make room for it
       BOXES = scenes.map(function (s) {
         return { x: 20, y: top, w: W - 40, h: s.matches('.long, #architecture') ? tall : Math.max(s.id === 'ai' ? 36 : 90, textTop(s, S) - 14 - top) };   // the score must show whole, however small
       });
-      BOXES[1].h = BOXES[2].h = Math.min(BOXES[1].h, BOXES[2].h);   // the same dots stay in place from ~5 s to -85%
+      BOXES[IDX.impact].h = BOXES[IDX.after].h = Math.min(BOXES[IDX.impact].h, BOXES[IDX.after].h);   // the same dots stay in place from ~5 s to -85%
       root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
     }
-    pair = nodes(BOXES[4]);
+    pair = nodes(BOXES[IDX.interval]);
     var holes = [], examHoles = [];
     if (!narrow) {   // ~5 s fills the whole window around its text, so the fall to -85% empties it
       var under = document.getElementById('nav').offsetHeight;
-      BOXES[1] = BOXES[2] = { x: 0, y: under, w: W, h: H - under };
-      BOXES[6] = { x: 0, y: under, w: W, h: scenes[6].firstElementChild.offsetHeight - under };
+      BOXES[IDX.impact] = BOXES[IDX.after] = { x: 0, y: under, w: W, h: H - under };
+      BOXES[IDX.ai] = { x: 0, y: under, w: W, h: scenes[IDX.ai].firstElementChild.offsetHeight - under };
       var hole = function (s) {   // a text as it stands when pinned, out to the left edge
         var r = textBox(s), top = s.firstElementChild.getBoundingClientRect().top;
         return { left: 0, right: r.right, top: r.top - top, bottom: r.bottom - top };
       };
-      holes = [hole(scenes[1]), hole(scenes[2]), plain(motionBtn.getBoundingClientRect())]; examHoles = [hole(scenes[6])];
+      holes = [hole(scenes[IDX.impact]), hole(scenes[IDX.after]), plain(motionBtn.getBoundingClientRect())]; examHoles = [hole(scenes[IDX.ai])];
     }
-    ms = layCells(BOXES[1], holes, N); points = layCells(BOXES[6], examHoles, 1000);
+    ms = layCells(BOXES[IDX.impact], holes, N); points = layCells(BOXES[IDX.ai], examHoles, 1000);
     redraw();
   }
 
@@ -1228,7 +1220,6 @@
     }
     return scenes.length - 1;
   }
-  function css(c) { return 'rgb(' + c.map(function (v) { return Math.round(v * 255); }) + ')'; }
   // ----- Nav: active link, and a background that matches what is under it -----
   var nav = document.getElementById('nav'), links = $$('.nav-links a'), themeMeta = document.querySelector('meta[name="theme-color"]'), wasUnder = null, grounds = $$('.scene, .band, #languages');
   var targets = $$('main [id]').filter(function (el) { return el.matches('section'); });
@@ -1267,7 +1258,7 @@
     var a = Math.min(scenes.length - 1, Math.floor(cur)), b = Math.min(scenes.length - 1, a + 1), f = cur - a;
 
     opening = false;
-    if (a === 5 || b === 5) {   // the job at reading height is highlighted, in the text and in the dots
+    if (a === IDX.career || b === IDX.career) {   // the job at reading height is highlighted, in the text and in the dots
       var line = H * (narrow ? .7 : .5), best = Infinity;
       JOBS.forEach(function (j, k) { var r = j.el.getBoundingClientRect(), d = Math.max(r.top - line, line - r.bottom, 0); if (d < best) { best = d; activeJob = k; } });
       JOBS.forEach(function (j, k) {
@@ -1275,31 +1266,31 @@
         j.el.classList.toggle('on', on); j.label.classList.toggle('on', on);
         j.act = settle(j.act, +on, calmNow ? 1 : Math.min(1, dt * 7)); if (j.act !== +on) opening = true;
       });
-      layOut(BOXES[5]);
+      layOut(BOXES[IDX.career]);
     }
 
     // Colours belong to the ground under a dot: above the edge of the next scene, or below it
     var tops = scenes.map(function (s) { return s.getBoundingClientRect().top; }), up = 0;
     tops.forEach(function (y, i) { if (y <= 0) up = i; });
-    // On phones the text of the last scene covers the top, so the dots come up with the next one. Scene 2 keeps the dots of scene 1 in place
+    // On phones the text of the last scene covers the top, so the dots come up with the next one. #after keeps the dots of #impact in place
     // The exam score scrolls away with its text
-    var rise = function (k) { return k === 6 && tops[6] < 0 ? tops[6] : narrow && k !== 2 ? Math.max(0, tops[k]) : 0; }, riseA = rise(a), riseB = rise(b);
+    var rise = function (k) { return k === IDX.ai && tops[IDX.ai] < 0 ? tops[IDX.ai] : narrow && k !== IDX.after ? Math.max(0, tops[k]) : 0; }, riseA = rise(a), riseB = rise(b);
     var down = Math.min(scenes.length - 1, up + 1), edge = down > up ? tops[down] : H;
     updateNav();
 
     movePair(calmNow ? 1 : Math.min(1, dt * 6));
     if (gl && !hidden) {
-      var texts = !narrow && (a < 3 || a === 6 || b === 6 && f > 0) ? [textBox(scenes[a]), textBox(scenes[b])] : [];   // around the full-window scenes, dots shrink away where text passes
+      var texts = !narrow && (a < IDX.architecture || a === IDX.ai || b === IDX.ai && f > 0) ? [textBox(scenes[a]), textBox(scenes[b])] : [];   // around the full-window scenes, dots shrink away where text passes
       [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-(time % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
         var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
-        if (m < 1) { B = BOXES[a]; SCENES[a](i, time); o[1] += riseA; } else { B = BOXES[b]; SCENES[b](i, time); o[1] += riseB; }
+        if (m < 1) { B = BOXES[a]; ROWS[a].place(i, time); o[1] += riseA; } else { B = BOXES[b]; ROWS[b].place(i, time); o[1] += riseB; }
         var x = o[0], y = o[1], h = o[2], s = o[3];
         if (m > 0 && m < 1) {
-          var bend = Math.sin(m * Math.PI) * (a === 1 ? 6 : 46);
-          B = BOXES[b]; SCENES[b](i, time); o[1] += riseB;
+          var bend = Math.sin(m * Math.PI) * (a === IDX.impact ? 6 : 46);
+          B = BOXES[b]; ROWS[b].place(i, time); o[1] += riseB;
           x = mix(x, o[0], m) + BEND[i * 2] * bend;
-          y = mix(y, o[1], a === 1 ? m * m : m) + BEND[i * 2 + 1] * bend;
+          y = mix(y, o[1], a === IDX.impact ? m * m : m) + BEND[i * 2 + 1] * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
         }
         for (var k = 0; k < texts.length; k++) s *= 1 - (1 - ease(4, CLEAR, outside(texts[k], x, y))) * (a ? 1 : Math.min(1, m * 6));   // the hero's own streams may touch the name
@@ -1308,7 +1299,7 @@
       }
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(uniform.r, W, H); gl.uniform1f(uniform.d, dpr); gl.uniform1f(uniform.q, (H - edge) * dpr);
-      gl.uniform3fv(uniform.c, PALETTE[up][2]); gl.uniform3fv(uniform.e, PALETTE[up][3]); gl.uniform3fv(uniform.C, PALETTE[down][2]); gl.uniform3fv(uniform.E, PALETTE[down][3]);
+      gl.uniform3fv(uniform.c, ROWS[up].dot); gl.uniform3fv(uniform.e, ROWS[up].lit); gl.uniform3fv(uniform.C, ROWS[down].dot); gl.uniform3fv(uniform.E, ROWS[down].lit);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf); gl.drawArrays(gl.POINTS, 0, N);
     }
     LABELS.forEach(function (l) {
@@ -1317,19 +1308,19 @@
       if (!v) return;
       var at = l.at ? l.at() : [B.x + l.x * B.w, B.y + l.y * B.h];
       at[1] += rise(l.scene);
-      l.el.style.color = css(PALETTE[at[1] < edge ? up : down][1]);
+      l.el.style.color = ROWS[at[1] < edge ? up : down].ink;
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + l.dx + ',' + l.dy + ')';
     });
     motionBtn.classList.toggle('off', !!hidden);
-    resting = calmNow || cur === goal && (hidden || !MOVES[a] && !(f > 0 && MOVES[b]) && !opening);   // nothing left to move: stop until redraw() is called
+    resting = calmNow || cur === goal && (hidden || !ROWS[a].moves && !(f > 0 && ROWS[b].moves) && !opening);   // nothing left to move: stop until redraw() is called
     if (!resting) redraw();
   }
 
   // Career: a click on a layer goes to its job. The layers are behind the page, so the empty part of the section takes the click
   var career = document.getElementById('career');
   function jobAt(e) {
-    var B = BOXES[5], y = e.clientY - (narrow ? Math.max(0, career.getBoundingClientRect().top) : 0);
-    if (!gl || Math.abs(cur - 5) > .3 || e.clientX < B.x || e.clientX > B.x + B.w || e.target !== career && e.target !== career.firstElementChild) return;
+    var B = BOXES[IDX.career], y = e.clientY - (narrow ? Math.max(0, career.getBoundingClientRect().top) : 0);
+    if (!gl || Math.abs(cur - IDX.career) > .3 || e.clientX < B.x || e.clientX > B.x + B.w || e.target !== career && e.target !== career.firstElementChild) return;
     return JOBS.filter(function (j) { return y >= j.top && y < j.end; })[0];
   }
   var pressed;   // a drag that selects text can end on a layer: only a press that started there counts
