@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Opened by tools/smoke.sh: uses both pages like a visitor, so that every part of their scripts runs once. The browser logs the errors -->
+<!-- Opened by tools/smoke.sh: scrolls through both pages and presses every button. The browser logs the errors.
+     It does not print, click on the pictures or switch between light and dark -->
 <meta charset="utf-8">
 <iframe id="page" height="800"></iframe>
 <script>
@@ -13,7 +14,11 @@
     d.documentElement.style.scrollBehavior = 'auto';
     if (name === 'index.html' && !d.documentElement.classList.contains('dots')) throw new Error('no dots on index.html: its script stopped, or this browser has no WebGL');
     for (var y = 0; y < d.body.scrollHeight; y += 400) { w.scrollTo(0, y); await next(w); }
-    for (var b of d.querySelectorAll('button, summary')) { b.scrollIntoView(); b.click(); await next(w); }
+    for (var b of d.querySelectorAll('button, summary')) {
+      b.scrollIntoView(); b.click();
+      if (b.getAttribute('aria-pressed') === 'false') throw new Error('this button does nothing: ' + b.textContent);   // each of them is on after one click
+      await next(w);
+    }
     d.getElementById('motion').click();   // the click above paused the dots, and the next page would remember it
   }
   console.log('SMOKE DONE');

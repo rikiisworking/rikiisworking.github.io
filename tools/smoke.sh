@@ -12,6 +12,7 @@ case "$BROWSER" in *.exe) PROFILE="$(wslpath -w "$PROFILE")"; PAGE="$(wslpath -w
   --enable-unsafe-swiftshader --window-size=1300,900 --enable-logging=stderr "$PAGE" >"$LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true; rm -rf "$TMP"' EXIT
+trap 'exit 1' HUP INT TERM   # dash (Ubuntu, Debian) skips the line above when it is stopped from outside
 
 for _ in $(seq 60); do
   if grep -qE 'SMOKE DONE|Uncaught' "$LOG"; then break; fi

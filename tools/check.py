@@ -1,4 +1,4 @@
-"""Finds the mistakes that make no noise in the browser. Needs only Python 3:
+"""Finds the mistakes that make no noise in the browser. Needs only Python 3 and git:
     python3 tools/check.py
 
 - text, aria-label or title in one language only, or an empty translation
@@ -46,7 +46,7 @@ class Page(HTMLParser):
             self.links.append((line, attrs["content"]))
         if self.name in BILINGUAL:
             for name, ja in (("aria-label", "data-aria-ja"), ("title", "data-title-ja")):
-                if (name in attrs) != (ja in attrs):
+                if bool(attrs.get(name)) != bool(attrs.get(ja)):
                     self.problem(line, f"<{tag}> needs both {name} and {ja}")
         if tag not in VOID:
             self.open.append([tag, line, [], attrs.get("lang"), False])

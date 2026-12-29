@@ -2,7 +2,7 @@
 
 **Live site: [rikiisworking.github.io](https://rikiisworking.github.io/)**
 
-A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells four engineering stories in more detail. Each page has its text in the `.html`, its look in the `.css` and its script in the `.js` of the same name. What both pages use (fonts, nav, language switch, pause button) is in `site.css` and `site.js`, loaded first. The colours are written in both `index.css` and `stories.css`, so change those together.
+A static profile (EN / 日本語). No build step is needed: `index.html` is the profile, and `stories.html` tells four engineering stories in more detail. Each page has its text in the `.html`, its look in the `.css` and its script in the `.js` of the same name. What both pages use (fonts, nav, language switch, pause button) is in `site.css` and `site.js`, loaded first.
 
 ## Publish on GitHub Pages
 

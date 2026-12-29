@@ -4,13 +4,13 @@
 
 - Run `python3 tools/check.py` after every edit. It must print "All good". It reads the files but runs no script.
 - After changing a `.js` file, or an id, class or `data-` attribute in the `.html`, also run `sh tools/smoke.sh`. It must print "Scripts OK".
-- Neither can see layout. After a change to CSS or a script, look at the page in both languages, at desktop and phone width, with the dots moving and paused, and in print.
+- Neither can see layout, and `smoke.sh` does not print, click on the pictures (career layers, sharded map) or switch between light and dark: try those yourself if you change them. After a change to CSS or a script, look at the page in both languages, at desktop and phone width, with the dots moving and paused, and in print.
 - Open only the file you need: text in `index.html` / `stories.html`, look in the `.css`, behaviour in the `.js` of the same name. In the `.html`, search for the section id; in the `.js`, for `// -----` and `// =====`.
 - No framework, no build step, no dependencies. The page says so in public.
 - Never run a formatter on the HTML: spaces and line breaks between inline tags show up in the text.
 - What both pages share is in `site.css` and `site.js`, loaded before the page's own files; a page rule wins if its selector is at least as specific as the shared one (it then also beats the phone rules in `site.css`). Test both pages after changing them.
 - Still written twice: the nav, the icons and the language boot script (`.html`; the script must stay inline, it runs before the first paint). Change both.
-- Colours are written out in many files: search for the hex value in every `.css`, `.js`, `.html` (also `404.html` and `tools/og.html`) and `favicon.svg`.
+- Colours are written out in many files: search for the hex value in every `.css`, `.js`, `.html` (also `404.html` and `tools/og.html`) and `favicon.svg`. `stories.css` also has `#03212B` as `rgba(3, 33, 43, .35)`.
 - The phone layout starts at 860px in the three `.css` files (also written as 861px) and in `resize()` in `index.js`. Change all of them together.
 
 ## Facts are repeated
