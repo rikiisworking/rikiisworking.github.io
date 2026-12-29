@@ -85,7 +85,9 @@
   svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
   main :is(a, summary), footer a { scroll-margin-top: 120px; }   /* tabbing backwards must not stop under the fixed nav */
-  .num { font-weight: 700; }
+  .num { font-weight: 700; white-space: nowrap; }
+  p, li { text-wrap: pretty; }
+  .t a[href^="stories.html#"] { white-space: nowrap; }
 
   h1 { font-weight: 800; font-size: clamp(58px, min(9.6vw, 18vh), 9.75em); line-height: .88; letter-spacing: -.055em; margin-left: -.05em; }
   h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 3.375em); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
@@ -100,7 +102,7 @@
   .lb { position: absolute; left: 0; top: 0; font-size: .8125em; line-height: 1.35; font-weight: 500; white-space: nowrap; opacity: 0; }
   .lb b { display: block; font-size: 1.3em; }
 
-  .job-name b { display: inline; margin-right: .3em; font-weight: 500; } .job-name.on b { font-weight: 800; }
+  .job-name b { display: inline; margin-right: .3em; font-weight: 500; } .job-name.on b { font-weight: 800; } .job-name.over b { text-decoration: underline; text-underline-offset: 4px; }
 
   /* ---------- Nav ---------- */
   .nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; padding: 9px var(--g); background: var(--nav-bg, var(--bg)); color: var(--nav-ink, var(--ink)); font-weight: 500; }
@@ -141,7 +143,6 @@
   .nb { white-space: nowrap; }
   .t > .open { font-weight: 700; margin-top: 12px; }
   .t > .able { margin-top: 4px; }
-  .paper { display: none; }   /* print wording, for sentences that point at the dots */
   .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 13.125em); line-height: .88; letter-spacing: -.07em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .big [lang="ja"] { letter-spacing: -.04em; }
   .t > .big { margin-top: 0; max-width: none; }
@@ -168,7 +169,7 @@
 
   /* ---------- Career ---------- */
   .jobs { margin-top: 5vh; }
-  .job { padding: 30px 0 56px; border-top: 1.5px solid; }
+  .job { padding: 30px 0 56px; border-top: 1.5px solid; scroll-margin-top: 35vh; }   /* a job opened from its layer lands at reading height */
   .js .jobs .job { opacity: .62; transition: opacity .35s; }
   .js .jobs .job:is(.on, :focus-within) { opacity: 1; }
   .job-head { display: flex; flex-direction: column-reverse; }
@@ -260,6 +261,7 @@
     .dots #interval .big { font-size: 64px; margin-bottom: 8px; } html.dots[lang] #interval h2 { font-size: clamp(16px, 5vw, 30px); }
     html[lang="ja"] h2 { font-size: clamp(22px, 6.6vw, 40px); }
     html[lang="ja"] #contact h2 { font-size: clamp(24px, 8vw, 40px); }   /* one line, so the @ has room */
+    .job { scroll-margin-top: 50vh; }   /* the reading line is lower here: see line in frame() */
     .long { padding-bottom: 0; } #architecture { min-height: 0; }
     :is(.long, #architecture) .t { position: relative; padding: var(--stage, 52vh) 0 0; }   /* --stage: where the dots end, set by the script */
     :is(.long, #architecture) .p { width: calc(100% + 40px); margin: 0 -20px; padding: 26px 20px 60px; background: var(--bg); }   /* long text scrolls over the dots on a panel */
@@ -274,13 +276,13 @@
     .stack-row, .strengths, .trio { grid-template-columns: minmax(0, 1fr); }
     .strengths, .trio { gap: 28px; }
   }
-  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .small, .hero .extra, #contact .extra { display: none; } }   /* room for the dots */
-  @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + h2 + p, #contact a[href*="youtu.be"] { display: none; } }   /* the story has the first; the second would push the heading under the nav */
+  @media screen and (max-width: 860px) and (max-height: 880px) { .hero .extra, #contact .extra { display: none; } }   /* room for the dots */
+  @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + p, #contact a[href*="youtu.be"] { display: none; } }   /* the story has the first; the second would push the heading under the nav */
   @media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } }   /* a phone held sideways: room for the dots */
   @media screen and (max-width: 369px) { .nav-links { font-size: 12.5px; } }
   @media screen and (max-width: 345px) { .nav-links a[href="#about"] { display: none; } }   /* only six links fit */
   /* Low screens: keep the buttons in view, and on phones leave room for the dots (Stories is in the nav) */
-  @media screen and (max-height: 720px) { .hero :is(.small, .extra) { display: none; } }
+  @media screen and (max-height: 720px) { .hero .extra { display: none; } }
   @media screen and (min-width: 861px) and (max-height: 720px) { .hero .t { padding: 72px 0 24px; } }
   @media screen and (max-width: 860px) and (max-height: 720px) { .hero .btns a[href="stories.html"] { display: none; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
@@ -292,8 +294,7 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { font-size: 9.5pt; line-height: 1.55 !important; background: #FFF !important; }
     .scene, footer { --bg: #FFF !important; --ink: #03212B !important; } .scene::before, footer::before { display: none; }
-    #dots, #labels, .nav, .hero .small, .hero .btns, .try, svg.i, .more, .off, .screen, .flow li > span { display: none !important; }
-    .paper { display: block; } span.paper { display: inline; }
+    #dots, #labels, .nav, .hero .btns, .try, svg.i, .more, .off, .flow li > span { display: none !important; }
     .scene, .long, #architecture, #contact { min-height: 0; padding: 0 0 18px; }
     .t, .long .t, #architecture .t { position: static; min-height: 0; width: auto; margin: 0; padding: 0; display: block; }
     .p { width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; }
@@ -373,10 +374,6 @@
         <span lang="en">Japanese, English and Korean. Japan work visa valid until 2031.</span>
         <span lang="ja">日本語・英語・韓国語<wbr>／就労ビザ<wbr><span class="extra">（技術・人文知識・国際業務）</span><wbr>2031年まで</span>
       </p>
-      <p class="small">
-        <span lang="en">These 5,000 dots are the 5,000+ trading pairs I tracked at Bisonai. Scroll, and they turn into the numbers.</span>
-        <span lang="ja">5,000個の<wbr>点は、<wbr>Bisonaiで<wbr>追跡していた<wbr>5,000超の<wbr>取引ペア。<wbr>スクロールで<wbr>数字に<wbr>変わります。</span>
-      </p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com"><span lang="en">Get in touch</span><span lang="ja">お問い合わせ</span></a>
         <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
@@ -390,21 +387,19 @@
   <section class="scene" id="impact" data-scene>
     <div class="t">
       <p class="big"><span lang="en">~5 s</span><span lang="ja">約5秒</span></p>
-      <h2 class="screen"><span lang="en">Each dot is one millisecond.</span><span lang="ja">1つの<wbr>点が、<wbr>1ミリ秒。</span></h2>
-      <h2 class="paper"><span lang="en">API response time, before</span><span lang="ja">API応答時間<wbr>（改善前）</span></h2>
+      <h2><span lang="en"><span class="nb">API response time,</span> before</span><span lang="ja">API応答時間<wbr>（改善前）</span></h2>
       <p>
-        <span lang="en">This high-load API used to take about 5 seconds to respond.<span class="screen"> That is 5,000 dots of waiting.</span></span>
-        <span lang="ja">改善前の高負荷APIは、応答までに約5秒かかっていました。<span class="screen">点5,000個ぶんの待ち時間です。</span></span>
+        <span lang="en">This high-load API used to take about 5 seconds to respond.</span>
+        <span lang="ja">改善前の高負荷APIは、応答までに約5秒かかっていました。</span>
       </p>
     </div>
   </section>
   <section class="scene" id="after" data-scene>
     <div class="t">
       <p class="big">−85%</p>
-      <h2 class="screen"><span lang="en">700–800 of them are left.</span><span lang="ja">残ったのは、<wbr>700〜800個。</span></h2>
-      <h2 class="paper"><span lang="en">API response time, after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
+      <h2><span lang="en"><span class="nb">API response time,</span> after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
       <p>
-        <span lang="en">I split one lock into many, timed each stage to find the contention that was left, and added caching. The same API then responded in 700–800 ms. <a href="stories.html#api-response">How I cut the wait</a></span>
+        <span lang="en">I split one lock into many, timed each stage to find the contention that was left, and added caching. The same API then responded in 700–800&nbsp;ms. <a href="stories.html#api-response">How I cut the wait</a></span>
         <span lang="ja">一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入し、同じAPIが700〜800msで返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
       </p>
     </div>
@@ -438,8 +433,7 @@
   <section class="scene" id="interval" data-scene>
     <div class="t">
       <p class="big">400 ms</p>
-      <h2 class="screen"><span lang="en">This pulse is the price update interval.</span><span lang="ja">この鼓動が、<wbr>価格の<wbr>更新間隔です。</span></h2>
-      <h2 class="paper"><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
+      <h2><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
       <p>
         <span lang="en">On Orakl Network, it used to be 15 seconds. Moving aggregation off the blockchain let two nodes exchange prices directly<span class="rest">: the leader takes the median, and each node signs it. If one stops, the other keeps serving</span>.</span>
         <span lang="ja">Orakl Networkでは、以前は15秒でした。集約をオフチェーンへ移したことで、2つのノードが価格を直接交換できるようになりました。<span class="rest">リーダーが中央値を算出し、各ノードが署名します。片方が止まっても、もう片方が配信を続けます。</span></span>
@@ -489,7 +483,7 @@
             <ul class="list">
               <li><span lang="en">Built or fixed <span class="num">32+</span> AWS Glue jobs, most of them existing jobs with data defects.</span><span lang="ja"><span class="num">32本以上</span>のAWS Glueジョブを開発・修正（多くは既存ジョブのデータ不具合の修正）。</span></li>
               <li><span lang="en">Built the SAP actual-cost pipeline: two ingestion jobs that load <span class="num">43.7M</span> source rows in total, and a job that calculates actual unit cost by cost element (<span class="num">7.45M</span> rows).</span><span lang="ja">SAP実際原価パイプラインを構築：合計<span class="num">約4,370万行</span>を取り込む2本のジョブと、原価要素別の実際単価を算出するジョブ（<span class="num">約745万行</span>）。</span></li>
-              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views, so the pipeline's final output, the data the reports are built on, comes out correct.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正し、パイプラインの最終出力（レポートの元データ）を正常化。</span></li>
+              <li><span lang="en">Reporting accuracy: fixed period-dependent organization joins and double-counted segment totals across <span class="num">5</span> Glue jobs and <span class="num">3</span> SQL views, so the pipeline’s final output, the data the reports are built on, comes out correct.</span><span lang="ja">レポート精度の改善：期間によって変わる組織マッピングの結合と、セグメント合計の二重計上を、Glueジョブ<span class="num">5本</span>・SQLビュー<span class="num">3本</span>にわたり修正し、パイプラインの最終出力（レポートの元データ）を正常化。</span></li>
               <li><span lang="en">Correct refreshes: fixed standard-cost reloads at fiscal-year rollover (<span class="num">12.3M</span> rows), month-to-month inventory carry-forward and SAP unit conversions, and added SQL regression cases.</span><span lang="ja">再計算処理の正確性：年度切替時の標準原価再ロード（<span class="num">約1,230万行</span>）、月次在庫の繰越計算、SAPの数量単位換算を修正し、SQL回帰テストも整備。</span></li>
             </ul>
           </div>
@@ -519,7 +513,7 @@
             <ul class="list">
               <li><span lang="en">Started the Node.js → Go migration on my own initiative. It led to my becoming Tech Lead of Orakl Network <span class="num">3–4 months</span> after joining. <a href="stories.html#go-migration">Read the migration story</a></span><span lang="ja">Orakl NetworkのNode.js→Go移行を自ら主導。この取り組みが評価され、入社<span class="num">3〜4か月</span>でテックリードに就任。<a href="stories.html#go-migration">Goへの移行の話を読む</a></span></li>
               <li><span lang="en">Made <span class="num">890</span> commits to the open-source Orakl Network repository, as “Nick”. <a href="https://github.com/Bisonai/orakl/commits/master/?author=148735107%2Bnick-bisonai%40users.noreply.github.com" target="_blank" rel="noopener">See the commits</a></span><span lang="ja">オープンソースのOrakl Networkのリポジトリに、「Nick」の名前で<span class="num">890件</span>コミット。<a href="https://github.com/Bisonai/orakl/commits/master/?author=148735107%2Bnick-bisonai%40users.noreply.github.com" target="_blank" rel="noopener">コミットを見る</a></span></li>
-              <li><span lang="en">As Tech Lead of a <span class="num">3</span>-person team (including me), set the technical direction, made the design decisions and reviewed the team's pull requests, while spending about <span class="num">70%</span> of my time on development.</span><span lang="ja">自身を含む<span class="num">3名</span>のチームのテックリードとして、技術方針と設計を決め、Pull Requestをレビュー。業務の<span class="num">約7割</span>は開発に充当。</span></li>
+              <li><span lang="en">As Tech Lead of a <span class="num">3</span>-person team (including me), set the technical direction, made the design decisions and reviewed the team’s pull requests, while spending about <span class="num">70%</span> of my time on development.</span><span lang="ja">自身を含む<span class="num">3名</span>のチームのテックリードとして、技術方針と設計を決め、Pull Requestをレビュー。業務の<span class="num">約7割</span>は開発に充当。</span></li>
               <li><span lang="en">Split the work into tasks of roughly <span class="num">600</span> changed lines and shared them out, so that each member also got to know the product better. Managed delivery and reported resource usage and traffic.</span><span lang="ja">コード変更<span class="num">600行</span>程度を目安に作業をタスクへ分割して配分し、メンバーがプロダクトへの理解を深められるよう支援。進行管理と、リソース使用量・トラフィックの報告も担当。</span></li>
               <li><span lang="en">Led client meetings every two weeks for technical negotiation and reviews.</span><span lang="ja">隔週の顧客ミーティングで、技術折衝とレビューを主導。</span></li>
             </ul>
@@ -684,7 +678,7 @@
           <h3><span lang="en">Handong Global University</span><span lang="ja">韓東大学<wbr>（Handong Global University）</span></h3>
           <span class="period"><span lang="en">Graduated Feb 2019</span><span lang="ja">2019.02 卒業</span></span>
         </div>
-        <p class="title"><span lang="en">Bachelor's degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン<wbr>（ダブルメジャー）</span></p>
+        <p class="title"><span lang="en">Bachelor’s degree · Computer Science and Visual Design (double major)</span><span lang="ja">学士・コンピュータサイエンス／視覚デザイン<wbr>（ダブルメジャー）</span></p>
         <p class="lede"><span lang="en">Engineering and design side by side: I care how software looks and reads, not only how it runs.</span><span lang="ja">エンジニアリングとデザインの両方を学び、動作だけでなく、見やすさ・伝わりやすさにもこだわっています。</span></p>
         </div>
       </article>
@@ -706,7 +700,7 @@
       <div class="practices">
         <article class="practice">
           <h3><span lang="en">Passed CCAR-F with a study harness I built</span><span lang="ja">自作の<wbr>学習ハーネスで<wbr>CCAR-Fに<wbr>合格</span></h3>
-          <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project's rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
+          <p><span lang="en">In 24 days of part-time study, I used Claude Code to build my own study kit: a CLAUDE.md holding the project’s rules, two custom skills whose validator scripts check every generated quiz item, a hook that syntax-checks pages after each edit, and subagent review of new mock rounds. After each session, Claude logged my misses and aimed the next lesson at them: 36 lessons and 13 mock rounds in all.</span><span lang="ja">仕事と並行した24日間で、Claude Codeを使って学習キットを自作しました。プロジェクトのルールを定めたCLAUDE.md、生成した問題を検証スクリプトでチェックするカスタムスキル2つ、編集のたびにページの構文を検査するフック、サブエージェントによる模試レビューを組み合わせ、毎回の誤答記録をもとに次のレッスンを苦手分野に合わせて作成しました（レッスン36本・模試13回分）。</span></p>
         </article>
         <article class="practice">
           <h3><span lang="en">This site: built with Claude Code, corrected in the open</span><span lang="ja">このサイト：<wbr>Claude Codeで<wbr>作り、<wbr>修正の<wbr>記録も<wbr>公開</span></h3>
@@ -720,7 +714,7 @@
         </article>
         <article class="practice">
           <h3><span lang="en">Multi-model review before anything ships</span><span lang="ja">リリース前に<wbr>複数モデルで<wbr>レビュー</span></h3>
-          <p><span lang="en">Before a change ships, different agents and models review it in separate sessions, and I check the final code myself. I also wrote a code-review skill that turns a project's coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更をリリースする前に、別セッションで異なるエージェント・モデルによるレビューを重ね、最後は自分でコードを確認します。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
+          <p><span lang="en">Before a change ships, different agents and models review it in separate sessions, and I check the final code myself. I also wrote a code-review skill that turns a project’s coding rules into checks, to keep AI-written code from getting sloppy.</span><span lang="ja">変更をリリースする前に、別セッションで異なるエージェント・モデルによるレビューを重ね、最後は自分でコードを確認します。プロジェクトのコーディング規約をチェック項目に落とし込んだコードレビュースキルも作成し、AIが書くコードの品質低下を防いでいます。</span></p>
         </article>
       </div>
       <p class="tools"><b><span lang="en">Tools I use</span><span lang="ja">使用ツール</span></b><br>Claude Code, Codex, Cursor, Grok Build</p>
@@ -808,8 +802,8 @@
       <span lang="ja">チームに<wbr>貢献できること</span>
     </h2>
     <p class="summary">
-      <span lang="en">I've been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I cut a high-load API from ~5&nbsp;s to 700–800&nbsp;ms, shortened pipeline latency from minutes to seconds, and led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I'm a Claude Certified Architect (Foundations), and several AI agents and models review every change before I check the final code myself and ship it.</span>
-      <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。高負荷APIの応答時間を約5秒から700〜800msへ、データパイプラインの遅延を分単位から秒単位へ短縮し、テックリードとして小規模チームを牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
+      <span lang="en">I’ve been a software engineer since 2018. At my previous company, I worked mainly in Go, building real-time APIs, Pub/Sub pipelines and integrations with many external services. I also led a small team as Tech Lead. Today I build and fix AWS Glue (PySpark) pipelines for cost and profitability reporting in Tokyo. I work AI-first: I’m a Claude Certified Architect (Foundations), and several AI agents and models review every change before I check the final code myself and ship it.</span>
+      <span lang="ja">2018年からソフトウェア開発に携わり、前職ではGoを中心に、リアルタイムAPI・Pub/Sub基盤・外部サービス連携システムを設計・開発しました。テックリードとして小規模チームも牽引しました。現在は東京で、原価・収益性レポート向けのAWS Glue（PySpark）パイプラインを開発・改修しています。Claude Certified Architect – Foundationsを取得し、複数のAIエージェント・モデルによるレビューを重ね、最後は自分でコードを確認してからリリースする、AIファーストな開発を実践しています。</span>
     </p>
     <div class="strengths">
       <article class="strength">
@@ -856,8 +850,8 @@
   <!-- ================= CONTACT ================= -->
   <section class="scene" id="contact" data-scene>
     <div class="t">
-      <h2><span lang="en">Let's talk</span><span lang="ja">お気軽に<wbr>ご連絡ください</span></h2>
-      <p><span lang="en">I'm open to new opportunities as a Tech Lead or backend engineer, hybrid or remote.<span class="extra"> Happy to talk about backend systems, data platforms, AI-assisted development, or working across languages.</span></span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新たな機会を探しています（ハイブリッド・リモートどちらも可）。<span class="extra">バックエンド、データ基盤、AIを活用した開発、多言語チームでの開発などについても、ぜひお話しできればと思います。</span></span></p>
+      <h2><span lang="en">Let’s talk</span><span lang="ja">お気軽に<wbr>ご連絡ください</span></h2>
+      <p><span lang="en">I’m open to new opportunities as a Tech Lead or backend engineer, hybrid or remote.<span class="extra"> Happy to talk about backend systems, data platforms, AI-assisted development, or working across languages.</span></span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新たな機会を探しています（ハイブリッド・リモートどちらも可）。<span class="extra">バックエンド、データ基盤、AIを活用した開発、多言語チームでの開発などについても、ぜひお話しできればと思います。</span></span></p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
         <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
@@ -992,8 +986,8 @@
     layers = { cols: cols, gap: gap };
     JOBS.forEach(function (j) {
       var rows = Math.ceil(j.dots / cols);
-      j.y = y + name; j.step = gap * (1 + j.act * Math.min(1.5, spare / (rows * gap)));
-      y = j.y + rows * j.step;
+      j.top = y; j.y = y + name; j.step = gap * (1 + j.act * Math.min(1.5, spare / (rows * gap)));
+      y = j.end = j.y + rows * j.step;
     });
   }
 
@@ -1006,8 +1000,10 @@
   var PAIR = { mode: 'ok', leader: 0, stopped: -1, off: [0, 0], lead: [1, 0] };
   function nodes(B) {
     var x = [B.x + B.w * .25, B.x + B.w * .75], r = Math.min(B.w * .25, B.h * .3), y = [B.y + B.h * .35, B.y + B.h * .65];
-    if (narrow) { r = Math.min(B.w * .22, (B.h - 22) * .46); y[0] = y[1] = B.y + B.h - r * 1.08; }   // side by side, names above
-    return { r: r, x: x, y: y };
+    if (narrow) r = Math.min(B.w * .25, (B.h * .35 - 20) / 1.08);   // 20: room for the names
+    var flat = narrow && r < B.w * .22;   // too low for the diagonal: side by side, names above
+    if (flat) { r = Math.min(B.w * .22, (B.h - 22) * .46); y[0] = y[1] = B.y + B.h - r * 1.08; }
+    return { r: r, x: x, y: y, flat: flat };
   }
   function movePair(k) {
     [0, 1].forEach(function (n) {
@@ -1061,8 +1057,8 @@
         o[2] = 1; o[3] = 2.8;
         var gone = Math.max(PAIR.off[0], PAIR.off[1]);
         if (gone > 0) {   // one node stopped: the other keeps sending prices out
-          var live = PAIR.off[0] > PAIR.off[1] ? 1 : 0, out = (a + t * .4) % 1, far = n.r * (1.05 + out * (narrow ? .35 : .5));
-          var way = (live && !narrow ? -1 : 1) * 1.571 + (b - .5) * 4.2;   // every way except over the node's name
+          var live = PAIR.off[0] > PAIR.off[1] ? 1 : 0, out = (a + t * .4) % 1, far = n.r * (1.05 + out * (n.flat ? .35 : narrow ? .2 : .5));
+          var way = (live && !n.flat ? -1 : 1) * 1.571 + (b - .5) * 4.2;   // every way except over the node's name
           o[0] = mix(o[0], n.x[live] + Math.cos(way) * far, gone); o[1] = mix(o[1], n.y[live] + Math.sin(way) * far, gone);
           o[3] = mix(2.8, 3.2 * (1 - out), gone);
         }
@@ -1121,11 +1117,11 @@
     label(6, 0, 0, e[1], true).at = function () { var B = BOXES[6], d = examCell(B); return [B.x + (B.w + d * 25) / 2 + 14, B.y + d * 40 * e[0] / 1000]; };
   });
 
-  // Node names: above A and below B, or above both on phones
+  // Node names: above A and below B, or above both on low phone screens
   var nodeLabels = [0, 1].map(function (k) {
     var l = label(4, 0, 0, '', true);
     l.el.style.textAlign = 'center'; l.dx = '-50%';
-    l.at = function () { var n = pair; return [n.x[k], n.y[k] + (k && !narrow ? 1 : -1) * (n.r * 1.08 + (narrow ? 11 : 20))]; };
+    l.at = function () { var n = pair; return [n.x[k], n.y[k] + (k && !n.flat ? 1 : -1) * (n.r * 1.08 + (narrow ? 11 : 20))]; };
     return l.el;
   });
   var SAY = {
@@ -1349,6 +1345,23 @@
   }
 
   addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; if (e.pointerType === 'mouse') { push = Math.min(1, push + .14); if (!still.matches) redraw(); } }, { passive: true });
+  // Career: a click on a layer goes to its job. The layers are behind the page, so the empty part of the section takes the click
+  var career = document.getElementById('career');
+  function jobAt(e) {
+    var B = BOXES[5], y = e.clientY - (narrow ? Math.max(0, career.getBoundingClientRect().top) : 0);
+    if (!gl || Math.abs(cur - 5) > .3 || e.clientX < B.x || e.clientX > B.x + B.w || e.target !== career && e.target !== career.firstElementChild) return;
+    return JOBS.filter(function (j) { return y >= j.top && y < j.end; })[0];
+  }
+  var pressed;   // a drag that selects text can end on a layer: only a press that started there counts
+  career.addEventListener('pointerdown', function (e) { pressed = jobAt(e); });
+  career.addEventListener('click', function (e) { var j = jobAt(e); if (j && j === pressed) j.el.scrollIntoView(); });
+  function hover(over) {
+    career.style.cursor = over ? 'pointer' : '';
+    JOBS.forEach(function (j) { j.label.classList.toggle('over', j === over); });
+  }
+  career.addEventListener('pointermove', function (e) { hover(jobAt(e)); }, { passive: true });
+  career.addEventListener('pointerleave', function () { hover(); });
+  addEventListener('scroll', function () { hover(); }, { passive: true });   // the layers move under a pointer that stands still
   addEventListener('scroll', redraw, { passive: true });
   addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(redraw).observe(document.body);   // opening a list moves the scenes without a scroll

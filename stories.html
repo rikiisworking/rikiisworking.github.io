@@ -90,6 +90,7 @@
   html[lang="ja"] :is(h1, h2, h3, .title, .facts dd, figcaption) { word-break: keep-all; overflow-wrap: anywhere; }
 
   .nb { white-space: nowrap; }
+  p, li { text-wrap: pretty; }
 
   /* ---------- Nav: takes the colour of whatever is under it ---------- */
   .nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px 28px; padding: 9px var(--g); background: var(--nav-bg, var(--cyan)); color: var(--nav-ink, #03212B); font-size: calc(16 * var(--u)); line-height: 1.7; font-weight: 500; }
@@ -110,9 +111,11 @@
   @media screen and (min-width: 360px) and (max-width: 860px) {   /* on phones a corner button would cover text */
     .motion { position: static; order: 1; margin-left: auto; border: 1.5px solid; background: none; color: inherit; }
     .controls { order: 2; }
+    .theme-btn.off:not(:focus-visible) { display: none; }   /* no hole beside the pause button */
   }
   @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
   .theme-btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .theme-btn.off:not(:focus-visible) { visibility: hidden; }   /* the hero and the covers look the same in both themes */
   .theme-btn .sun { display: none; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .theme-btn .sun { display: block; }
@@ -263,6 +266,13 @@
   footer a { text-decoration-thickness: .06em; text-underline-offset: .14em; overflow-wrap: anywhere; }
   footer a:not(:hover) { text-decoration-color: rgba(3, 33, 43, .35); }
 
+  /* Low screens: the title and all four bands fit the first screen */
+  @media screen and (min-width: 861px) and (max-height: 1120px) {
+    .hero-text { padding: 84px var(--g) 3vh; gap: 2.4vh; }
+    .hero h1 { font-size: min(9.3vw, 14vh); } html[lang="ja"] .hero h1 { font-size: min(8vw, 11.5vh); }
+    .toc a { min-height: 0; padding-block: 1vh; } .toc .title { font-size: clamp(16px, min(1.7vw, 3.1vh), calc(27 * var(--u))); }
+  }
+
   @media screen and (max-width: 860px) {
     :root { --g: 20px; }
     .nav { flex-wrap: wrap; column-gap: 10px; padding-bottom: 0; }
@@ -376,7 +386,7 @@
     <nav class="toc" aria-label="Contents" data-aria-ja="目次">
       <a class="coral" href="#go-migration"><span class="n"><span lang="en">~30%</span><span lang="ja">約30%</span></span><span class="title"><span lang="en">Replacing scheduled restarts with a real fix: moving a leaking system to Go</span><span lang="ja">再起動で<wbr>しのいでいた<wbr>メモリリークを、<wbr>Goへの<wbr>移行で<wbr>根本から<wbr>解消</span></span></a>
       <a class="deep" href="#off-chain"><span class="n"><span lang="en">400 ms</span><span lang="ja">400ms</span></span><span class="title"><span lang="en">From 15 s to 400 ms: moving price aggregation off the blockchain</span><span lang="ja">価格の<wbr>更新間隔を<wbr>15秒から<wbr>400msへ：<wbr>集約を<wbr>ブロックチェーンの<wbr>外に移す</span></span></a>
-      <a class="yellow" href="#pipeline-latency"><span class="n"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span><span class="title"><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延：<wbr><span class="nb">5〜10分</span>を<wbr><span class="nb">5〜10秒</span>に<wbr>するまで</span></span></a>
+      <a class="yellow" href="#pipeline-latency"><span class="n"><span lang="en">5–10 s</span><span lang="ja">5〜10秒</span></span><span class="title"><span lang="en">The delay that wasn’t in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延：<wbr><span class="nb">5〜10分</span>を<wbr><span class="nb">5〜10秒</span>に<wbr>するまで</span></span></a>
       <a class="mint" href="#api-response"><span class="n">−85%</span><span class="title"><span lang="en">Waiting for a lock: from ~5 s to 700–800 ms on a high-load API</span><span lang="ja">ロック待ちを<wbr>減らす：<wbr>高負荷APIを<wbr><span class="nb">約5秒から</span><wbr><span class="nb">700〜800msへ</span></span></span></a>
     </nav>
   </div>
@@ -509,7 +519,7 @@
           <p lang="ja">オフチェーンへ移す方向性はCTOが決め、ライブラリ、集約ロジック、分散方式は私が決めました。複数の案をPoCで試し、CTOにも相談して、早く実装できる単純な構成を選びました。</p>
           <ul>
             <li><span lang="en">Nodes talk to each other directly over libp2p and elect a leader using Raft.</span><span lang="ja">ノード同士がlibp2pで直接通信し、Raftの仕組みでリーダーを選ぶ。</span></li>
-            <li><span lang="en">The leader collects each node's price and takes the median as the final value.</span><span lang="ja">リーダーが各ノードの価格を受け取り、中央値を最終的な価格とする。</span></li>
+            <li><span lang="en">The leader collects each node’s price and takes the median as the final value.</span><span lang="ja">リーダーが各ノードの価格を受け取り、中央値を最終的な価格とする。</span></li>
             <li><span lang="en">Each node signs the result with its own key, and the contract verifies the signatures. This makes up for the security lost by leaving the chain.</span><span lang="ja">各ノードが自分の鍵で結果に署名し、コントラクトがその署名を検証する。オフチェーン化で失われる安全性を、この署名検証で補う。</span></li>
           </ul>
           <figure>
@@ -562,7 +572,7 @@
     <div class="cover yellow scrub" data-ground>
       <div class="pin">
         <div class="about">
-          <h2 id="pipeline-latency-title"><span lang="en">The delay that wasn't in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延：<wbr><span class="nb">5〜10分</span>を<wbr><span class="nb">5〜10秒</span>に<wbr>するまで</span></h2>
+          <h2 id="pipeline-latency-title"><span lang="en">The delay that wasn’t in the code: from 5–10 minutes to 5–10 seconds</span><span lang="ja">原因が<wbr>コードに<wbr>見当たらない<wbr>遅延：<wbr><span class="nb">5〜10分</span>を<wbr><span class="nb">5〜10秒</span>に<wbr>するまで</span></h2>
           <dl class="facts">
               <div><dt><span lang="en">Time</span><span lang="ja">期間</span></dt><dd><span lang="en">Solved in the third week</span><span lang="ja">3週目に解決</span></dd></div>
               <div><dt><span lang="en">Role</span><span lang="ja">役割</span></dt><dd><span lang="en">Backend engineer, with the infra engineer</span><span lang="ja">バックエンドエンジニア<wbr>（インフラエンジニアと<wbr>連携）</span></dd></div>
@@ -640,7 +650,7 @@
       <div class="part">
         <h3><span lang="en">The result</span><span lang="ja">結果</span></h3>
         <div class="part-body">
-          <p lang="en">With the application changes and the corrected setting together, the delay came down to 5–10 seconds. I don't have separate figures for each part. The infrastructure engineer wrote up the case and the setting and shared them with the team.</p>
+          <p lang="en">With the application changes and the corrected setting together, the delay came down to 5–10 seconds. I don’t have separate figures for each part. The infrastructure engineer wrote up the case and the setting and shared them with the team.</p>
           <p lang="ja">アプリケーション側の改善と設定の修正により、遅延は5〜10秒になりました。それぞれの効果を分けた数値は残っていません。インフラエンジニアが調査の内容と設定を文書にまとめ、チームに共有しました。</p>
         </div>
       </div>
@@ -678,7 +688,7 @@
               <span><span lang="en">~5 s</span><span lang="ja">約5秒</span></span>
             </div>
             <figcaption>
-              <span class="was"><span lang="en">Before: requests and price updates wait for each other's locks.</span><span lang="ja">改善前：<wbr>リクエストと<wbr>価格の<wbr>更新が、<wbr>互いの<wbr>ロックを<wbr>待つ。</span></span>
+              <span class="was"><span lang="en">Before: requests and price updates wait for each other’s locks.</span><span lang="ja">改善前：<wbr>リクエストと<wbr>価格の<wbr>更新が、<wbr>互いの<wbr>ロックを<wbr>待つ。</span></span>
               <span class="now"><span lang="en">After: the locks are small and held briefly, so most work runs side by side.</span><span lang="ja">改善後：<wbr>ロックを<wbr>細かく分け、<wbr>保持する<wbr>時間も<wbr>短くして、<wbr>並行して<wbr>進める。</span></span>
               <span class="note" lang="en">Thin line: waiting. Block: working. Illustration, not measured data.</span><span class="note" lang="ja">細い線は待ち時間、太い帯は処理時間。イメージ図で、実測値ではありません。</span>
             </figcaption>
@@ -810,7 +820,8 @@
 
   // ----- Theme: only the reading parts change -----
   var darkMQ = matchMedia('(prefers-color-scheme: dark)');
-  document.getElementById('theme-btn').addEventListener('click', function () {
+  var themeBtn = document.getElementById('theme-btn');
+  themeBtn.addEventListener('click', function () {
     var next = (root.dataset.theme || (darkMQ.matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch (e) {}
@@ -824,6 +835,7 @@
   function updateNav() {
     var under = grounds[0];
     grounds.forEach(function (g) { if (g.getBoundingClientRect().top <= 30) under = g; });
+    themeBtn.classList.toggle('off', !under.matches('.read'));
     var s = getComputedStyle(under);
     nav.style.setProperty('--nav-bg', s.backgroundColor); nav.style.setProperty('--nav-ink', s.color);
     metas.forEach(function (m) { m.setAttribute('content', s.backgroundColor); });
