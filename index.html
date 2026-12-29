@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://rikiisworking.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, pipeline latency down from 5–10 minutes to 5–10 seconds, ~10 MB/s peak ingestion.">
+<meta property="og:image:alt" content="Changho Park — Backend Engineer, Tokyo. −85% API response time, price updates every 400 ms instead of 15 seconds, ~10 MB/s peak ingestion.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
@@ -414,8 +414,8 @@
         <span lang="ja">Goのコレクターが外部APIからデータを受け取り、基盤側で加工して、NATS経由で配信APIへ送ります。オーダーブックの処理量は、ピーク時で<span class="num">約10MB/秒</span>です。</span>
       </p>
       <p>
-        <span lang="en">Pipeline latency fell from <span class="nb">5–10 minutes</span> to <span class="nb">5–10 seconds</span>. I batched and compressed messages, then worked with the infra engineer to fix a bandwidth-limit setting. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
-        <span lang="ja">パイプラインの遅延を5〜10分から5〜10秒へ短縮しました。一括送信と圧縮に加え、インフラエンジニアと連携して帯域幅の上限設定を見直しました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
+        <span lang="en">Pipeline latency fell from <span class="nb">5–10 minutes</span> to <span class="nb">5–10 seconds</span>. Batching and compressing messages shortened the delay; then I spotted a throughput plateau, and the infra engineer found and fixed the bandwidth-limit setting behind it. <a href="stories.html#pipeline-latency">How we found the delay</a></span>
+        <span lang="ja">パイプラインの遅延は5〜10分から5〜10秒になりました。一括送信と圧縮で遅延を減らしたうえで、スループットの頭打ちに気づいてインフラエンジニアに相談し、帯域幅の上限設定を修正してもらいました。<a href="stories.html#pipeline-latency">遅延改善の話を読む</a></span>
       </p>
       <ol class="flow">
         <li><b><span lang="en">Sources</span><span lang="ja">ソース</span></b> <span aria-hidden="true"><span lang="en">15+ services</span><span lang="ja">15以上のサービス</span></span> <em><span lang="en">External APIs</span><span lang="ja">外部API</span>: <span lang="en">15+ services · 5,000+ pairs · RPC nodes</span><span lang="ja">15以上のサービス・5,000超のペア・RPCノード</span></em></li>
@@ -535,8 +535,8 @@
                   <span lang="ja">高負荷エンドポイントのロック競合を減らし、キャッシュを導入。一部のREST APIはSSEへ移行し、APIコール数とサーバー負荷を削減。</span>
                   <a class="more" href="stories.html#api-response"><span lang="en">Read how I cut the wait →</span><span lang="ja">API改善の話を読む →</span></a></li>
                 <li><b><span lang="en">Pipeline latency</span><span lang="ja">データパイプライン遅延改善</span></b>
-                  <span lang="en">Traced the delay to server-to-server transfer and fixed it together with the infra engineer.</span>
-                  <span lang="ja">遅延の原因をサーバー間の転送に切り分け、インフラエンジニアと連携して改善。</span>
+                  <span lang="en">Traced the delay to server-to-server transfer, reduced it, and spotted the plateau that led the infra engineer to the fix.</span>
+                  <span lang="ja">遅延の原因をサーバー間の転送に絞り込んで改善。スループットの頭打ちに気づき、インフラエンジニアによる設定修正につなげた。</span>
                   <a class="more" href="stories.html#pipeline-latency"><span lang="en">Read how we found the delay →</span><span lang="ja">遅延改善の話を読む →</span></a></li>
                 <li><b><span lang="en">Token transfer tracker</span><span lang="ja">トークン移動トラッカー開発</span></b>
                   <span lang="en">Designed and built trackers for live and historical token deposits and transfers.</span>
@@ -740,7 +740,7 @@
     <div class="strengths">
       <article class="strength">
         <h3><span lang="en">I make slow systems fast, and measure it</span><span lang="ja">遅い<wbr>システムを<wbr>速くし、<wbr>数字で示す</span></h3>
-        <p><span lang="en">An API cut from <span class="num">~5 s</span> to <span class="num">700–800 ms</span>, a data pipeline from minutes to seconds, and a Redis → NATS migration checked with internal benchmarks.</span><span lang="ja">APIを<span class="num">約5秒</span>から<span class="num">700〜800ms</span>へ、データパイプラインを分単位から秒単位へ短縮。Redis → NATS移行の効果も内部ベンチマークで確認しました。</span></p>
+        <p><span lang="en">An API cut from <span class="num">~5 s</span> to <span class="num">700–800 ms</span>, and a Redis → NATS migration checked with internal benchmarks.</span><span lang="ja">APIを<span class="num">約5秒</span>から<span class="num">700〜800ms</span>へ短縮。Redis → NATS移行の効果も内部ベンチマークで確認しました。</span></p>
       </article>
       <article class="strength">
         <h3><span lang="en">I make sure the data is right</span><span lang="ja">データの<wbr>正しさに<wbr>こだわる</span></h3>
