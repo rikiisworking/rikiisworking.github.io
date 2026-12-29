@@ -1183,8 +1183,10 @@
     var t = scene.querySelector('.t'), foot = scene.id === 'contact' ? document.querySelector('footer').offsetHeight : 0;
     return S - 30 - foot - (t.lastElementChild.getBoundingClientRect().bottom - t.firstElementChild.getBoundingClientRect().top);
   }
+  // Reading a DOMRect calls into the browser each time, too slow once per dot: copy it
+  function plain(r) { return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }
   // Where the text of a scene is now
-  function textBox(scene) { var r = document.createRange(); r.selectNodeContents(scene.firstElementChild); return r.getBoundingClientRect(); }
+  function textBox(scene) { var r = document.createRange(); r.selectNodeContents(scene.firstElementChild); return plain(r.getBoundingClientRect()); }
   function outside(r, x, y) { return Math.max(r.left - x, x - r.right, r.top - y, y - r.bottom); }   // distance to a box, negative inside it
   var CLEAR = 26;   // empty space kept around the text, in px
   // Fill box B with one cell per dot, row by row and as large as fits, leaving the holes empty
@@ -1222,7 +1224,7 @@
       holes = [scenes[1], scenes[2]].map(function (s) {   // both texts, as they stand when pinned, out to the left edge
         var r = textBox(s), top = s.firstElementChild.getBoundingClientRect().top;
         return { left: 0, right: r.right, top: r.top - top, bottom: r.bottom - top };
-      }).concat(motionBtn.getBoundingClientRect());
+      }).concat(plain(motionBtn.getBoundingClientRect()));
     }
     layCells(BOXES[1], holes);
     redraw();
