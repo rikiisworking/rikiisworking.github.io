@@ -67,7 +67,10 @@ html:not(.dots) .try { display: none; }
 .try button[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: #03212B; }
 .say { margin-top: 12px; min-height: 3.7em; max-width: 32em; font-weight: 500; }   /* room for two lines, so the text above does not jump */
 /* Pipeline stages: the script draws them beside the dots; screen readers and print use this list */
-.flow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media screen { .dots .flow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* the dots' labels say it; without them the list shows */
+.flow { margin-top: 16px; }
+.flow em { font-style: normal; }
+.flow li > span { display: none; }
 
 #architecture { min-height: 170vh; }
 /* Wide screens leave the two columns once. The script measures the room this layout gives the dots */
@@ -211,7 +214,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   :root { --bg: #FFF !important; --ink: #03212B !important; --g: 0px; }
   body { font-size: 9.5pt; line-height: 1.55 !important; background: #FFF !important; }
   .scene, .band, footer { --bg: #FFF !important; --ink: #03212B !important; } .scene::before, footer::before { display: none; }
-  #dots, #labels, .nav, .hero .btns, .try, svg.i, .more, .off, .flow li > span { display: none !important; }
+  #dots, #labels, .nav, .hero .btns, .try, svg.i, .more, .off { display: none !important; }
   .scene, .long, #architecture, #contact { min-height: 0; padding: 0 0 18px; }
   .t, .long .t, #architecture .t { position: static; min-height: 0; width: auto; margin: 0; padding: 0; display: block; }
   .p { width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; }
@@ -223,8 +226,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   h3, .stack-row h3, .job-head h3, .practice h3, .strength h3, .lang-item h3 { font-size: 11.5pt; }
   .big { font-size: 24pt; margin: 0 0 4px; break-after: avoid; } #ai small { font-size: .5em; }
   .t > p, .p > p { margin-top: 5px; max-width: none; }
-  .flow { position: static; width: auto; height: auto; clip-path: none; margin-top: 8px; }
-  .flow em { font-style: normal; }
+  .flow { margin-top: 8px; }
   .jobs { margin-top: 12px; } .job { padding: 12px 0; }
   .practices { padding: 14px 0 0; } .practice-list { display: block; margin: 0; } .practice, .stack-row { padding: 8px 0; } .tools { margin-top: 8px; }
   #about, #stack { display: block; background: none; padding: 0; } .skills, #languages { background: none; color: inherit; padding: 0 0 18px; }

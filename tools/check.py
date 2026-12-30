@@ -2,7 +2,8 @@
     python3 tools/check.py
 
 - text, aria-label or title in one language only, or an empty translation
-- links to a file that is not in git (letter case counts, as on the live site) or to a #section that does not exist
+- broken JSON-LD
+- links and url(…) to a file that is not in git (letter case counts, as on the live site) or to a #section that does not exist
 - a kanji that is not in fonts/jp-*.woff2
 - a <section data-scene> without a row in SCENES (index.js), or the other way round
 - the contact block or the language script changed on one page only
@@ -13,6 +14,7 @@
 """
 import hashlib
 import html
+import json
 import pathlib
 import posixpath
 import re
@@ -113,6 +115,17 @@ for page in pages.values():
             if query != version:
                 page.problem(line, f"{target} has changed, link to {path}?{version}")
 
+# Addresses in url(…), which the loop above does not read
+for name in (*pages, "tools/og.html", "site.css", "index.css", "stories.css"):
+    text = (ROOT / name).read_text(encoding="utf-8")
+    for match in re.finditer(r"""\burl\(\s*['"]?([^'")?#]+)""", text):
+        link = match[1].strip()
+        if re.match(r"[a-z]+:|//", link):
+            continue
+        target = posixpath.normpath(link.lstrip("/") if link.startswith("/") else posixpath.join(posixpath.dirname(name), link))
+        if target not in files:
+            problems.append(f"{name}:{text.count(chr(10), 0, match.start()) + 1}: no such file in git: url({link})")
+
 # What is written on both pages must stay the same
 sources = {name: (ROOT / name).read_text(encoding="utf-8") for name in BILINGUAL}
 for what, start, end in (("language script", "// Pick the language", "</script>"), ("contact block", "Let’s talk", "LinkedIn</a>")):
@@ -125,6 +138,17 @@ for what, start, end in (("language script", "// Pick the language", "</script>"
 # The career: counts in the summaries, and visible dates
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 career = sources["index.html"]
+data = re.findall(r'<script type="application/ld\+json">(.*?)</script>', career, re.S)
+if not data:
+    problems.append("index.html: no JSON-LD block (application/ld+json)")
+for block in data:
+    try:
+        json.loads(block)
+    except ValueError as error:
+        problems.append(f"index.html: the JSON-LD block is not valid JSON: {error}")
+for found, pattern, what in ((r"<details\b", r"<details>.*?</summary>.*?</details>", "<details>"), (r'class="period"[^>]*><span lang="en">[^<]*–', r'data-from="\d+\.\d+"(?: data-to="\d+\.\d+")?>.*?</span></span>', "job period")):
+    if len(re.findall(found, career)) != len(re.findall(pattern, career, re.S)):
+        problems.append(f"index.html: a {what} is written in a way that tools/check.py cannot read, so it is not checked")
 for match in re.finditer(r"<details>(.*?)</summary>(.*?)</details>", career, re.S):
     line, count = career.count("\n", 0, match.start()) + 1, match[2].count("<li>")
     said = re.findall(r"(\d+)(?: highlights?|件)", match[1])
@@ -186,9 +210,9 @@ for what, value, written, names in NUMBERS:
                 problems.append(f'{name}:{line}: "{match[0]}": {what} is {value} in NUMBERS (tools/check.py). If this is another fact, leave it and exclude it in that row')
 
 # Widths from 700 to 1000px in @media are taken for the phone breakpoint; smaller and larger ones are fine-tuning
-phone = re.search(r"\bnarrow = W <= (\d+)", source)
+phone = re.search(r"\bnarrow = innerWidth <= (\d+)", source)
 if not phone:
-    problems.append("index.js: no phone breakpoint (narrow = W <= …)")
+    problems.append("index.js: no phone breakpoint (narrow = innerWidth <= …)")
 for name in ("site.css", "index.css", "stories.css") if phone else ():
     lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
     widths = [(n, side, int(px)) for n, line in enumerate(lines, 1) if "@media" in line for side, px in re.findall(r"(max|min)-width: *(\d+)px", line)]

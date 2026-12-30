@@ -280,7 +280,7 @@
     return { at: cells, step: cell };
   }
   function resize() {
-    W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = W <= 860;   // the same breakpoint as 860px and 861px in the three .css files
+    W = canvas.clientWidth || innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = innerWidth <= 860;   // the same breakpoint as 860px and 861px in the three .css files
     canvas.width = W * dpr; canvas.height = H * dpr;
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
