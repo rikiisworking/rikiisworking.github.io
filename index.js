@@ -67,7 +67,7 @@
 
   // ----- State: set by resize() and frame(), read by the scenes -----
   var W, H, dpr, narrow, BOXES, ms, points,   // ms and points: where the 5,000 milliseconds and the 1,000 exam points go, and their spacing; BOXES: the box each scene draws in
-     glyph = [], time = 0,
+     glyph = [], time = 0, flow = 0, lastY = scrollY,   // flow: seconds that scrolling has added to the pipeline
      beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and isStill(): looked up once, not once per dot
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
@@ -114,7 +114,7 @@
     after: { dot: '#2A0903', lit: '#2A0903', moves: false, place: function (i, t, B) { SCENES.impact.place(i, t, B); if (i >= AFTER) o[1] = H * 1.05 + R[i * 4] * H * .5; } },
     // The pipeline: sources, collectors, processing, one bus, delivery
     architecture: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t, B) {
-      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], u = (a + t * (.03 + .012 * b)) % 1;
+      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], u = (a + (t + flow) * (.03 + .012 * b)) % 1;
       var x0 = narrow ? W * .38 : B.y, w = narrow ? B.x + B.w - x0 : B.h, bus = x0 + w * c;   // across the stream: x on phones, where it falls; y on wide screens, where it runs from edge to edge
       var collector = x0 + w * (i % 5 + .5) / 5 + (c - .5) * w * .045, merged = x0 + w / 2 + (c - .5) * w * .11, y = u * 4;
       o[0] = y < 1 ? mix(x0 + w * (i % 15 + .5) / 15 + (c - .5) * 4, collector, ease(.15, .85, y))
@@ -122,7 +122,7 @@
         : y < 3 ? mix(merged, bus, ease(.25, .95, y - 2))
         : mix(bus, x0 + w * (i % 9 + .5) / 9 + (b - .5) * 5, ease(.1, .85, y - 3));
       o[2] = 0; o[3] = (narrow ? 2.2 : 3.1) * B.grain;
-      if (i % 4 === 0) { o[0] = x0 + w * ((c + t * .05) % 1); u = .75 + (b - .5) * (narrow ? .012 : .006); o[2] = 1; }
+      if (i % 4 === 0) { o[0] = x0 + w * ((c + (t + flow) * .05) % 1); u = .75 + (b - .5) * (narrow ? .012 : .006); o[2] = 1; }
       if (narrow) o[1] = B.y + B.h * u; else { o[1] = o[0]; o[0] = B.w * u; }
     } },
     // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader and bring it back
@@ -365,7 +365,8 @@
     if (resting) last = now;   // waking up: the time spent resting does not count
     var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position(), hidden = covered();
     last = now;
-    if (!calmNow) time += dt;
+    if (!calmNow) { time += dt; flow += Math.min(Math.abs(scrollY - lastY), H * .1) / H * 12; }   // the pipeline runs faster while scrolling; the cap keeps a jump by a menu link from whirling it
+    lastY = scrollY;
     cur = calmNow || Math.abs(goal - cur) > 1.6 || Math.max(goal, cur) > scenes.length - 2 ? goal : cur + (goal - cur) * Math.min(1, dt * 7);
     if (Math.abs(goal - cur) < .001) cur = goal;   // the last scene lies behind the bands: no flight to it or back
     var a = Math.min(scenes.length - 1, Math.floor(cur)), b = Math.min(scenes.length - 1, a + 1), f = cur - a;
