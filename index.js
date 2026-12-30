@@ -76,8 +76,8 @@
   function nodes(B) {
     var x = [B.x + B.w * .25, B.x + B.w * .75], r = Math.min(B.w * .25, B.h * .3), y = [B.y + B.h * .35, B.y + B.h * .65];
     if (narrow) r = Math.min(B.w * .25, (B.h * .35 - 20) / 1.08);   // 20: room for the names
-    var level = Math.min(B.w * .22, (B.h - 22) * .46), flat = narrow ? r < B.w * .22 : level > r;   // too low for the diagonal: side by side, names above
-    if (flat) { r = level; y[0] = y[1] = narrow ? B.y + B.h - r * 1.08 : B.y + 11 + B.h / 2; }
+    var flat = narrow && r < B.w * .22;   // too low for the diagonal: side by side, names above
+    if (flat) { r = Math.min(B.w * .22, (B.h - 22) * .46); y[0] = y[1] = B.y + B.h - r * 1.08; }
     return { r: r, x: x, y: y, flat: flat };
   }
   function movePair(k) {
@@ -95,6 +95,7 @@
     // 15 streams fall and merge into one
     top: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t, B) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], lane = i % 15, u = (a + t * (.035 + .03 * b)) % 1;
+      if (age < OPENING) u -= 1.1 * (1 - ease(0, 1, age / OPENING * 1.35 - R[i * 4 + 3] * .35));   // the opening: above the ceiling first, then down its own stream, each dot at its own moment
       var from = narrow ? W * (lane + .5) / 15 : W * mix(.40, 1, lane / 14), k = ease(.16, .72, u);
       var sway = Math.sin(u * 7 + lane * .8 + t * .5) * (narrow ? 9 : 22) * (1 - k);
       var width = mix(narrow ? 9 : 17, narrow ? 22 : 48, k) * (1 + ease(.6, 1, u) * .9);
@@ -208,7 +209,7 @@
     return l.el;
   });
   var SAY = {
-    ok: ['Both nodes are up. The leader takes the median.', '2つとも動いています。リーダーが中央値を算出します。'],
+    ok: ['Both nodes are up. The leader takes the median.', '2つとも動いています。リーダーが中央値を<span class="nb">算出します。</span>'],
     stop: ['The leader stopped. The other node takes over and keeps serving prices.', 'リーダーが停止。もう片方が引き継ぎ、価格の配信を続けます。']
   };
   function both(t) { return '<span lang="en">' + t[0] + '</span><span lang="ja">' + t[1] + '</span>'; }
@@ -291,12 +292,14 @@
       BOXES[IDX.impact].h = BOXES[IDX.after].h = Math.min(BOXES[IDX.impact].h, BOXES[IDX.after].h);   // the same dots stay in place from ~5 s to -85%
       root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
     }
-    if (!narrow) {   // two scenes leave the two columns: their text says how much room is left
+    if (!narrow) {   // the pipeline leaves the two columns: its text says how much room is left
       var inside = function (s, q) { var r = s.querySelector(q).getBoundingClientRect(), top = s.firstElementChild.getBoundingClientRect().top; return { left: r.left, top: r.top - top, bottom: r.bottom - top }; };
       var flow = scenes[IDX.architecture], title = inside(flow, 'h2'), low = inside(flow, 'h2 ~ p').top, from = title.bottom + 90;   // 90: room for the labels
       BOXES[IDX.architecture] = { x: 0, y: from, w: W, h: Math.max(90, low - 40 - from), edge: title.left };
-      var under400 = inside(scenes[IDX.interval], '.big').bottom + H * .02;
-      BOXES[IDX.interval].y = under400; BOXES[IDX.interval].h = Math.max(120, H * .94 - under400);
+    }
+    if (!narrow) {   // clear of the large number, also when the nodes beat
+      var two = BOXES[IDX.interval], right = two.x + two.w;
+      two.x = Math.max(two.x, contentBox(scenes[IDX.interval].querySelector('.big')).right + 56); two.w = right - two.x;
     }
     pair = nodes(BOXES[IDX.interval]);
     var holes = [], examHoles = [];
@@ -349,7 +352,7 @@
 
   // ----- Frame -----
   var cur = 0, last = 0, queued = false, resting = false;
-  var age = 0, OPENING = 1.5;   // seconds since the page opened on the hero; until OPENING the dots gather into the 15 streams
+  var age = 0, OPENING = 1;   // seconds since the page opened on the hero; until OPENING the dots pour in from the top and form the 15 streams
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   function covered() {   // the solid bands hide the whole stage
     return bands.length && bands[0].getBoundingClientRect().top <= 0 && bands[bands.length - 1].getBoundingClientRect().bottom >= H;
@@ -381,11 +384,11 @@
     var tops = scenes.map(function (s) { return s.getBoundingClientRect().top; }), up = 0;
     tops.forEach(function (y, i) { if (y <= 0) up = i; });
     // On phones the text of the last scene covers the top, so the dots come up with the next one. #after keeps the dots of #impact in place.
-    // On wide screens the two scenes with their picture under a title move it with their text, in and out
+    // On wide screens the pipeline moves with its text, in and out, and the two nodes come up with their section: they would cross that text
     // The exam score scrolls away with its text
-    var rise = function (k) { return k === IDX.ai && tops[IDX.ai] < 0 ? tops[IDX.ai] 
+    var rise = function (k) { return k === IDX.ai && tops[IDX.ai] < 0 ? tops[IDX.ai]
       : narrow ? (k !== IDX.after ? Math.max(0, tops[k]) : 0)
-      : k === IDX.architecture || k === IDX.interval ? scenes[k].firstElementChild.getBoundingClientRect().top : 0; }, riseA = rise(a), riseB = rise(b);
+      : k === IDX.architecture ? scenes[k].firstElementChild.getBoundingClientRect().top : k === IDX.interval ? Math.max(0, tops[k]) : 0; }, riseA = rise(a), riseB = rise(b);
     var down = Math.min(scenes.length - 1, up + 1), edge = down > up ? tops[down] : H;
     updateNav();
 
@@ -404,12 +407,7 @@
           y = mix(y, o[1], a === IDX.impact ? m * m : m) + BEND[i * 2 + 1] * bend;
           h = mix(h, o[2], m); s = mix(s, o[3], m);
         }
-        var loose = 0;
-        if (age < OPENING) {   // scattered over the window first, then every dot falls into place at its own moment
-          loose = Math.pow(1 - clamp(age / OPENING * 1.5 - R[n + 3] * .5), 3);
-          x = mix(x, R[n + 1] * W, loose); y = mix(y, (R[n + 2] * 1.2 - .2) * H, loose);
-        }
-        for (var k = 0; k < texts.length; k++) s *= 1 - (1 - ease(4, CLEAR, outside(texts[k], x, y))) * (a ? 1 : Math.min(1, Math.max(m, loose) * 6));   // the hero's own streams may touch the name
+        for (var k = 0; k < texts.length; k++) s *= 1 - (1 - ease(4, CLEAR, outside(texts[k], x, y))) * (a ? 1 : Math.min(1, m * 6));   // the hero's own streams may touch the name
         if (texts.length && s < 1) x = -99;   // the shader draws nothing smaller than 1.5 px
         buf[n] = x; buf[n + 1] = y; buf[n + 2] = h; buf[n + 3] = s;
       }

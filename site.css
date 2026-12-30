@@ -10,6 +10,9 @@ html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English vis
 a { color: inherit; text-underline-offset: 4px; }
 svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+/* The text of a filled button has the colour of the ground: there the ring takes the ink around the button */
+:is(.btns a, .try button, .demo button):focus-visible { outline-color: var(--ink); }
+.nav button:focus-visible { outline-color: var(--nav-ink, var(--ink)); }
 main :is(a, summary), footer a { scroll-margin-top: 120px; }   /* tabbing backwards must not stop under the fixed nav */
 p, li { text-wrap: pretty; }
 .nb { white-space: nowrap; }
@@ -35,6 +38,7 @@ p, li { text-wrap: pretty; }
 .lang button { font: inherit; line-height: 1; color: inherit; background: none; border: 0; border-radius: 99px; min-height: 36px; padding: 0 13px; cursor: pointer; }
 /* Pause button for the moving dots. It sits in the nav only to share its colours */
 .motion { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid; border-radius: 50%; background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); cursor: pointer; }
+.motion:focus-visible { box-shadow: 0 0 0 10px var(--nav-bg, var(--bg)); }   /* the ground in its corner can differ from the one under the nav */
 .motion svg { width: 18px; height: 18px; fill: currentColor; }
 .motion .tri, .motion[aria-pressed="true"] .bars, html:not(.js) .motion { display: none; }
 .motion[aria-pressed="true"] .tri { display: block; }

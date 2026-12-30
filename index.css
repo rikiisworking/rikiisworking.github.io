@@ -16,7 +16,7 @@ h1 { font-weight: 800; font-size: clamp(58px, min(9.6vw, 18vh), 9.75em); line-he
 h2 { font-weight: 700; font-size: clamp(29px, 3.5vw, 3.375em); line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
 h3 { font-weight: 700; font-size: 1.25em; line-height: 1.45; letter-spacing: -.01em; }
 html[lang="ja"] h2 { line-height: 1.26; letter-spacing: -.02em; }
-html[lang="ja"] :is(summary, .points b) { word-break: auto-phrase; }
+html[lang="ja"] :is(summary, .points b, .say, #contact p) { word-break: auto-phrase; }
 /* Japanese headings break only at a <wbr> or a comma: Safari has no auto-phrase */
 html[lang="ja"] :is(h2, h3, .lead, .open, .able, .small, .title) { word-break: keep-all; overflow-wrap: anywhere; }
 
@@ -69,17 +69,13 @@ html:not(.dots) .try { display: none; }
 .flow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 #architecture { min-height: 170vh; }
-/* Wide screens leave the two columns twice. The script measures the room these two layouts give the dots */
+/* Wide screens leave the two columns once. The script measures the room this layout gives the dots */
 @media screen and (min-width: 861px) {
   /* The pipeline runs from edge to edge, with the title above it and the text in three columns below */
   .dots #architecture .t { width: auto; margin-right: var(--g); padding: 104px 0 44px; }
   .dots #architecture .p { flex: 1; width: 100%; display: grid; grid-template: auto minmax(230px, 1fr) auto / 1fr 1.35fr 1fr; column-gap: 3.4vw; }
   .dots #architecture h2 { grid-column: 1 / -1; font-size: clamp(38px, 5.4vw, 5.25em); line-height: 1.05; }
   .dots #architecture .p > p { grid-row: 3; margin: 0; }
-  /* 400 ms takes the width of the window, or what the text below it leaves of the height */
-  #interval .big { font-size: max(80px, min(26vw, (100vh - 72px - 27em) / .88)); }
-  html[lang="ja"] #interval .big { font-size: max(80px, min(26vw, (100vh - 72px - 32em) / .88)); }   /* the text below is longer */
-  #interval .t { justify-content: flex-start; padding: 84px 0 24px; }
 }
 
 /* Long scenes: the text scrolls while the dots hold their shape */
@@ -97,6 +93,7 @@ html:not(.dots) .try { display: none; }
 .period { font-weight: 500; font-variant-numeric: tabular-nums; }
 .dur::before { content: " · "; }
 .job .title { font-weight: 700; margin-top: 6px; }
+.job h3 .latin { display: inline-block; font-size: .8em; }   /* moves to its own line as a whole */
 .job .about, .note { font-size: .875em; margin-top: 4px; }
 .job .lede { margin-top: 14px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
@@ -106,6 +103,7 @@ html:not(.dots) .try { display: none; }
 .list li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: #0089AB; }
 .job-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 16px; font-weight: 500; }
 .job-links a, .points .more { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; }
+.points .more { display: flex; width: fit-content; }   /* on its own line: beside text it would push the line down */
 details .list { margin: 0; padding: 0 18px 18px; }
 details { margin-top: 14px; border: 1.5px solid; border-radius: 14px; }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 18px; font-weight: 700; cursor: pointer; list-style: none; }
@@ -124,24 +122,10 @@ details[open] summary svg.i { transform: rotate(180deg); }
 #ai .t { position: relative; }
 #ai small { margin-left: .2em; font-size: .26em; font-weight: 700; letter-spacing: -.03em; }
 .practices { padding: 4vh var(--g) clamp(64px, 10vh, 120px); }
-.practice-list { margin-top: 44px; }
-.practice { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 0 5vw; padding: 30px 0 48px; }
-.practice h3 { grid-row: 1 / 3; font-size: clamp(25px, 3.1vw, 3em); line-height: 1.15; letter-spacing: -.03em; text-wrap: balance; }
-html[lang="ja"] .practice h3 { font-size: clamp(22px, 2.6vw, 2.5em); line-height: 1.35; }
-.practice p { max-width: 36em; }
-.practice a { display: inline-flex; align-items: center; justify-self: start; gap: 6px; padding: 12px 0 0; overflow-wrap: anywhere; }
-/* A line that draws itself across the page as its row scrolls up; where that is not supported it is simply there */
-.practice, .strength { position: relative; }
-:is(.practice, .strength)::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--sun); transform-origin: left; }
-.strength::before { background: #FF6A4D; }
-@supports (animation-timeline: view()) {
-  @media screen and (prefers-reduced-motion: no-preference) {
-    :is(.practice, .strength)::before { animation: draw linear both; animation-timeline: view(); animation-range: cover 5% cover 50%; }
-    .chips .main { transform-origin: left bottom; animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
-  }
-}
-@keyframes draw { from { transform: scaleX(0); } }
-@keyframes grow { from { transform: scale(.4); } }
+.practice-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 3.4vw; margin-top: 36px; }
+.practice h3, .strength h3 { line-height: 1.35; text-wrap: balance; }
+.practice p { margin-top: 10px; font-size: .9375em; }
+.practice a { display: inline-flex; align-items: center; gap: 6px; padding: 10px 0 0; font-size: .9375em; overflow-wrap: anywhere; }
 .tools { margin-top: 36px; }
 .tools b { margin-right: 10px; }
 
@@ -151,9 +135,8 @@ html[lang="ja"] .practice h3 { font-size: clamp(22px, 2.6vw, 2.5em); line-height
 #about h2 { font-size: clamp(38px, 5.4vw, 5.25em); line-height: 1.05; } html[lang="ja"] #about h2 { line-height: 1.15; }
 .summary { margin-top: 24px; max-width: 38em; }
 p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
-.strengths { display: grid; gap: 44px; align-content: start; }
-.strength { padding-top: 22px; }
-.strength h3 { font-size: clamp(23px, 2.3vw, 2.25em); line-height: 1.25; text-wrap: balance; letter-spacing: -.02em; }
+.strengths { display: grid; gap: 34px; align-content: start; }
+.strength h3 { font-size: clamp(23px, 2.3vw, 2.25em); line-height: 1.25; letter-spacing: -.02em; }
 .strength p { margin-top: 8px; max-width: 36em; }
 /* Skills and languages: two blocks of colour side by side */
 #stack { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); background: var(--sun); }
@@ -164,8 +147,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
 .stack-row { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); align-items: baseline; gap: 2px 20px; padding: 9px 0; }
 .stack-row h3 { font-size: 1em; font-weight: 400; }
 .chips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; font-size: 1.1875em; font-weight: 700; line-height: 1.5; }
-.chips .main { font-weight: 800; font-size: min(40vw, 11em); line-height: .9; letter-spacing: -.05em; word-spacing: -.2em; margin-left: -.05em; }
-.chips .tag { font-weight: 400; font-size: .08em; letter-spacing: 0; word-spacing: 0; }
+.chips .main { font-weight: 800; font-size: 2.2em; line-height: .9; letter-spacing: -.05em; }
 .lang-item + .lang-item { margin-top: 22px; }
 .lang-item h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: 1.5em; line-height: 1.3; }
 .lang-item h3 .nb { font-size: .625em; font-weight: 500; letter-spacing: 0; }
@@ -206,13 +188,14 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   #contact { overflow: clip; }   /* the panel above would add empty scroll below the footer */
   #architecture .t { justify-content: flex-start; }
   .lb { font-size: 12px; } .lb b { font-size: 14px; }
-  .practice, #about, #stack, .stack-row { grid-template-columns: minmax(0, 1fr); }
-  .practices { padding: 30px var(--g) 64px; } .practice { padding: 20px 0 34px; } .practice h3 { grid-row: auto; } .practice p { margin-top: 10px; } .strengths { gap: 32px; }
+  .practice-list, #about, #stack, .stack-row { grid-template-columns: minmax(0, 1fr); }
+  .practices { padding: 30px var(--g) 64px; } .practice-list { gap: 30px; } .strengths { gap: 26px; }
   .skills, #languages { padding: 64px var(--g); } #about, .skills { padding-top: 124px; }   /* below the two-row nav */
 }
+@media screen and (min-width: 600px) and (max-width: 1240px) { .practice-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media screen and (max-width: 860px) and (max-height: 880px) { .hero .extra { display: none; } }   /* room for the dots */
 @media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + p, #contact a[href*="youtu.be"] { display: none; } }   /* the story has the first; the second would push the heading under the nav */
-@media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } html[lang="ja"] .t h2 { font-size: 28px; } }   /* a phone held sideways: room for the dots */
+@media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } html[lang="ja"] .t h2 { font-size: 28px; } .try { display: none; } }   /* a phone held sideways: room for the dots */
 @media screen and (max-width: 369px) { .nav-links { font-size: 12.5px; } }
 @media screen and (max-width: 345px) { .nav-links a[href="#about"] { display: none; } }   /* only six links fit */
 /* Low screens: keep the buttons in view, and on phones leave room for the dots (Stories is in the nav) */
@@ -241,10 +224,10 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   .flow { position: static; width: auto; height: auto; clip-path: none; margin-top: 8px; }
   .flow em { font-style: normal; }
   .jobs { margin-top: 12px; } .job { padding: 12px 0; }
-  .practices { padding: 14px 0 0; } .practice-list { margin: 0; } .practice, .strength { display: block; } :is(.practice, .strength)::before { display: none; } .practice, .stack-row { padding: 8px 0; } .strength { padding: 0; } .tools { margin-top: 8px; }
+  .practices { padding: 14px 0 0; } .practice-list { display: block; margin: 0; } .practice, .stack-row { padding: 8px 0; } .tools { margin-top: 8px; }
   #about, #stack { display: block; background: none; padding: 0; } .skills, #languages { background: none; color: inherit; padding: 0 0 18px; }
   .stack, .summary, .strengths, .langs { margin-top: 12px; } .summary { max-width: none; } .strengths { grid-template-columns: repeat(3, 1fr); gap: 24px; padding-bottom: 18px; }
-  .stack-row { grid-template-columns: 1fr 4fr; } .stack-row h3 { font-weight: 700; } .chips { font-weight: 500; } .chips .main { font-size: 1em; letter-spacing: 0; word-spacing: 0; margin: 0; } .chips .tag { font-size: .8em; }
+  .stack-row { grid-template-columns: 1fr 4fr; } .stack-row h3 { font-weight: 700; } .chips { font-weight: 500; } .chips .main { font-size: 1em; letter-spacing: 0; }
   .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; } .lang-item + .lang-item { margin: 0; }
   .summary, .points li, .chips, .practice p, .practice a { font-size: 9.5pt; }
   .points li { padding: 8px 0; } .list li { margin-top: 4px; } .tags, .list { margin-top: 9px; }
