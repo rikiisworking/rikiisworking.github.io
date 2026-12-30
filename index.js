@@ -178,16 +178,17 @@
     return { place: row.place, moves: row.moves, dot: rgb(row.dot), lit: rgb(row.lit), ink: getComputedStyle(s).color };
   });
 
-  // ----- Labels beside the dots; x and y are fractions of the stage box -----
+  // ----- Labels beside the dots. at() says where one belongs now: [x, y]; dx and dy shift it by its own size -----
   var LABELS = [];
-  function label(scene, x, y, html, centre) {
+  function label(scene, html) {
     var el = document.createElement('div');
     el.className = 'lb'; el.innerHTML = html; labels.appendChild(el);
-    LABELS.push({ scene: scene, x: x, y: y, el: el, dx: '0', dy: centre ? '-50%' : '0' });
-    return LABELS[LABELS.length - 1];
+    var l = { scene: scene, el: el, dx: '0', dy: '0' };
+    LABELS.push(l);
+    return l;
   }
   $$('.flow li').forEach(function (li, k) {
-    var l = label(IDX.architecture, 0, 0, '<b>' + li.querySelector('b').innerHTML + '</b>' + li.querySelector('span:not([lang])').innerHTML);
+    var l = label(IDX.architecture, '<b>' + li.querySelector('b').innerHTML + '</b>' + li.querySelector('span:not([lang])').innerHTML);
     l.at = function () {   // left of the stream on phones; above it on wide screens, the first and last in line with the text
       var B = BOXES[IDX.architecture], side = k === 0 ? 0 : k === 4 ? 1 : k === 3 && W < 1000 ? .85 : .5;   // .85: the last two names would touch
       l.dx = narrow ? '0' : -100 * side + '%'; l.dy = narrow ? '-50%' : '-100%';
@@ -196,7 +197,7 @@
     };
   });
   JOBS.forEach(function (j) {
-    var l = label(IDX.career, 0, 0, j.name);
+    var l = label(IDX.career, j.name);
     j.label = l.el; l.el.classList.add('job-name'); l.dy = '-100%';
     l.at = function () { return [BOXES[IDX.career].x, j.y - (narrow ? 3 : 7)]; };
   });
@@ -204,8 +205,8 @@
   // ----- The two nodes: names and buttons -----
   // Names: above A and below B, or above both on low phone screens
   var nodeLabels = [0, 1].map(function (k) {
-    var l = label(IDX.interval, 0, 0, '', true);
-    l.el.style.textAlign = 'center'; l.dx = '-50%';
+    var l = label(IDX.interval, '');
+    l.el.style.textAlign = 'center'; l.dx = l.dy = '-50%';
     l.at = function () { var n = pair; return [n.x[k], n.y[k] + (k && !n.flat ? 1 : -1) * (n.r * 1.08 + (narrow ? 11 : 20))]; };
     return l.el;
   });
@@ -419,10 +420,10 @@
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf); gl.drawArrays(gl.POINTS, 0, N);
     }
     LABELS.forEach(function (l) {
-      var v = gl ? clamp(1 - Math.abs(cur - l.scene) * 2.6) : 0, B = BOXES[l.scene];
+      var v = gl ? clamp(1 - Math.abs(cur - l.scene) * 2.6) : 0;
       l.el.style.opacity = v;
       if (!v) return;
-      var at = l.at ? l.at() : [B.x + l.x * B.w, B.y + l.y * B.h];
+      var at = l.at();
       at[1] += rise(l.scene);
       l.el.style.color = ROWS[at[1] < edge ? up : down].ink;
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + l.dx + ',' + l.dy + ')';

@@ -5,14 +5,8 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/tools/browser.sh"
 
-TMP="$(mktemp -d)"; LOG="$TMP/log"; PROFILE="$TMP/profile"; PAGE="$ROOT/tools/smoke.html"
-case "$BROWSER" in *.exe) PROFILE="$(wslpath -w "$PROFILE")"; PAGE="$(wslpath -w "$PAGE")" ;; esac   # Windows browser from WSL
-# A debugging port keeps the browser open until it is stopped below
-"$BROWSER" --headless=new --remote-debugging-port=0 --user-data-dir="$PROFILE" --no-first-run --allow-file-access-from-files \
-  --enable-unsafe-swiftshader --window-size=1300,900 --enable-logging=stderr "$PAGE" >"$LOG" 2>&1 &
-PID=$!
-trap 'kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true; rm -rf "$TMP"' EXIT
-trap 'exit 1' HUP INT TERM   # dash (Ubuntu, Debian) skips the line above when it is stopped from outside
+# A debugging port keeps the browser open until it is stopped
+open_page smoke.html --remote-debugging-port=0 --window-size=1300,900 --enable-logging=stderr
 
 for _ in $(seq 60); do
   if grep -qE 'SMOKE DONE|Uncaught' "$LOG"; then break; fi

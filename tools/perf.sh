@@ -11,14 +11,8 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/tools/browser.sh"
 
-TMP="$(mktemp -d)"; LOG="$TMP/log"; PROFILE="$TMP/profile"; PAGE="$ROOT/tools/perf.html"
-case "$BROWSER" in *.exe) PROFILE="$(wslpath -w "$PROFILE")"; PAGE="$(wslpath -w "$PAGE")" ;; esac   # Windows browser from WSL
 # As in smoke.sh. Two pixels per point, like most phones and laptops: four times the dots' work of a plain screen
-"$BROWSER" --headless=new --remote-debugging-port=0 --user-data-dir="$PROFILE" --no-first-run --allow-file-access-from-files \
-  --enable-unsafe-swiftshader --force-device-scale-factor=2 --window-size=1300,900 --enable-logging=stderr "$PAGE" >"$LOG" 2>&1 &
-PID=$!
-trap 'kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true; rm -rf "$TMP"' EXIT
-trap 'exit 1' HUP INT TERM
+open_page perf.html --remote-debugging-port=0 --force-device-scale-factor=2 --window-size=1300,900 --enable-logging=stderr
 
 for _ in $(seq 120); do
   if grep -qE 'PERF DONE|Uncaught' "$LOG"; then break; fi
