@@ -2,7 +2,7 @@
 /* --bg and --ink are the hero's ground and text; each scene sets its own (see Scenes) */
 :root { --bg: #1FB9DC; --ink: #03212B; --sun: #FFD93B; --white: #FFFFFF; --g: max(20px, 4vw); color-scheme: light; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 /* The one size that grows on large screens: the em sizes and the column width below follow it */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 clamp(16px, min(.9vw, 1.9vh), 22px)/1.7 Onest, "Site Sans JP", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 html[lang="ja"] body { line-height: 1.85; line-break: strict; }
@@ -58,6 +58,7 @@ html[lang="ja"] :is(h2, h3, .lead, .open, .able, .small, .title) { word-break: k
 .big { font-weight: 800; font-size: clamp(80px, min(13vw, 27vh), 13.125em); line-height: .88; letter-spacing: -.05em; margin: 0 0 24px -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .big [lang="ja"] { letter-spacing: -.04em; }
 .t > .big { margin-top: 0; max-width: none; }
+.big .n { display: inline-block; }   /* travels to the story's cover: see the end of index.js */
 /* Two nodes: buttons that stop the leader and bring it back. Hidden when there are no dots to act on */
 html:not(.dots) .try { display: none; }
 .try { margin-top: 24px; width: 100%; }
@@ -86,7 +87,7 @@ html:not(.dots) .try { display: none; }
 /* ---------- Career ---------- */
 .jobs { margin-top: 5vh; }
 .job { padding: 30px 0 56px; scroll-margin-top: 35vh; }   /* a job opened from its layer lands at reading height */
-.js .jobs .job { opacity: .62; transition: opacity .35s; }
+.js .jobs .job { opacity: .65; transition: opacity .35s; }
 .js .jobs .job:is(.on, :focus-within) { opacity: 1; }
 .job-head { display: flex; flex-direction: column-reverse; }
 .job-head h3 { font-size: clamp(25px, 2.3vw, 2.25em); line-height: 1.25; letter-spacing: -.025em; }
@@ -104,7 +105,6 @@ html:not(.dots) .try { display: none; }
 .job-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 16px; font-weight: 500; }
 .job-links a, .points .more { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; }
 .points .more { display: flex; width: fit-content; }   /* on its own line: beside text it would push the line down */
-details .list { margin: 0; padding: 0 18px 18px; }
 details { margin-top: 14px; border: 1.5px solid; border-radius: 14px; }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 18px; font-weight: 700; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -159,7 +159,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
 
 @media screen and (max-width: 860px) {
   :root { --g: 20px; }
-  .nav-links { gap: 6px; justify-content: space-between; font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
+  .nav-links { gap: 6px; justify-content: space-between; font-size: 13.5px; }
   .nav-links .extra { display: none; }   /* no room for eight links */
   .t { min-height: 100svh; width: auto; margin: 0 20px calc(-1 * var(--under, 0px)); justify-content: flex-end; padding: 0 0 calc(30px + var(--under, 0px)); }
   /* Safari on iOS 26 fills the space behind its address bar with the colour of a sticky box as large as the screen, and keeps the first colour it finds.
@@ -194,15 +194,17 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
 }
 @media screen and (min-width: 600px) and (max-width: 1240px) { .practice-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media screen and (max-width: 860px) and (max-height: 880px) { .hero .extra { display: none; } }   /* room for the dots */
-@media screen and (max-width: 860px) and (max-height: 640px) { .dots #interval h2 + p { display: none; } }   /* the story has it */
-@media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } html[lang="ja"] .t h2 { font-size: 28px; } .try { display: none; } }   /* a phone held sideways: room for the dots */
+/* pointer: coarse means a phone. A laptop zoomed to 200% has the same small window, and nothing may go missing there */
+@media screen and (max-width: 860px) and (max-height: 640px) and (pointer: coarse) { .dots #interval h2 + p { display: none; } }   /* the story has it */
+@media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-top: 64px; padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } html[lang="ja"] .t h2 { font-size: 28px; } .hero h1 br { display: none; } }   /* a phone held sideways: room for the dots */
+@media screen and (max-width: 860px) and (max-height: 430px) and (pointer: coarse) { .dots .try { display: none; } }
 @media screen and (max-width: 369px) { .nav-links { font-size: 12.5px; } }
 @media screen and (max-width: 345px) { .nav-links a[href="#about"] { display: none; } }   /* only six links fit */
 /* Low screens: keep the buttons in view, and on phones leave room for the dots (Stories is in the nav) */
 @media screen and (max-height: 720px) { .hero .extra { display: none; } }
 @media screen and (min-width: 861px) and (max-height: 720px) { .hero .t { padding: 72px 0 24px; } }
 @media screen and (max-width: 860px) and (max-height: 720px) { .hero .btns a[href="stories.html"] { display: none; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* ---------- Print: a plain A4 document without the dots ---------- */
 @media print {
@@ -219,7 +221,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   h1 { font-size: 34pt; margin: 0; } h1 br { display: none; }
   h2, #contact h2, #about h2, #stack h2 { font-size: 16pt; break-after: avoid; }
   h3, .stack-row h3, .job-head h3, .practice h3, .strength h3, .lang-item h3 { font-size: 11.5pt; }
-  .big { font-size: 24pt; margin: 0 0 4px; } #ai small { font-size: .5em; }
+  .big { font-size: 24pt; margin: 0 0 4px; break-after: avoid; } #ai small { font-size: .5em; }
   .t > p, .p > p { margin-top: 5px; max-width: none; }
   .flow { position: static; width: auto; height: auto; clip-path: none; margin-top: 8px; }
   .flow em { font-style: normal; }
@@ -231,6 +233,6 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; } .lang-item + .lang-item { margin: 0; }
   .summary, .points li, .chips, .practice p, .practice a { font-size: 9.5pt; }
   .points li { padding: 8px 0; } .list li { margin-top: 4px; } .tags, .list { margin-top: 9px; }
-  details .list { padding: 0 18px 8px; }
+  details { border: 0; } summary { padding: 0; min-height: 0; break-after: avoid; } details .points { padding: 0; }   /* a frame would leave its upper edge alone at the foot of a page */
   .points li, .practice, .strength, .lang-item, .stack-row, .job-head { break-inside: avoid; }
 }

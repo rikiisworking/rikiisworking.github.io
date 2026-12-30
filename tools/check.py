@@ -5,6 +5,8 @@
 - links to a file that is not in git (letter case counts, as on the live site) or to a #section that does not exist
 - a kanji that is not in fonts/jp-*.woff2
 - a <section data-scene> without a row in SCENES (index.js), or the other way round
+- the contact block or the language script changed on one page only
+- the same id twice, a "5 highlights" that is not the length of its list, dates of a job that differ from its data-from / data-to
 - a key number (NUMBERS below) that differs between the pages, the previews and the scripts
 - a phone breakpoint in a .css file that differs from the one in index.js
 - a changed .css or .js whose ?v= is still the old one: visitors could get the new page with the old file
@@ -41,6 +43,8 @@ class Page(HTMLParser):
         attrs, line = dict(attrs), self.getpos()[0]
         self.open[-1][2].append(attrs.get("lang"))
         if "id" in attrs:
+            if attrs["id"] in self.ids:
+                self.problem(line, f'id="{attrs["id"]}" is there twice')
             self.ids.add(attrs["id"])
         if "data-scene" in attrs:
             self.scenes.append(attrs.get("id"))
@@ -109,6 +113,29 @@ for page in pages.values():
             if query != version:
                 page.problem(line, f"{target} has changed, link to {path}?{version}")
 
+# What is written on both pages must stay the same
+sources = {name: (ROOT / name).read_text(encoding="utf-8") for name in BILINGUAL}
+for what, start, end in (("language script", "// Pick the language", "</script>"), ("contact block", "Let’s talk", "LinkedIn</a>")):
+    blocks = [re.search(re.escape(start) + ".*?" + re.escape(end), re.sub(r"\s+", " ", text)) for text in sources.values()]
+    if not all(blocks):
+        problems.append(f"{what}: not found on both pages. If its wording changed, correct tools/check.py")
+    elif blocks[0][0] != blocks[1][0]:
+        problems.append(f"{what}: index.html and stories.html differ, change both")
+
+# The career: counts in the summaries, and visible dates
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+career = sources["index.html"]
+for match in re.finditer(r"<details>(.*?)</summary>(.*?)</details>", career, re.S):
+    line, count = career.count("\n", 0, match.start()) + 1, match[2].count("<li>")
+    said = re.findall(r"(\d+)(?: highlights?|件)", match[1])
+    if said != [str(count)] * 2:
+        problems.append(f"index.html:{line}: the summary says {said} (English, Japanese), but the list has {count}")
+for match in re.finditer(r'data-from="(\d+)\.(\d+)"(?: data-to="(\d+)\.(\d+)")?>(.*?)</span></span>', career):
+    y, m, y2, m2, text = match.groups()
+    want = (f"{MONTHS[int(m) - 1]} {y} – " + (f"{MONTHS[int(m2) - 1]} {y2}" if y2 else "Present"), f"{y}.{m} – " + (f"{y2}.{m2}" if y2 else "現在"))
+    if not all(w in text for w in want):
+        problems.append(f"index.html:{career.count(chr(10), 0, match.start()) + 1}: data-from / data-to mean {want[0]} and {want[1]}, but the text differs")
+
 covered = set((ROOT / "tools/font-chars.txt").read_text(encoding="utf-8"))
 for name in (*BILINGUAL, "site.js", "index.js", "stories.js"):
     for number, line in enumerate((ROOT / name).read_text(encoding="utf-8").splitlines(), 1):
@@ -156,7 +183,7 @@ for what, value, written, names in NUMBERS:
             got = "–".join(filter(None, match.groups())).replace(",", "")
             if got != value:
                 line = text.count("\n", 0, match.start()) + 1
-                problems.append(f'{name}:{line}: "{match[0]}": {what} is {value} in NUMBERS (tools/check.py)')
+                problems.append(f'{name}:{line}: "{match[0]}": {what} is {value} in NUMBERS (tools/check.py). If this is another fact, leave it and exclude it in that row')
 
 # Widths from 700 to 1000px in @media are taken for the phone breakpoint; smaller and larger ones are fine-tuning
 phone = re.search(r"\bnarrow = W <= (\d+)", source)

@@ -9,6 +9,8 @@ html[lang="en"] [lang="ja"], html[lang="ja"] [lang="en"] { display: none !import
 html[lang="en"] body { font-family: Onest, sans-serif; }   /* spares English visitors the Japanese font files */
 a { color: inherit; text-underline-offset: 4px; }
 svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* Not from the start: a reload or a link to one section would travel there through the whole page, or stop short of it */
+@media (prefers-reduced-motion: no-preference) { html.ready { scroll-behavior: smooth; } }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 /* The text of a filled button has the colour of the ground: there the ring takes the ink around the button */
 :is(.btns a, .try button, .demo button):focus-visible { outline-color: var(--ink); }
@@ -24,9 +26,10 @@ p, li { text-wrap: pretty; }
 .btns a.primary:hover { background: var(--white); border-color: var(--white); color: #03212B; }
 
 /* ---------- From page to page: the number beside a story link becomes the number on that story's cover ---------- */
-/* index.js names the number that was clicked, stories.css the one on the cover. Browsers without this simply load the page */
+/* index.js names the number that was clicked, stories.js the one on the cover. Browsers without this simply load the page */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 ::view-transition-group(number) { animation-duration: .5s; }
+::view-transition-old(number), ::view-transition-new(number) { animation-duration: .12s; }   /* the two differ in width or text: seen together they blur */
 ::view-transition-old(number), ::view-transition-new(number) { width: auto; height: 100%; }
 
 /* ---------- Nav: the script gives it the colour of whatever is under it ---------- */
@@ -44,6 +47,9 @@ p, li { text-wrap: pretty; }
 .motion[aria-pressed="true"] .tri { display: block; }
 .motion.off { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+html:not(.js) .lang { display: none; }
+/* High contrast (Windows) removes backgrounds, and these say something */
+@media (forced-colors: active) { [aria-pressed="true"], .key > span::before { forced-color-adjust: none; } }
 
 @media screen and (max-width: 860px) {
   .nav { flex-wrap: wrap; column-gap: 10px; padding-bottom: 0; }
@@ -55,7 +61,7 @@ p, li { text-wrap: pretty; }
 /* On phones the row of links folds away while the visitor scrolls down. Cut, not removed: the layout measures the whole nav.
    Not on the narrowest phones: there the pause button sits in the corner, and the cut would hide it */
 @media screen and (min-width: 361px) and (max-width: 860px) {
-  .nav { clip-path: inset(0); transition: clip-path .25s; }
+  .nav { clip-path: inset(0 0 -8px); transition: clip-path .25s; }
   .nav.folded:not(:has(:focus-visible)) { clip-path: inset(0 0 calc(100% - 60px)); }
 }
 

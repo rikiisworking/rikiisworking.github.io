@@ -282,6 +282,4 @@
     story.story.querySelector('.nums > .now').style.viewTransitionName = 'number';
   }
   if (document.fonts) document.fonts.ready.then(function () { sign.read(); resize(); });
-  Promise.all([document.fonts && document.fonts.ready, new Promise(function (loaded) { if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded); })])
-    .then(function () { setTimeout(function () { root.classList.add('ready'); }); });
 })();

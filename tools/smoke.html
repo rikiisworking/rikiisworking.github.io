@@ -2,24 +2,26 @@
 <!-- Opened by tools/smoke.sh: scrolls through both pages and presses every button. The browser logs the errors.
      It does not print, click on the pictures or switch between light and dark -->
 <meta charset="utf-8">
-<iframe id="page" height="800"></iframe>
+<body>
 <script>
 (async function () {
-  var frame = document.getElementById('page');
+  var frame;
   function next(w) { return new Promise(function (done) { w.requestAnimationFrame(function () { w.requestAnimationFrame(done); }); }); }
   for (var name of ['index.html', 'stories.html']) for (var width of [1280, 390]) {
-    frame.width = width; frame.src = '../' + name;
-    await new Promise(function (done) { frame.onload = done; });
+    if (frame) frame.remove();   // a new one each time: going from page to page in one frame starts a view transition, which sometimes fails here
+    frame = document.createElement('iframe'); frame.width = width; frame.height = 800; frame.src = '../' + name;
+    await new Promise(function (done) { frame.onload = done; document.body.appendChild(frame); });
     var w = frame.contentWindow, d = w.document;
     d.documentElement.style.scrollBehavior = 'auto';
     if (name === 'index.html' && !d.documentElement.classList.contains('dots')) throw new Error('no dots on index.html: its script stopped, or this browser has no WebGL');
     for (var y = 0; y < d.body.scrollHeight; y += 400) { w.scrollTo(0, y); await next(w); }
-    for (var b of d.querySelectorAll('button, summary')) {
+    var motion = d.getElementById('motion');
+    for (var b of [...d.querySelectorAll('button:not(#motion), summary'), motion]) {   // motion last: the others must work while the dots move
       b.scrollIntoView(); b.click();
       if (b.getAttribute('aria-pressed') === 'false') throw new Error('this button does nothing: ' + b.textContent);   // each of them is on after one click
       await next(w);
     }
-    d.getElementById('motion').click();   // the click above paused the dots, and the next page would remember it
+    motion.click();   // the click above paused the dots, and the next page would remember it
   }
   console.log('SMOKE DONE');
 })();

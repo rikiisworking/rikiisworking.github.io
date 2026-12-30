@@ -101,6 +101,7 @@
       var width = mix(narrow ? 9 : 17, narrow ? 22 : 48, k) * (1 + ease(.6, 1, u) * .9);
       o[0] = mix(from, (narrow ? W * .6 : W * .74) + Math.sin(u * 5 + t * .35) * (narrow ? 12 : 46) * k, k) + sway + (b + c - 1) * width;
       o[1] = narrow ? B.y - 14 + u * (B.h + 10) : H * 1.06 * u - H * .03;
+      if (B.none) o[0] = -99;
       o[2] = lane % 5 === 2 ? 1 : 0;
       o[3] = mix(2.2, 4.6, c * c) * B.grain * (narrow ? .8 * (1 - ease(.9, 1, u)) : 1);
     } },
@@ -289,6 +290,7 @@
       BOXES = scenes.map(function (s) {
         return { x: 20, y: top, w: W - 40, h: s.matches('.long, #architecture') ? tall : Math.max(s.id === 'ai' ? 36 : 90, textTop(s, S) - 14 - top) };   // the score must show whole, however small
       });
+      BOXES[IDX.top].none = textTop(scenes[IDX.top], S) - 14 - top < 40;   // a phone held sideways: the streams would be a line of specks
       BOXES[IDX.impact].h = BOXES[IDX.after].h = Math.min(BOXES[IDX.impact].h, BOXES[IDX.after].h);   // the same dots stay in place from ~5 s to -85%
       root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
     }
@@ -425,8 +427,8 @@
       l.el.style.color = ROWS[at[1] < edge ? up : down].ink;
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + l.dx + ',' + l.dy + ')';
     });
-    motionBtn.classList.toggle('off', !!hidden);
-    resting = calmNow || cur === goal && (hidden || !ROWS[a].moves && !(f > 0 && ROWS[b].moves) && !opening);   // nothing left to move: stop until redraw() is called
+    motionBtn.classList.toggle('off', !gl || !!hidden);
+    resting = calmNow || cur === goal && (hidden || !opening && (!gl || !ROWS[a].moves && !(f > 0 && ROWS[b].moves)));   // nothing left to move: stop until redraw() is called
     if (!resting) redraw();
   }
 
@@ -452,7 +454,8 @@
   // ----- To a story: the number beside the link travels to the cover (see site.css) -----
   document.addEventListener('click', function (e) {
     var link = e.target.closest('a[href^="stories.html#"]'); if (!link) return;
-    $$('.big').forEach(function (big) { big.style.viewTransitionName = link.closest('.scene').contains(big) ? 'number' : ''; });
+    // .n and not .big: a named element paints apart from its neighbours, and on phones the panel behind .big would cover the text below it
+    $$('.big .n').forEach(function (n) { n.style.viewTransitionName = link.closest('.scene').contains(n) ? 'number' : ''; });
   });
 
   // ----- Start -----

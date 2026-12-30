@@ -1,4 +1,4 @@
-# Sets BROWSER to an installed Chrome, Brave or Edge, unless it is set already. Read by make-og.sh and smoke.sh
+# Sets BROWSER to an installed Chrome, Brave or Edge, unless it is set already. Read by the other .sh files here
 if [ -z "${BROWSER:-}" ]; then
   for b in google-chrome chromium chromium-browser microsoft-edge \
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \

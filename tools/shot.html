@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Opened by tools/shot.sh: one page three times side by side, at the same place. Desktop in English, phone in English, phone in Japanese -->
+<meta charset="utf-8">
+<style>body { margin: 0; display: flex; align-items: flex-start; gap: 10px; background: #888; } iframe { border: 0; flex: none; }</style>
+<body>
+<script>
+  localStorage.setItem('motion', 'off');   // dots paused: the finished picture, not a moment on the way there
+  var ask = new URLSearchParams(location.search), page = ask.get('page'), id = ask.get('id');
+  [[1280, 800, 'en'], [390, 844, 'en'], [390, 844, 'ja']].forEach(function (v) {
+    var frame = document.createElement('iframe');
+    frame.width = v[0]; frame.height = v[1]; frame.src = '../' + page + '?lang=' + v[2];
+    frame.onload = function () {
+      setTimeout(function () {   // after the fonts, which move everything below them
+        var d = frame.contentDocument, el = d.getElementById(id);
+        d.documentElement.style.scrollBehavior = 'auto';
+        if (el) el.scrollIntoView(); else document.body.textContent = 'No such id on ' + page + ': ' + id;
+      }, 500);
+    };
+    document.body.appendChild(frame);
+  });
+</script>

@@ -29,8 +29,8 @@ var site = (function () {
   }
 
   // Motion stops for the OS setting "reduce motion" and for the pause button
-  var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = false;
-  try { paused = localStorage.getItem('motion') === 'off'; } catch (e) {}
+  var calm = matchMedia('(prefers-reduced-motion: reduce)'), paused = saved('motion') === 'off';
+  function saved(key) { try { return localStorage.getItem(key); } catch (e) {} }   // some browsers block it
   function isStill() { return calm.matches || paused; }
 
   // titles: { en, ja } for the browser tab. resize: called when the language changes the layout. redraw: called when motion stops or starts
@@ -50,12 +50,14 @@ var site = (function () {
     setLang(root.lang === 'ja' ? 'ja' : 'en');
     $$('[data-set-lang]').forEach(function (b) {
       b.addEventListener('click', function () {
-        setLang(b.dataset.setLang);
         try { localStorage.setItem('lang', b.dataset.setLang); } catch (e) {}
-        resize();
-        if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // the link's language no longer applies
+        change(b.dataset.setLang);
       });
     });
+    function change(l) {
+      setLang(l); resize();
+      if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // the link's language no longer applies
+    }
 
     var button = document.getElementById('motion');
     button.setAttribute('aria-pressed', String(paused));
@@ -66,6 +68,19 @@ var site = (function () {
       redraw();
     });
     calm.addEventListener('change', redraw);
+
+    // Back from the other page, this one wakes up as it was left: take over what was chosen there
+    addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      var l = saved('lang'), motion = saved('motion'), was = paused;
+      if ((l === 'en' || l === 'ja') && l !== root.lang) change(l);
+      if (motion) paused = motion === 'off';
+      if (paused !== was) { button.setAttribute('aria-pressed', String(paused)); redraw(); }
+    });
+
+    // Smooth scrolling starts once the page and its fonts are in (see html.ready in site.css)
+    Promise.all([document.fonts && document.fonts.ready, new Promise(function (loaded) { if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded); })])
+      .then(function () { setTimeout(function () { root.classList.add('ready'); }); });
 
     // Scrolling down folds the links of the phone nav away, scrolling up brings them back
     var nav = document.getElementById('nav'), from = scrollY;

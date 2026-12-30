@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- Opened by tools/perf.sh: measures both pages and logs one line per result. What the numbers mean is in perf.sh -->
+<meta charset="utf-8">
+<style>body { margin: 0; } iframe { border: 0; }</style>
+<body>
+<script>
+(async function () {
+  var frame, w, d, raf, costs = [], long = 0;
+  function say(s) { console.log('PERF ' + s); }
+  function wait(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
+  function at(list, part) { list.sort(function (a, b) { return a - b; }); return list.length ? list[Math.min(list.length - 1, Math.floor(list.length * part))].toFixed(1) : '0.0'; }
+  function get(url) { return new Promise(function (done, fail) { var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer'; x.onload = function () { done(x.response); }; x.onerror = fail; x.send(); }); }
+  async function sent(url) {   // bytes over the network: GitHub Pages compresses everything here except fonts and pictures
+    var body = await get(url);
+    if (/\.(woff2|png)$/.test(url)) return body.byteLength;
+    return (await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()).byteLength;
+  }
+  function observe(type, fn) { new w.PerformanceObserver(function (l) { l.getEntries().forEach(fn); }).observe({ type: type, buffered: true }); }
+  async function idle(ms) { await wait(1200); costs = []; await wait(ms); return Math.round(costs.length * 1000 / ms); }   // 1.2 s: the dots first travel to their places
+
+  new PerformanceObserver(function (l) { long += l.getEntries().length; }).observe({ type: 'longtask' });
+  var gl = document.createElement('canvas').getContext('webgl'), info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+  var gpu = gl ? gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'no WebGL';
+  say('graphics: ' + gpu + (/swiftshader|llvmpipe|software|no WebGL/i.test(gpu) ? '   NO REAL GPU: do not trust the frame times below' : ''));
+
+  for (var name of ['index.html', 'stories.html']) for (var width of [1280, 390]) {
+    if (frame) frame.remove();
+    frame = document.createElement('iframe'); frame.width = width; frame.height = 800; frame.src = '../' + name + '?lang=ja';   // Japanese loads every font
+    long = 0;
+    await new Promise(function (done) { frame.onload = done; document.body.appendChild(frame); });
+    w = frame.contentWindow; d = w.document; raf = w.requestAnimationFrame.bind(w);
+    w.requestAnimationFrame = function (fn) { return raf(function (t) { var s = performance.now(); fn(t); costs.push(performance.now() - s); }); };   // times the page's own frames
+    d.documentElement.style.scrollBehavior = 'auto';
+    var lcp = 0, cls = 0;
+    observe('largest-contentful-paint', function (e) { lcp = e.startTime; });
+    observe('layout-shift', function (e) { cls += e.value; });
+    await wait(2000);   // the opening, and late fonts
+    say(''); say(name + ', ' + width + 'px wide');
+    say('  load     largest paint ' + Math.round(lcp) + ' ms, layout shift ' + cls.toFixed(3) + ', long tasks ' + long);
+
+    if (width === 1280) {
+      var files = [w.location.href.split(/[?#]/)[0]];   // read from the page: opened from disk, the browser keeps no list of the files it loaded
+      d.querySelectorAll('link[rel="stylesheet"], script[src], img[src]').forEach(function (el) { files.push(el.href || el.src); });
+      for (var sheet of d.styleSheets) if (sheet.href) for (var rule of sheet.cssRules) if (rule instanceof w.CSSFontFaceRule) {
+        var same = function (name) { return name.replace(/["']/g, ''); }, st = rule.style;
+        if ([...d.fonts].some(function (f) { return f.status === 'loaded' && same(f.family) === same(st.getPropertyValue('font-family')) && f.weight === (st.getPropertyValue('font-weight') || 'normal'); }))
+          files.push(new URL(st.getPropertyValue('src').match(/url\(["']?([^"')]+)/)[1], sheet.href).href);
+      }
+      var sizes = await Promise.all([...new Set(files)].map(async function (f) { return [f.split('/').pop().split('?')[0], await sent(f)]; }));
+      sizes.sort(function (a, b) { return b[1] - a[1]; });
+      say('  weight   ' + Math.round(sizes.reduce(function (n, s) { return n + s[1]; }, 0) / 1024) + ' KB in ' + sizes.length + ' files: ' + sizes.map(function (s) { return s[0] + ' ' + (s[1] / 1024).toFixed(1); }).join(', '));
+    }
+
+    costs = []; long = 0;
+    var gaps = [], end = d.documentElement.scrollHeight - 800;
+    await new Promise(function (done) {
+      var start, last;
+      raf(function step(t) {
+        if (start === undefined) start = t; else gaps.push(t - last);
+        last = t; w.scrollTo(0, end * Math.min(1, (t - start) / 5000));
+        if (t - start < 5000) raf(step); else done();
+      });
+    });
+    var late = gaps.filter(function (g) { return g > 25; }).length;
+    say('  scroll   ' + gaps.length + ' frames in 5 s, ' + late + ' late, slowest ' + at(gaps, 1) + ' ms; script per frame: middle ' + at(costs, .5) + ', 95% under ' + at(costs, .95) + ', slowest ' + at(costs, 1) + ' ms; long tasks ' + long);
+
+    if (width === 390) {
+      var rates = [];
+      for (var el of d.querySelectorAll('section[id], article[id]')) { el.scrollIntoView(); rates.push(el.id + ' ' + await idle(500)); }
+      say('  idle     frames per second with nobody touching the page: ' + rates.join(', '));
+      d.getElementById('motion').click(); d.querySelector('section[id], article[id]').scrollIntoView();
+      say('  paused   ' + await idle(500) + ' frames per second (should be 0)');
+      d.getElementById('motion').click();   // the next page would remember it
+    }
+  }
+  console.log('PERF DONE');
+})();
+</script>
