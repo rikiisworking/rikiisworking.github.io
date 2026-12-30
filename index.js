@@ -67,7 +67,7 @@
 
   // ----- State: set by resize() and frame(), read by the scenes -----
   var W, H, dpr, narrow, BOXES, ms, points,   // ms and points: where the 5,000 milliseconds and the 1,000 exam points go, and their spacing; BOXES: the box each scene draws in
-     glyph = [], time = 0, flow = 0, lastY = scrollY,   // flow: seconds that scrolling has added to the pipeline
+     glyph = [], time = 0, flow = 0, lastY = scrollY,   // flow: seconds that scrolling has added to the streams (hero, pipeline, and what travels between and out of the two nodes)
      beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and isStill(): looked up once, not once per dot
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
@@ -94,7 +94,7 @@
   var SCENES = {
     // 15 streams fall and merge into one
     top: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t, B) {
-      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], lane = i % 15, u = (a + t * (.035 + .03 * b)) % 1;
+      var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], lane = i % 15, u = (a + (t + flow) * (.035 + .03 * b)) % 1;
       if (age < OPENING) u -= 1.1 * (1 - ease(0, 1, age / OPENING * 1.35 - R[i * 4 + 3] * .35));   // the opening: above the ceiling first, then down its own stream, each dot at its own moment
       var from = narrow ? W * (lane + .5) / 15 : W * mix(.40, 1, lane / 14), k = ease(.16, .72, u);
       var sway = Math.sin(u * 7 + lane * .8 + t * .5) * (narrow ? 9 : 22) * (1 - k);
@@ -128,15 +128,15 @@
     // Two nodes that beat every 400 ms and talk to each other. The buttons stop the leader and bring it back
     interval: { dot: '#59D3EE', lit: '#FFD93B', moves: true, place: function (i, t, B) {
       var a = R[i * 4], b = R[i * 4 + 1], c = R[i * 4 + 2], k = i % 2, n = pair;
-      if (i % 6 === 0) {   // the exchange between them
-        var back = i % 12 === 0, u = (a + t * .32) % 1; if (back) u = 1 - u;
+      if (i % 18 === 0) {   // the exchange between them: few enough to see each dot travel
+        var back = i % 36 === 0, u = (a + (t + flow) * .32) % 1; if (back) u = 1 - u;
         var bow = (back ? 1 : -1) * B.h * .17 * Math.sin(u * Math.PI);
         o[0] = mix(n.x[0], n.x[1], u) + (b - .5) * 7;
         o[1] = mix(n.y[0], n.y[1], u) + bow + (c - .5) * 7;
         o[2] = 1; o[3] = 2.8 * B.grain;
         var gone = Math.max(PAIR.off[0], PAIR.off[1]);
         if (gone > 0) {   // one node stopped: the other keeps sending prices out
-          var live = PAIR.off[0] > PAIR.off[1] ? 1 : 0, out = (a + t * .4) % 1, far = n.r * (1.05 + out * (n.flat ? .35 : narrow ? .2 : .5));
+          var live = PAIR.off[0] > PAIR.off[1] ? 1 : 0, out = (a + (t + flow) * .4) % 1, far = n.r * (1.05 + out * (n.flat ? .35 : narrow ? .2 : .5));
           var way = (live && !n.flat ? -1 : 1) * 1.571 + (b - .5) * 4.2;   // every way except over the node's name
           o[0] = mix(o[0], n.x[live] + Math.cos(way) * far, gone); o[1] = mix(o[1], n.y[live] + Math.sin(way) * far, gone);
           o[3] = mix(2.8, 3.2 * (1 - out), gone) * B.grain;
@@ -365,7 +365,7 @@
     if (resting) last = now;   // waking up: the time spent resting does not count
     var dt = Math.min(.05, (now - last) / 1000 || 0), goal = position(), hidden = covered();
     last = now;
-    if (!calmNow) { time += dt; flow += Math.min(Math.abs(scrollY - lastY), H * .1) / H * 12; }   // the pipeline runs faster while scrolling; the cap keeps a jump by a menu link from whirling it
+    if (!calmNow) { time += dt; flow += Math.min(Math.abs(scrollY - lastY), H * .1) / H * 10.8; }   // the streams run faster while scrolling; the cap keeps a jump by a menu link from whirling them
     lastY = scrollY;
     cur = calmNow || Math.abs(goal - cur) > 1.6 || Math.max(goal, cur) > scenes.length - 2 ? goal : cur + (goal - cur) * Math.min(1, dt * 7);
     if (Math.abs(goal - cur) < .001) cur = goal;   // the last scene lies behind the bands: no flight to it or back
