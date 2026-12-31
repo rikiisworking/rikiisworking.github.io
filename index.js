@@ -52,7 +52,7 @@
     var dot = 0, sum = 0;
     JOBS.forEach(function (j, k) { j.first = dot; sum += j.n / allMonths * N; for (; dot < Math.min(N, Math.round(sum)); dot++) jobOf[dot] = k; j.dots = dot - j.first; });
   })();
-  var activeJob = 0, opening = false, layers;
+  var activeJob = 0, layersMoving = false, layers;
   // One layer per job, newest on top. A row of dots is the same length of time in every layer; the job being read gets more space between its rows
   function layOut(B) {
     var name = narrow ? 21 : Math.max(34, B.h * .066), spare = B.h * .2, y = B.y;
@@ -66,8 +66,8 @@
   }
 
   // ----- State: set by resize() and frame(), read by the scenes -----
-  var W, H, dpr, narrow, BOXES, ms, points,   // ms and points: where the 5,000 milliseconds and the 1,000 exam points go, and their spacing; BOXES: the box each scene draws in
-     glyph = [], time = 0, flow = 0, lastY = scrollY,   // flow: seconds that scrolling has added to the streams (hero, pipeline, and what travels between and out of the two nodes)
+  var W, H, dpr, narrow, BOXES, ms, points,   // ms and points: where the 5,000 milliseconds and the 1,000 exam points go, and their spacing; BOXES: the box each scene draws in; met: how far the last scene has scrolled in, 0-1
+     glyph = [], met = 0, time = 0, flow = 0, lastY = scrollY,   // flow: seconds that scrolling has added to the streams (hero, pipeline, and what travels between and out of the two nodes)
      beat = [1, 1], pair, calmNow = false;   // where the two nodes are, and isStill(): looked up once, not once per dot
   var o = [0, 0, 0, 0];   // result of a scene function: x, y, highlight 0-1, size
 
@@ -164,11 +164,11 @@
       var k = i % 1000, c = points.at[k] || [0, 0];
       o[0] = c[0]; o[1] = c[1]; o[2] = k < 832 ? 1 : 0; o[3] = points.step * (k < 832 ? .62 : .16);
     } },
-    // Contact: an @ sign
+    // Contact: scattered dots gather into an @ sign as the scene scrolls in, as on stories.html
     contact: { dot: '#03212B', lit: '#FFFFFF', moves: true, place: function (i, t, B) {
-      var p = glyph[i % glyph.length] || [.5, .5], s = Math.min(B.w, B.h * 1.05), w = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * s * .006;
-      o[0] = B.x + (B.w - s) / 2 + p[0] * s + (R[i * 4] - .5) * 4 + w;
-      o[1] = B.y + (B.h - s) / 2 + p[1] * s + (R[i * 4 + 1] - .5) * 4 + w;
+      var p = glyph[i % glyph.length] || [.5, .5], s = Math.min(B.w, B.h * 1.05), w = Math.sin(t * 1.3 + p[0] * 7 + p[1] * 4) * s * .006, k = ease(0, 1, met * 1.5 - R[i * 4 + 3] * .5);
+      o[0] = mix(R[i * 4] * W, B.x + (B.w - s) / 2 + p[0] * s + (R[i * 4] - .5) * 4 + w, k);
+      o[1] = mix(R[i * 4 + 1] * (narrow ? B.y + B.h : H), B.y + (B.h - s) / 2 + p[1] * s + (R[i * 4 + 1] - .5) * 4 + w, k);   // on phones the text is below
       o[2] = i % 11 === 0 ? 1 : 0; o[3] = (narrow ? 2.4 : 4) * B.grain;
     } }
   };
@@ -295,18 +295,15 @@
       BOXES[IDX.impact].h = BOXES[IDX.after].h = Math.min(BOXES[IDX.impact].h, BOXES[IDX.after].h);   // the same dots stay in place from ~5 s to -85%
       root.style.setProperty('--stage', Math.round(top + tall + 26) + 'px');
     }
+    var holes = [], examHoles = [];
     if (!narrow) {   // the pipeline leaves the two columns: its text says how much room is left
       var inside = function (s, q) { var r = s.querySelector(q).getBoundingClientRect(), top = s.firstElementChild.getBoundingClientRect().top; return { left: r.left, top: r.top - top, bottom: r.bottom - top }; };
-      var flow = scenes[IDX.architecture], title = inside(flow, 'h2'), low = inside(flow, 'h2 ~ p').top, from = title.bottom + 90;   // 90: room for the labels
+      var pipe = scenes[IDX.architecture], title = inside(pipe, 'h2'), low = inside(pipe, 'h2 ~ p').top, from = title.bottom + 90;   // 90: room for the labels
       BOXES[IDX.architecture] = { x: 0, y: from, w: W, h: Math.max(90, low - 40 - from), edge: title.left };
-    }
-    if (!narrow) {   // clear of the large number, also when the nodes beat
+      // The two nodes stay clear of the large number, also when they beat
       var two = BOXES[IDX.interval], right = two.x + two.w;
       two.x = Math.max(two.x, contentBox(scenes[IDX.interval].querySelector('.big')).right + 56); two.w = right - two.x;
-    }
-    pair = nodes(BOXES[IDX.interval]);
-    var holes = [], examHoles = [];
-    if (!narrow) {   // ~5 s fills the whole window around its text, so the fall to -85% empties it
+      // ~5 s fills the whole window around its text, so the fall to -85% empties it
       var under = document.getElementById('nav').offsetHeight;
       BOXES[IDX.impact] = BOXES[IDX.after] = { x: 0, y: under, w: W, h: H - under };
       BOXES[IDX.ai] = { x: 0, y: under, w: W, h: scenes[IDX.ai].firstElementChild.offsetHeight - under };
@@ -316,6 +313,7 @@
       };
       holes = [hole(scenes[IDX.impact]), hole(scenes[IDX.after]), plain(motionBtn.getBoundingClientRect())]; examHoles = [hole(scenes[IDX.ai])];
     }
+    pair = nodes(BOXES[IDX.interval]);
     BOXES.forEach(function (B) { B.grain = Math.max(1, Math.sqrt(B.w * B.h) / (narrow ? 375 : 675)); });   // dots grow with the picture: the sizes above suit a phone and a 1440 x 900 window
     ms = layCells(BOXES[IDX.impact], holes, N); points = layCells(BOXES[IDX.ai], examHoles, 1000);
     redraw();
@@ -372,14 +370,14 @@
     var a = Math.min(scenes.length - 1, Math.floor(cur)), b = Math.min(scenes.length - 1, a + 1), f = cur - a;
     age = calmNow || a !== IDX.top ? OPENING : Math.min(OPENING, age + dt);   // whoever starts elsewhere or stops the motion has seen enough
 
-    opening = false;
+    layersMoving = false;
     if (a === IDX.career || b === IDX.career) {   // the job at reading height is highlighted, in the text and in the dots
       var line = H * (narrow ? .7 : .5), best = Infinity;
       JOBS.forEach(function (j, k) { var r = j.el.getBoundingClientRect(), d = Math.max(r.top - line, line - r.bottom, 0); if (d < best) { best = d; activeJob = k; } });
       JOBS.forEach(function (j, k) {
         var on = k === activeJob;
         j.el.classList.toggle('on', on); j.label.classList.toggle('on', on);
-        j.act = settle(j.act, +on, calmNow ? 1 : Math.min(1, dt * 7)); if (j.act !== +on) opening = true;
+        j.act = settle(j.act, +on, calmNow ? 1 : Math.min(1, dt * 7)); if (j.act !== +on) layersMoving = true;
       });
       layOut(BOXES[IDX.career]);
     }
@@ -394,11 +392,12 @@
       : narrow ? (k !== IDX.after ? Math.max(0, tops[k]) : 0)
       : k === IDX.architecture ? scenes[k].firstElementChild.getBoundingClientRect().top : k === IDX.interval ? Math.max(0, tops[k]) : 0; }, riseA = rise(a), riseB = rise(b);
     var down = Math.min(scenes.length - 1, up + 1), edge = down > up ? tops[down] : H;
+    met = clamp((H - tops[IDX.contact]) / H);
     updateNav();
 
     movePair(calmNow ? 1 : Math.min(1, dt * 6));
     if (gl && !hidden) {
-      var texts = !narrow && (a < IDX.architecture || a === IDX.ai || b === IDX.ai && f > 0) ? textBoxes(scenes[a]).concat(textBoxes(scenes[b])) : [];   // around the full-window scenes, dots shrink away where text passes
+      var texts = !narrow && (a < IDX.architecture || a === IDX.ai || b === IDX.ai && f > 0 || a === IDX.contact) ? textBoxes(scenes[a]).concat(b > a ? textBoxes(scenes[b]) : []) : [];   // around the full-window scenes, dots shrink away where text passes
       [0, 1].forEach(function (k) { beat[k] = calmNow ? 1 : 1 + .075 * Math.exp(-(time % .4) * 10) * (1 - PAIR.off[k]); });
       for (var i = 0; i < N; i++) {
         var n = i * 4, m = f > 0 ? ease(0, 1, f * 1.6 - R[n + 3] * .6) : 0;   // every dot leaves at its own moment, on a slightly bent path
@@ -430,7 +429,7 @@
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + l.dx + ',' + l.dy + ')';
     });
     motionBtn.classList.toggle('off', !gl || !!hidden);
-    resting = calmNow || cur === goal && (hidden || !opening && (!gl || !ROWS[a].moves && !(f > 0 && ROWS[b].moves)));   // nothing left to move: stop until redraw() is called
+    resting = calmNow || cur === goal && (hidden || !layersMoving && (!gl || !ROWS[a].moves && !(f > 0 && ROWS[b].moves)));   // nothing left to move: stop until redraw() is called
     if (!resting) redraw();
   }
 

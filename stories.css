@@ -58,9 +58,8 @@ html[lang="ja"] :is(h1, h2, h3, .title, .facts dd, figcaption) { word-break: kee
 .mint { background: #4FD8A8; color: #03212B; }
 
 /* ---------- Covers: before and after, with a picture of how the problem worked ---------- */
-.pin { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px var(--gap); align-items: center; padding: 88px var(--g) 40px; }
 /* DOM order is title, numbers, picture. Wide screens show the numbers above the title */
-.pin { grid-template-rows: auto auto; row-gap: 0; align-content: center; }
+.pin { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 var(--gap); align-items: center; align-content: center; padding: 88px var(--g) 40px; }
 .about { grid-area: 2 / 1; align-self: start; }
 .lead { grid-area: 1 / 1; align-self: end; }
 .play { grid-area: 1 / 2 / 3 / 3; }
@@ -153,9 +152,9 @@ ol.flow { list-style: none; display: grid; grid-template-columns: repeat(3, minm
 .js .demo { display: block; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .demo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.demo button { font: inherit; font-size: calc(15 * var(--u)); font-weight: 500; line-height: 1.2; min-height: 44px; padding: 0 16px; border: 1.5px solid; border-radius: 99px; background: none; color: inherit; cursor: pointer; }
+.demo button { font: inherit; font-size: calc(15 * var(--u)); font-weight: 500; line-height: 1.2; min-height: 44px; padding: 0 16px; border: 1.5px solid; border-radius: 99px; background: none; color: inherit; cursor: pointer; transition: transform .15s; }
 .demo button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.demo button { transition: transform .15s; } .demo button:active { transform: scale(.95); }
+.demo button:active { transform: scale(.95); }
 .queue { margin-left: auto; font-size: calc(15 * var(--u)); font-weight: 500; }
 .queue b { display: inline-block; min-width: 1.7em; font-size: calc(26 * var(--u)); line-height: 1; letter-spacing: -.03em; text-align: right; font-variant-numeric: tabular-nums; }
 .most { margin-left: 14px; }

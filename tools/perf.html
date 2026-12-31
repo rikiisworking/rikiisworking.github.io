@@ -64,6 +64,11 @@
     var late = gaps.filter(function (g) { return g > 25; }).length;
     say('  scroll   ' + gaps.length + ' frames in 5 s, ' + late + ' late, slowest ' + at(gaps, 1) + ' ms; script per frame: middle ' + at(costs, .5) + ', 95% under ' + at(costs, .95) + ', slowest ' + at(costs, 1) + ' ms; long tasks ' + long);
 
+    if (width === 1280 && d.getElementById('contact')) {   // the @ keeps moving, and on wide screens its dots keep clear of the text
+      d.getElementById('contact').scrollIntoView(); await idle(3000);
+      say('  contact  standing on it, script per frame: mean ' + (costs.reduce(function (n, c) { return n + c; }, 0) / costs.length).toFixed(2) + ', middle ' + at(costs, .5) + ' ms, ' + costs.length + ' frames in 3 s');
+    }
+
     if (width === 390) {
       var rates = [];
       for (var el of d.querySelectorAll('section[id], article[id]')) { el.scrollIntoView(); rates.push(el.id + ' ' + await idle(500)); }
