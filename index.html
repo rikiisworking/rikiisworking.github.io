@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changho Park — Backend Engineer</title>
-<meta name="description" content="Changho Park (パク ジャンホ) — Backend software engineer building high-throughput, low-latency data systems and real-time APIs in Go. Claude Certified Architect – Foundations. Based in Tokyo.">
+<meta name="description" content="Changho Park (パク ジャンホ) — Backend software engineer for high-throughput, low-latency data systems. Claude Certified Architect – Foundations. Based in Tokyo.">
 <meta property="og:title" content="Changho Park — Backend Engineer">
-<meta property="og:description" content="Backend engineer building high-throughput, low-latency data systems and real-time APIs in Go.">
+<meta property="og:description" content="Backend engineer for high-throughput, low-latency data systems, based in Tokyo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rikiisworking.github.io/">
 <meta property="og:image" content="https://rikiisworking.github.io/og.png">
@@ -23,7 +23,7 @@
   "name": "Changho Park",
   "alternateName": ["Park Changho", "パク ジャンホ"],
   "jobTitle": "Backend Engineer",
-  "description": "Backend engineer building high-throughput, low-latency data systems and real-time APIs in Go. Former Tech Lead. Actively looking for a Tech Lead or backend role, hybrid or remote.",
+  "description": "Backend engineer for high-throughput, low-latency data systems. Former Tech Lead. Actively looking for a Tech Lead or backend role, hybrid or remote.",
   "url": "https://rikiisworking.github.io/",
   "worksFor": { "@type": "Organization", "name": "Ubicom Holdings" },
   "address": { "@type": "PostalAddress", "addressLocality": "Tokyo", "addressCountry": "JP" },
@@ -63,8 +63,8 @@
     });
   })();
 </script>
-<link rel="stylesheet" href="site.css?v=23c359ee">
-<link rel="stylesheet" href="index.css?v=55cbdaff">
+<link rel="stylesheet" href="site.css?v=d8ccc8e7">
+<link rel="stylesheet" href="index.css?v=65431f0d">
 </head>
 <body>
 
@@ -75,6 +75,7 @@
   </defs>
 </svg>
 
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="ja">本文へ移動</span></a>
 <header class="nav" id="nav">
   <a class="brand" href="#top">Changho Park</a>
   <nav class="nav-links" aria-label="Sections" data-aria-ja="セクション">
@@ -99,7 +100,7 @@
 <canvas id="dots" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
 
-<main>
+<main id="main">
 
   <!-- ================= HERO: 15 streams become one ================= -->
   <section class="scene hero" id="top" data-scene>
@@ -130,14 +131,14 @@
   <!-- ================= IMPACT: 1 dot = 1 ms ================= -->
   <section class="scene" id="impact" data-scene>
     <div class="t">
-      <p class="big"><span lang="en">~5 s</span><span lang="ja">約5秒</span></p>
-      <h2><span lang="en"><span class="nb">API response time,</span> before</span><span lang="ja">API応答時間<wbr>（改善前）</span></h2>
+      <p class="big" aria-hidden="true"><span lang="en">~5 s</span><span lang="ja">約5秒</span></p>
+      <h2><span lang="en"><span class="sr">~5 s, </span><span class="nb">API response time,</span> before</span><span lang="ja"><span class="sr">約5秒、</span>API応答時間<wbr>（改善前）</span></h2>
     </div>
   </section>
   <section class="scene" id="after" data-scene>
     <div class="t">
-      <p class="big"><span class="n">−85%</span></p>
-      <h2><span lang="en"><span class="nb">API response time,</span> after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
+      <p class="big" aria-hidden="true"><span class="n">−85%</span></p>
+      <h2><span class="sr">−85%, </span><span lang="en"><span class="nb">API response time,</span> after</span><span lang="ja">API応答時間<wbr>（改善後）</span></h2>
       <p>
         <span lang="en">On a high-load API, I split one lock into many, timed each stage to find the contention that was left, and added caching. It then responded in <span class="nb">700–800 ms</span>. <a href="stories.html#api-response">How I cut the wait</a></span>
         <span lang="ja">高負荷APIで、一つのロックを区画ごとに分割し、段階ごとの計測で残ったロック競合を突き止めて解消。キャッシュも導入し、<span class="nb">700〜800ms</span>で返るようになりました。<a href="stories.html#api-response">API改善の話を読む</a></span>
@@ -172,8 +173,8 @@
   </section>
   <section class="scene" id="interval" data-scene>
     <div class="t">
-      <p class="big"><span class="n">400 ms</span></p>
-      <h2><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
+      <p class="big" aria-hidden="true"><span class="n">400 ms</span></p>
+      <h2><span class="sr">400 ms, </span><span lang="en">Price update interval</span><span lang="ja">価格の更新間隔</span></h2>
       <p>
         <span lang="en">On Orakl Network, it used to be 15 seconds. Moving aggregation off the blockchain let two nodes exchange prices directly<span class="rest">: the leader takes the median, and each node signs it. If one stops, the other keeps serving</span>.</span>
         <span lang="ja">Orakl Networkでは、以前は15秒でした。集約をオフチェーンへ移したことで、2つのノードが価格を直接交換できるようになりました。<span class="rest">リーダーが中央値を算出し、各ノードが署名します。片方が止まっても、もう片方が配信を続けます。</span></span>
@@ -424,8 +425,8 @@
   <!-- ================= AI: 1,000 points of five dots each, then the practices ================= -->
   <section class="scene" id="ai" data-scene>
     <div class="t">
-      <p class="big">832<small> / 1,000</small></p>
-      <h2>Claude Certified Architect – Foundations</h2>
+      <p class="big" aria-hidden="true">832<small> / 1,000</small></p>
+      <h2><span class="sr">832 / 1,000, </span>Claude Certified Architect – Foundations</h2>
       <p>
         <span lang="en">I passed Anthropic’s CCAR-F exam in December 2026. The pass mark is 720. Next: studying for CCAR-P.</span>
         <span lang="ja">2026年12月、AnthropicのCCAR-Fに合格しました。合格ラインは720点です。現在はCCAR-Pに向けて学習中です。</span>
@@ -583,7 +584,7 @@
   <section class="scene" id="contact" data-scene>
     <div class="t">
       <h2><span lang="en">Let’s talk</span><span lang="ja">お気軽に<wbr>ご連絡ください</span></h2>
-      <p><span lang="en">I’m actively looking for a new role as a Tech Lead or backend engineer, hybrid or remote.</span><span lang="ja">テックリードまたはバックエンドエンジニアとしての新たな機会を探しています（<span class="nb">ハイブリッド</span>・リモートどちらも可）。</span></p>
+      <p><span lang="en">I’m actively looking for a new role as a Tech Lead or backend engineer, hybrid or remote.</span><span lang="ja">テックリードまたはバックエンドエンジニア<span class="nb">としての</span>新たな機会を探しています（<span class="nb">ハイブリッド</span>・リモートどちらも可）。</span></p>
       <div class="btns">
         <a class="primary" href="mailto:riki.is.working@gmail.com">riki.is.working@gmail.com</a>
         <a lang="en" href="resource/resume_ChanghoPark.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
@@ -604,6 +605,6 @@
 
 <!-- onerror: if a file does not arrive, show the page as it is without JavaScript -->
 <script src="site.js?v=8668f906" onerror="document.documentElement.classList.remove('js')"></script>
-<script src="index.js?v=12726c3b" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="index.js?v=28e622ab" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

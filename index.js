@@ -281,12 +281,15 @@
   }
   function resize() {
     W = canvas.clientWidth || innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); narrow = innerWidth <= 860;   // the same breakpoint as 860px and 861px in the three .css files
+    var roomy = [scenes[IDX.interval], scenes[IDX.contact]];   // phones: these two scroll like a long scene when the text leaves their picture no room
+    roomy.forEach(function (s) { s.classList.remove('long'); });   // measure them pinned
     canvas.width = W * dpr; canvas.height = H * dpr;
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     var top = narrow ? document.getElementById('nav').offsetHeight + 16 : H * .13;
     BOXES = scenes.map(function () { return { x: W * .5, y: top, w: W * .46, h: H * .76 }; });
     if (narrow) {
       var pin = getComputedStyle(scenes[IDX.top].firstElementChild), S = parseFloat(pin.minHeight) + parseFloat(pin.marginBottom) || H;   // 100svh (the margin takes --under off): does not change when the browser's bars slide away
+      roomy.forEach(function (s) { s.classList.toggle('long', textTop(s, S) - 14 - top < 90); });
       var tall = Math.max(190, S * .47 - top);   // long text scrolls over the dots, so they need not make room for it
       BOXES = scenes.map(function (s) {
         return { x: 20, y: top, w: W - 40, h: s.matches('.long, #architecture') ? tall : Math.max(s.id === 'ai' ? 36 : 90, textTop(s, S) - 14 - top) };   // the score must show whole, however small
@@ -336,7 +339,9 @@
   var targets = $$('main section[id]').filter(function (el) { return links.some(function (a) { return a.getAttribute('href') === '#' + el.id; }); });
   function updateNav() {
     var here = '', under = null;
-    targets.forEach(function (el) { if (el.getBoundingClientRect().top <= H * .45) here = el.id; });
+    targets.forEach(function (el) {
+      if (el.getBoundingClientRect().top <= H * .45 && links.some(function (a) { return a.offsetWidth && a.getAttribute('href') === '#' + el.id; })) here = el.id;
+    });
     links.forEach(function (a) {
       var on = a.getAttribute('href') === '#' + here;
       if (on !== a.classList.contains('active')) { a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
@@ -429,7 +434,7 @@
       l.el.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px) translate(' + l.dx + ',' + l.dy + ')';
     });
     motionBtn.classList.toggle('off', !gl || !!hidden);
-    resting = calmNow || cur === goal && (hidden || !layersMoving && (!gl || !ROWS[a].moves && !(f > 0 && ROWS[b].moves)));   // nothing left to move: stop until redraw() is called
+    resting = calmNow || cur === goal && (hidden || !layersMoving && (!gl || (!ROWS[a].moves || BOXES[a].none) && !(f > 0 && ROWS[b].moves)));   // nothing left to move: stop until redraw() is called
     if (!resting) redraw();
   }
 
@@ -456,7 +461,9 @@
   document.addEventListener('click', function (e) {
     var link = e.target.closest('a[href^="stories.html#"]'); if (!link) return;
     // .n and not .big: a named element paints apart from its neighbours, and on phones the panel behind .big would cover the text below it
-    $$('.big .n').forEach(function (n) { n.style.viewTransitionName = link.closest('.scene').contains(n) ? 'number' : ''; });
+    var paired = false;
+    $$('.big .n').forEach(function (n) { var here = link.closest('.scene').contains(n); paired = paired || here; n.style.viewTransitionName = here ? 'number' : ''; });
+    try { sessionStorage.setItem('unpaired', paired ? '' : link.hash); } catch (err) {}
   });
 
   // ----- Start -----

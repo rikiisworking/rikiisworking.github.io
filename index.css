@@ -34,7 +34,7 @@ html[lang="ja"] :is(h2, h3, .lead, .open, .able, .small, .title) { word-break: k
 .lang button { font-size: .875em; }
 .lang button[aria-pressed="true"] { background: var(--nav-ink, var(--ink)); color: var(--nav-bg, var(--bg)); }
 
-@media screen and (min-width: 341px) and (max-width: 860px) {   /* on phones a corner button would cover text */
+@media screen and (min-width: 320px) and (max-width: 860px) {   /* on phones a corner button would cover text */
   .motion { position: static; order: 1; margin-left: auto; border: 1.5px solid; background: none; color: inherit; }
   .lang { order: 2; }
 }
@@ -190,6 +190,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   .dots .scene:not(.long, #architecture) .t > :first-child::before { content: ""; position: absolute; z-index: -1; inset: -8px -20px -100vh -40px; background: var(--bg); }
   #contact { overflow: clip; }   /* the panel above would add empty scroll below the footer */
   #architecture .t { justify-content: flex-start; }
+  :is(#interval, #contact).long .t { margin-inline: 0; padding-inline: 20px; padding-bottom: 60px; background: linear-gradient(transparent calc(var(--stage) - 12px), var(--bg) 0); }
   .lb { font-size: 12px; } .lb b { font-size: 14px; }
   .practice-list, #about, #stack, .stack-row { grid-template-columns: minmax(0, 1fr); }
   .practices { padding: 30px var(--g) 64px; } .practice-list { gap: 30px; } .strengths { gap: 26px; }
@@ -201,11 +202,13 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
 @media screen and (max-width: 860px) and (max-height: 640px) and (pointer: coarse) { .dots #interval h2 + p { display: none; } }   /* the story has it */
 @media screen and (max-width: 860px) and (max-height: 430px) { .t { padding-top: 64px; padding-bottom: calc(16px + var(--under, 0px)); } .t > .big { font-size: 56px; margin-bottom: 6px; } .t > p { margin-top: 6px; max-width: none; } html[lang="ja"] .t h2 { font-size: 28px; } .hero h1 br { display: none; } }   /* a phone held sideways: room for the dots */
 @media screen and (max-width: 860px) and (max-height: 430px) and (pointer: coarse) { .dots .try { display: none; } }
+@media screen and (max-width: 340px) { .lang button { padding: 0 8px; } }
 @media screen and (max-width: 369px) { .nav-links { font-size: 12.5px; } }
 @media screen and (max-width: 345px) { .nav-links a[href="#about"] { display: none; } }   /* only six links fit */
 /* Low screens: keep the buttons in view, and on phones leave room for the dots (Stories is in the nav) */
 @media screen and (max-height: 720px) { .hero .extra { display: none; } }
 @media screen and (min-width: 861px) and (max-height: 720px) { .hero .t { padding: 72px 0 24px; } }
+@media screen and (min-width: 861px) and (max-width: 1280px) and (max-height: 640px) { .hero .btns a[href="stories.html"] { display: none; } }
 @media screen and (max-width: 860px) and (max-height: 720px) { .hero .btns a[href="stories.html"] { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
@@ -214,7 +217,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   :root { --bg: #FFF !important; --ink: #03212B !important; --g: 0px; }
   body { font-size: 9.5pt; line-height: 1.55 !important; background: #FFF !important; }
   .scene, .band, footer { --bg: #FFF !important; --ink: #03212B !important; } .scene::before, footer::before { display: none; }
-  #dots, #labels, .nav, .hero .btns, .try, svg.i, .more, .off { display: none !important; }
+  #dots, #labels, .nav, .hero .btns, .try, svg.i, .more, .foot { display: none !important; }
   .scene, .long, #architecture, #contact { min-height: 0; padding: 0 0 18px; }
   .t, .long .t, #architecture .t { position: static; min-height: 0; width: auto; margin: 0; padding: 0; display: block; }
   .p { width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; }
@@ -228,7 +231,7 @@ p.off { margin-top: 16px; }   /* not the hidden pause button, .motion.off */
   .t > p, .p > p { margin-top: 5px; max-width: none; }
   .flow { margin-top: 8px; }
   .jobs { margin-top: 12px; } .job { padding: 12px 0; }
-  .practices { padding: 14px 0 0; } .practice-list { display: block; margin: 0; } .practice, .stack-row { padding: 8px 0; } .tools { margin-top: 8px; }
+  .practices { padding: 14px 0 0; } .practice-list { display: block; margin: 0; } .practice { padding: 8px 0; } .stack-row { padding: 4px 0; } .tools { margin-top: 8px; }
   #about, #stack { display: block; background: none; padding: 0; } .skills, #languages { background: none; color: inherit; padding: 0 0 18px; }
   .stack, .summary, .strengths, .langs { margin-top: 12px; } .summary { max-width: none; } .strengths { grid-template-columns: repeat(3, 1fr); gap: 24px; padding-bottom: 18px; }
   .stack-row { grid-template-columns: 1fr 4fr; } .stack-row h3 { font-weight: 700; } .chips { font-weight: 500; } .chips .main { font-size: 1em; letter-spacing: 0; }

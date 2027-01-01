@@ -13,7 +13,7 @@
       setTimeout(function () {   // after the fonts, which move everything below them
         var d = frame.contentDocument, el = d.getElementById(id);
         d.documentElement.style.scrollBehavior = 'auto';
-        if (el) el.scrollIntoView(); else document.body.textContent = 'No such id on ' + page + ': ' + id;
+        if (el) el.scrollIntoView(); else { console.log('No such id on ' + page + ': ' + id); document.body.textContent = 'No such id'; }
       }, 500);
     };
     document.body.appendChild(frame);

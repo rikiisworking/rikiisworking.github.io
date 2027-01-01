@@ -36,7 +36,7 @@ html[lang="ja"] :is(h1, h2, h3, .title, .facts dd, figcaption) { word-break: kee
 .nav-links { gap: 28px; }
 .nav-links a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 2px; }
 .controls { display: flex; align-items: center; gap: 10px; }
-@media screen and (min-width: 360px) and (max-width: 860px) {   /* on phones a corner button would cover text */
+@media screen and (min-width: 320px) and (max-width: 860px) {   /* on phones a corner button would cover text */
   .motion { position: static; order: 1; margin-left: auto; border: 1.5px solid; background: none; color: inherit; }
   .controls { order: 2; }
 }
@@ -148,7 +148,8 @@ ol.flow { list-style: none; display: grid; grid-template-columns: repeat(3, minm
 .dg .want { fill: none; stroke: var(--faint); stroke-width: 2; stroke-dasharray: 5 5; }
 .dg .got { fill: none; stroke: var(--accent); stroke-width: 3; }
 /* Playable sharded map. Without JavaScript and on paper, the still panels take its place */
-.demo, .js .still { display: none; }
+.demo { display: none; }
+@media screen { .js .still { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .js .demo { display: block; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .demo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -224,7 +225,7 @@ html:not(.js) footer canvas { display: none; }
 @media print {
   :root { --bg: #FFF !important; --surface: #EDF7FA !important; --ink: #03212B !important; --muted: #2F4B55 !important; --faint: #55707A !important; --line-strong: #9CCBD8 !important; --accent: #00718E !important; --accent-soft: #CDECF5 !important; --on-accent: #FFF !important; --g: 0px; color-scheme: light !important; }
   body { font-size: 10pt; line-height: 1.55 !important; }
-  .nav, .play, .toc, .demo, footer canvas { display: none !important; } .js .still { display: grid; }
+  .nav, .play, .toc, .demo, footer canvas { display: none !important; }
   .hero, .cover, .pin, footer { display: block; min-height: 0 !important; position: static !important; padding: 0; background: none; color: var(--ink); }
   .hero-text { display: block; padding: 0; } .hero-text p { font-size: 10pt; margin-top: 8px; }
   h1, html[lang="ja"] h1 { font-size: 26pt; } h2 { font-size: 17pt; } h3 { font-size: 12pt; }

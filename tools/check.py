@@ -7,6 +7,7 @@
 - a kanji that is not in fonts/jp-*.woff2
 - a <section data-scene> without a row in SCENES (index.js), or the other way round
 - the contact block or the language script changed on one page only
+- a robots tag, or a wrong canonical, og:url or og:image; a Japanese link that forwards nowhere; differing mailto: addresses
 - the same id twice, a "5 highlights" that is not the length of its list, dates of a job that differ from its data-from / data-to
 - a key number (NUMBERS below) that differs between the pages, the previews and the scripts
 - a phone breakpoint in a .css file that differs from the one in index.js
@@ -90,6 +91,28 @@ pages = {name: Page(name) for name in (*BILINGUAL, "404.html", "ja/index.html", 
 
 listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout.split("\0")
 files = {f for f in listed if f and (ROOT / f).exists()}
+
+# Search and link previews, and where the Japanese links forward to
+for name, page in pages.items():
+    text = (ROOT / name).read_text(encoding="utf-8")
+    if name in BILINGUAL and 'name="robots"' in text:
+        page.problem(1, "has a robots tag: search engines may drop the page")
+    if name != "404.html":
+        url = SITE + name.replace("index.html", "")
+        for what, want in (('property="og:url" content', url), ('property="og:image" content', SITE + "og.png"), *([('rel="canonical" href', url)] if name in BILINGUAL else [])):
+            if f'{what}="{want}"' not in text:
+                page.problem(1, f'expected {what}="{want}"')
+    if name.startswith("ja/"):
+        forward = re.search(r"location\.replace\('([^']+)'", text)
+        want = "../" + name[3:].replace("index.html", "") + "?lang=ja"
+        if forward and forward[1] != want:
+            page.problem(1, f"should forward to {want}")
+        if forward:
+            page.links.append((text.count("\n", 0, forward.start()) + 1, forward[1]))
+        else:
+            page.problem(1, "does not forward: no location.replace('…')")
+if len(set(re.findall(r'mailto:[^"]+', "".join((ROOT / name).read_text(encoding="utf-8") for name in BILINGUAL)))) != 1:
+    problems.append("index.html, stories.html: the mailto: addresses differ")
 for page in pages.values():
     for line, link in page.links:
         if link.startswith(SITE):
@@ -187,15 +210,15 @@ NUMBERS = (
     ("N, one dot per ms", f"{SLOW}", r"\bN = (\d+)", ("index.js",)),
     ("AFTER, the middle of the range", f"{sum(FAST) // 2}", r"\bAFTER = (\d+)", ("index.js",)),
     ("price updates before", "15", r"(?<![\d–.])(?<!last )(?<!直近)(?![0-35]\D)(\d+) ?(?:s\b|seconds|秒(?!の))", (*ALL, "stories.js")),
-    ("price updates before, drawn", "15", r"held\(t, (\d+)\)|c\.t % \(k > \.5 \? \.\d+ : (\d+)", ("stories.js",)),
+    ("price updates before, drawn", "15", r"held\(t, (\d+)\)|c\.t % \(fast \? \.\d+ : (\d+)", ("stories.js",)),
     ("price updates after", "400", r"(?<![\d,–])(\d\d+) ?(?:ms|milliseconds|ミリ秒)", (*ALL, "index.js", "stories.js")),
-    ("price updates after, drawn", ".4", r"time % (\.\d+)|held\(t, (\.\d+)\)|c\.t % \(k > \.5 \? (\.\d+)", ("index.js", "stories.js")),
+    ("price updates after, drawn", ".4", r"time % (\.\d+)|held\(t, (\.\d+)\)|c\.t % \(fast \? (\.\d+)", ("index.js", "stories.js")),
     ("pipeline delay after", "5–10", r"(?!1–2\D)(\d+)–(\d+) ?(?:s\b|seconds|秒)", BILINGUAL),
     ("memory use after", "30", r"(?:~|about |約)(\d+)%(?!の短縮)", BILINGUAL),
     ("price pairs", "5000", r"([\d,]+)(?:\+(?:</span>)? pairs|超のペア|ペア超)", ("index.html",)),
     ("data services", "15", r"(\d+)(?:\+(?:</span>)? (?:extern|services)|以上(?:</span>)?の(?:外部)?サービス)", ("index.html",)),
     ("peak MB/s", "10", r"(\d+) ?MB/(?:s|秒)", ALL),
-    ("exam score", "832", r"(\d+)<small> / 1,000|k < (\d+) \?|// (\d+) of 1,000", ("index.html", "index.js")),
+    ("exam score", "832", r"(\d+)(?:<small>)? / 1,000|k < (\d+) \?|// (\d+) of 1,000", ("index.html", "index.js")),
 )
 for what, value, written, names in NUMBERS:
     for name in names:

@@ -1,0 +1,2 @@
+# GitHub Pages: files in the repository that are not part of the site
+exclude: [CLAUDE.md, README.md, tools]

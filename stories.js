@@ -91,7 +91,7 @@
       }
       for (var j = Math.ceil((c.t - SPAN) / each); j * each < c.t; j++) moment(j * each, end - (c.t - j * each) / SPAN * end, step * .48);
       moment(c.t, end, 7);
-      var beat = c.t % (k > .5 ? .4 : 15);
+      var fast = ease(-60, 60, end - edge) > .5, beat = c.t % (fast ? .4 : 15);
       ours[ours.length - 1] += 5 * Math.exp(-beat * 7);   // our price beats with every update
       dots(g, '#FF6A4D', late); dots(g, '#59D3EE', market); dots(g, '#FFD93B', ours);
     },
@@ -114,7 +114,7 @@
       var g = c.g, ROWS = 8, cols = c.w < 500 ? 40 : 56, step = c.w / cols, row = c.h / ROWS, gap = Math.min(step, row * .27), size = gap * .4;
       c.t = (c.t || 0) + dt;
       if (c.t > mix(6, 1.8, k)) c.t = 0;   // hold for about 1 s, then play again
-      var now = isStill() ? cols : c.t / 5 * cols, wait = [], waitAhead = [], work = [], workAhead = [];
+      var now = isStill() && !c.t ? cols : c.t / 5 * cols, wait = [], waitAhead = [], work = [], workAhead = [];
       for (var i = 0; i < ROWS; i++) {
         var start = mix(i / ROWS, R[i] * .025, k) * cols, y = (i + .5) * row;
         for (var j = .5; j < start; j++) (j <= now ? wait : waitAhead).push(j * step, y, size * .6);
@@ -207,7 +207,7 @@
       frame: function (dt) {   // true while it is on screen
         var r = canvas.getBoundingClientRect();
         if (r.top >= innerHeight || r.bottom <= 0) return false;
-        if (!isStill()) { step(dt); ready = true; } else if (!ready) freeze();
+        if (!isStill()) { if (next > 3.4) next = .8; step(dt); ready = true; } else if (!ready) freeze();
         draw();
         return true;
       }
@@ -279,7 +279,8 @@
   var story = links.filter(function (l) { return l.a.hash === location.hash; })[0], visit = performance.getEntriesByType('navigation')[0];
   if (story && visit && visit.type === 'navigate') {   // not on reload or back: the browser puts the visitor back where they were
     story.story.scrollIntoView();
-    story.story.querySelector('.nums > .now').style.viewTransitionName = 'number';
+    var unpaired; try { unpaired = sessionStorage.getItem('unpaired') === location.hash; } catch (err) {}
+    if (!unpaired) story.story.querySelector('.nums > .now').style.viewTransitionName = 'number';
   }
   if (document.fonts) document.fonts.ready.then(function () { sign.read(); resize(); });
 })();
